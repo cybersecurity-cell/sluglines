@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Car, MapPin, Users } from 'lucide-react'
 import type { FastBoard as FastBoardData } from '@/lib/domain/fast-board'
+import { COUNTS_FRESHNESS_NOTE } from '@/lib/domain/public-counts'
 
 interface FastBoardProps {
   board: FastBoardData
@@ -15,7 +16,10 @@ interface FastBoardProps {
  * could show anything; the user this page exists for is looking at it for a few
  * seconds on a phone, on a commuter lot's cell signal, and the counts are
  * already in the server render. `force-dynamic` on the route keeps them fresh
- * without a round trip after paint.
+ * without a round trip after paint — and the line under the totals says exactly
+ * that, because "fresh on load" and "updating while you watch" are different
+ * promises and this page only keeps the first. Unlike `/board`, this surface
+ * has no poll: it is read once and left alone until the member reloads it.
  *
  * A table rather than a card grid, also on purpose: 43 cards is a scroll, 43
  * rows is a scan, and the column positions stay put between loads even as the
@@ -54,6 +58,10 @@ export default function FastBoard({ board }: FastBoardProps) {
               Quiet right now — every active line is reporting zero. Morning peak is 5:30–9:30.
             </p>
           )}
+
+          <p className="border-b border-stone-200 px-4 py-3 text-sm text-slate-600">
+            {COUNTS_FRESHNESS_NOTE} Nothing on this page updates on its own.
+          </p>
         </>
       ) : (
         <p className="border-b border-stone-200 bg-[#FAFAF8] px-4 py-3 text-sm leading-relaxed text-slate-700">

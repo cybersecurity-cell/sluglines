@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Car, MapPin, Users } from 'lucide-react'
 import type { CorridorStatus, PublicCountsAvailability } from '@/lib/domain/public-counts'
+import { COUNTS_FRESHNESS_NOTE } from '@/lib/domain/public-counts'
 
 interface CorridorStatusStripProps {
   statuses: CorridorStatus[]
@@ -46,7 +47,7 @@ export default function CorridorStatusStrip({ statuses, availability }: Corridor
           </div>
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600">
             <span aria-hidden className={`h-2 w-2 rounded-full ${isLive ? 'bg-[#2E7D46]' : 'bg-stone-300'}`} />
-            {isLive ? 'Counts refresh with every page load.' : 'Live counts are not switched on yet.'}
+            {isLive ? COUNTS_FRESHNESS_NOTE : 'Live counts are not switched on yet.'}
           </p>
         </div>
 

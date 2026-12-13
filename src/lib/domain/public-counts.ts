@@ -12,14 +12,26 @@
  * below is the whole contract, and `PublicSpotCountRow` deliberately has no
  * field that could carry one.
  *
- * NEITHER FUNCTION EXISTS YET
+ * BOTH FUNCTIONS EXIST, AND ABSENCE IS STILL A STATE
  * ---------------------------------------------------------------------------
- * They are §11 Phase 2 objects; the migrations in this repo stop at `0004`. So
- * every call here is written to *expect* the absence and to report it as a
- * state (`unavailable`) rather than to throw: the public pages must render
- * signed-out, on a database that has none of this, without a runtime error and
- * without claiming a count of zero it did not measure. `unavailable` and
- * "measured zero" are different renders — see `CorridorStatusStrip`.
+ * `0005_public_aggregates.sql` creates both and is `APPLIED: production`, so
+ * `live` is the expected answer wherever the environment points at that
+ * database. This module is nonetheless still written to *expect* the absence
+ * and to report it as a state (`unavailable`) rather than to throw — a checkout
+ * with no Supabase credentials, an unreachable network, and a database without
+ * `0005` are all real, and the public pages must render signed-out in every one
+ * of them without a runtime error and without claiming a count of zero they did
+ * not measure. `unavailable` and "measured zero" are different renders — see
+ * `CorridorStatusStrip`.
+ *
+ * WHAT "FRESH" MEANS HERE
+ * ---------------------------------------------------------------------------
+ * Nothing in this path subscribes to anything. Every page that prints a count
+ * (`/`, `/spots/[slug]`, `/dashboard`) is `force-dynamic`, so the numbers are
+ * read on the request that renders them and are current as of that page load.
+ * `COUNTS_FRESHNESS_NOTE` below is the one sentence all three say so with, kept
+ * in one place so a surface cannot drift into promising a feed this code does
+ * not have.
  *
  * BOUNDARY (rev. 5.3 §8, enforced by `tests/domain-boundaries.test.mjs`)
  * ---------------------------------------------------------------------------
@@ -42,6 +54,15 @@ export const PUBLIC_COUNT_FUNCTIONS = [
   PUBLIC_SPOT_COUNTS_FUNCTION,
   PUBLIC_OPEN_OFFER_COUNTS_FUNCTION,
 ] as const
+
+/**
+ * What a count surface says about its own freshness when the aggregates
+ * answered. One sentence, three surfaces (`CorridorStatusStrip`,
+ * `SpotLiveCounts`, `FastBoard`), so none of them can quietly start claiming
+ * more than the request-time read behind it. The `unavailable` branch of each
+ * surface says "not switched on yet" instead and never says this.
+ */
+export const COUNTS_FRESHNESS_NOTE = 'Counts refresh with every page load.'
 
 /** One row of either public function. Counts only, by design. */
 export interface PublicSpotCountRow {

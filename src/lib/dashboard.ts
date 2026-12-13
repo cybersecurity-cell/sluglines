@@ -11,16 +11,18 @@
  *
  * WHAT IS ACTUALLY READABLE TODAY
  * ---------------------------------------------------------------------------
- * `presence_checkins` is applied (0001, preview — D-28) and its select policy is
- * `auth.uid() = member_id`, so this returns a row only for a signed-in member
- * and only their own. There is no sign-in surface in this build yet (§8 M2), so
- * the state a real visitor lands in is `signed-out`, which the panel renders as
- * "we cannot see your check-in" rather than as "you are not checked in".
+ * `presence_checkins` is applied (`0001`, production — D-41) and its select
+ * policy is `auth.uid() = member_id`, so this returns a row only for a signed-in
+ * member and only their own. Sign-in exists now (`/login` → `/verify` →
+ * `/onboarding`, §8 M2), so `signed-out` is no longer the only state a real
+ * visitor can land in — but it is still a state, and the panel renders it as "we
+ * cannot see your check-in" rather than as "you are not checked in".
  *
- * `locations` (0004) is **not applied anywhere**, so the id→spot lookup is
- * expected to fail today. That is why an unresolved spot is a first-class
- * outcome in `presenceFromRow` rather than an error: the check-in is still
- * reported and still clearable.
+ * `locations` (`0004`) is applied to production, so the id→spot lookup resolves
+ * against that database. An unresolved spot stays a first-class outcome in
+ * `presenceFromRow` rather than an error — a preview branch, a local build with
+ * no credentials, or a row pointing at a location since removed all produce one,
+ * and in every case the check-in is still reported and still clearable.
  *
  * Nothing here throws. A missing environment variable or an unreachable
  * database degrades the panel to a stated `unavailable`, it does not 500 the

@@ -27,7 +27,7 @@ import {
   presenceFromRow,
 } from '../src/lib/domain/fast-board.ts'
 import { SPOT_LOCATIONS, activeSpotLocations, findSpotLocation } from '../src/lib/domain/locations.ts'
-import { UNAVAILABLE_SNAPSHOT } from '../src/lib/domain/public-counts.ts'
+import { COUNTS_FRESHNESS_NOTE, UNAVAILABLE_SNAPSHOT } from '../src/lib/domain/public-counts.ts'
 
 const root = process.cwd()
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8')
@@ -208,6 +208,33 @@ assert.equal(
   false,
   'the dropped-schema dashboard client is gone, not merely unused'
 )
+
+// --- freshness: the fast board is read once, and says so --------------------
+//
+// `force-dynamic` makes the counts current as of the render; nothing here polls
+// and nothing subscribes, which is the difference between this page and
+// `/board` (`LiveUpdated`, a 30s visible-tab poll). The page states the weaker,
+// true claim in the sentence the public surfaces use, so a member reading "6
+// drivers" knows it is a page-load number rather than a ticker.
+const fastBoard = read('src/components/FastBoard.tsx')
+assert.match(fastBoard, /COUNTS_FRESHNESS_NOTE/, 'the live board states how fresh its counts are')
+assert.equal(
+  fastBoard.includes(COUNTS_FRESHNESS_NOTE),
+  false,
+  'the sentence is imported from lib/domain, not re-typed in the component'
+)
+assert.match(fastBoard, /Nothing on this page updates on its own/, 'and says that nothing refreshes it for you')
+assert.match(fastBoard, /\{isLive \?/, 'the claim is made only in the branch that has counts to claim it for')
+
+for (const pushed of ['LiveUpdated', 'setInterval', 'router.refresh', 'realtime', 'channel(', 'subscribe']) {
+  for (const [label, source] of [['src/app/dashboard/page.tsx', dashboardPage], ['src/components/FastBoard.tsx', fastBoard]]) {
+    assert.equal(
+      stripComments(source).includes(pushed),
+      false,
+      `${label} claims freshness on page load only — it must not reach for ${pushed}`
+    )
+  }
+}
 
 // The other four of the same defect class, named as owed in D-33 and deleted by
 // issue #17, plus the fifth that only they reached. All read riders/drivers/
