@@ -19,7 +19,7 @@ Slugging is casual carpooling: at designated lots on I-95, I-395 and I-66, drive
 - No mobile app. The `/app` page is preserved from the 2018 site with a note saying so.
 - No live updates. The board re-renders on a 30-second poll while the tab is open; there is no Supabase Realtime subscription in this code.
 - No SMS provider wired in, so sign-in cannot yet send a code in production (issue #52).
-- Every migration after `0026` is written and not applied; see `supabase/migrations/README.md` for what "applied" means here and who may do it.
+- Every migration after `0025` is written and not applied; see `supabase/migrations/README.md` for what "applied" means here and who may do it.
 
 Open work lives in [GitHub Issues](https://github.com/cybersecurity-cell/sluglines/issues), and nowhere else.
 
