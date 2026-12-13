@@ -86,11 +86,11 @@ export default async function DashboardPage({
   const board = buildFastBoard(snapshot, { checkedInSlug: presence.spotSlug ?? null })
 
   return (
-    <div className="bg-white text-slate-950">
-      <section className="border-b border-slate-200 bg-slate-50">
+    <div className="bg-white text-[#17202A]">
+      <section className="border-b border-stone-200 bg-[#FAFAF8]">
         <div className="mx-auto max-w-6xl px-4 py-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-sky-700">Fast board</p>
-          <h1 className="text-4xl font-bold tracking-tight text-slate-950 md:text-5xl">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#2E7D46]">Fast board</p>
+          <h1 className="text-4xl font-bold tracking-tight text-[#17202A] md:text-5xl">
             Every line, one screen
           </h1>
           <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600">

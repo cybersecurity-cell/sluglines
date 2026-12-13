@@ -224,6 +224,19 @@ export const PAIRS = [
   { theme: 'light', fg: ['blue-900 (--driver panel)', ui['blue-900']], bg: ['blue-50', ui['blue-50']] },
   { theme: 'light', fg: ['amber-800 (--rider plate)', ui['amber-800']], bg: ['amber-50', ui['amber-50']] },
   { theme: 'light', fg: ['blue-800 (--driver plate)', ui['blue-800']], bg: ['blue-50', ui['blue-50']] },
+  // §10 on the AUTHENTICATED surface — `/login`, `/verify`, `/onboarding` and
+  // `/dashboard`. These are the pairs the public slice (D-63) could not pin
+  // because the screens that render them were still sky-blue: the fast board's
+  // role-tone numerals sit on white and, for the member's own row, on the accent
+  // tint that marks it, and the board's neutral total cell prints slate-800 on
+  // the §10 ground.
+  { theme: 'light', fg: ['amber-900 (--rider numeral)', ui['amber-900']], bg: ['white', tw.white] },
+  { theme: 'light', fg: ['blue-900 (--driver numeral)', ui['blue-900']], bg: ['white', tw.white] },
+  { theme: 'light', fg: ['amber-900 (--rider numeral)', ui['amber-900']], bg: ['accent-tint (you-are-here row)', ui['accent-tint']] },
+  { theme: 'light', fg: ['blue-900 (--driver numeral)', ui['blue-900']], bg: ['accent-tint (you-are-here row)', ui['accent-tint']] },
+  { theme: 'light', fg: ['slate-700', tw['slate-700']], bg: ['accent-tint (you-are-here row)', ui['accent-tint']] },
+  { theme: 'light', fg: ['slate-800', tw['slate-800']], bg: ['ground', ui.ground] },
+
   // The InfoModuleGrid featured card inverts to ink. slate-400 is legible here
   // (6.42:1) and only here — which is why it is pinned against ink and nothing
   // else in this table.

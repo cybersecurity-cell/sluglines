@@ -25,7 +25,7 @@ export default function CheckOutButton() {
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-slate-900 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-700 disabled:opacity-60"
+      className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-slate-900 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-700 disabled:opacity-60"
     >
       <LogOut aria-hidden className="h-4 w-4" />
       {pending ? 'Checking out…' : 'Check out'}

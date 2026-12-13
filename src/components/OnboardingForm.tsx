@@ -41,7 +41,7 @@ export default function OnboardingForm({
       )}
 
       <div>
-        <label htmlFor="display_name" className="block text-sm font-bold text-slate-950">
+        <label htmlFor="display_name" className="block text-sm font-bold text-[#17202A]">
           Display name
         </label>
         <p className="mt-1 text-sm text-slate-700">Shown to other members you ride with. 1-40 characters.</p>
@@ -53,13 +53,13 @@ export default function OnboardingForm({
           minLength={1}
           maxLength={40}
           defaultValue={currentDisplayName}
-          className="mt-2 w-full rounded-lg border border-slate-500 px-3 py-2 text-base text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+          className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
         />
       </div>
 
       {groups.length > 0 && (
         <div>
-          <label htmlFor="location_id" className="block text-sm font-bold text-slate-950">
+          <label htmlFor="location_id" className="block text-sm font-bold text-[#17202A]">
             Home spot
           </label>
           <p className="mt-1 text-sm text-slate-700">
@@ -69,7 +69,7 @@ export default function OnboardingForm({
             id="location_id"
             name="location_id"
             defaultValue={currentLocationId ?? ''}
-            className="mt-2 w-full rounded-lg border border-slate-500 px-3 py-2 text-base text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
           >
             <option value="">Not now</option>
             {groups.map((group) => (
@@ -87,7 +87,7 @@ export default function OnboardingForm({
 
       <button
         type="submit"
-        className="w-full rounded-lg bg-sky-700 px-4 py-3 text-base font-bold text-white transition-colors hover:bg-sky-800"
+        className="min-h-[44px] w-full rounded-lg bg-[#2E7D46] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37]"
       >
         Continue
       </button>

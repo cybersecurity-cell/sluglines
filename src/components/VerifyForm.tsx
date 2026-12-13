@@ -114,7 +114,7 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="token" className="block text-sm font-bold text-slate-950">
+        <label htmlFor="token" className="block text-sm font-bold text-[#17202A]">
           6-digit code
         </label>
         <p className="mt-1 text-sm text-slate-700">Sent to {phone || 'your phone'}.</p>
@@ -131,7 +131,7 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
           aria-describedby={lockedOut ? 'verify-locked' : undefined}
           value={token}
           onChange={(event) => setToken(event.target.value.replace(/\D/g, ''))}
-          className="mt-2 w-full rounded-lg border border-slate-500 px-3 py-2 text-center text-2xl tracking-[0.5em] text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+          className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-center text-2xl tracking-[0.5em] text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
         />
       </div>
 
@@ -148,7 +148,7 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
       )}
 
       {resent && !error && (
-        <p role="status" className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm font-semibold text-sky-900">
+        <p role="status" className="rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#1F5C33]">
           Code resent. Enter the newest one.
         </p>
       )}
@@ -156,7 +156,7 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
       <button
         type="submit"
         disabled={pending || lockedOut || token.length !== 6}
-        className="w-full rounded-lg bg-sky-700 px-4 py-3 text-base font-bold text-white transition-colors hover:bg-sky-800 disabled:opacity-60"
+        className="min-h-[44px] w-full rounded-lg bg-[#2E7D46] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37] disabled:opacity-60"
       >
         {pending ? 'Verifying…' : 'Verify'}
       </button>
@@ -166,14 +166,14 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
         onClick={handleResend}
         disabled={resendDisabled}
         aria-live="polite"
-        className="w-full text-center text-sm font-bold text-sky-700 underline-offset-2 hover:text-sky-900 hover:underline disabled:cursor-not-allowed disabled:text-slate-500 disabled:no-underline"
+        className="flex min-h-[44px] w-full items-center justify-center text-center text-sm font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline disabled:cursor-not-allowed disabled:text-slate-500 disabled:no-underline"
       >
         {resendLabel}
       </button>
 
       <p className="text-center text-sm text-slate-700">
         Wrong number?{' '}
-        <Link href={withNext('/login', next)} className="font-bold text-sky-700 underline-offset-2 hover:text-sky-900 hover:underline">
+        <Link href={withNext('/login', next)} className="font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline">
           Start over
         </Link>
       </p>

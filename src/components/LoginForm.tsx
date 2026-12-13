@@ -69,7 +69,7 @@ export default function LoginForm({ next }: { next?: string }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="phone" className="block text-sm font-bold text-slate-950">
+        <label htmlFor="phone" className="block text-sm font-bold text-[#17202A]">
           Phone number
         </label>
         <p className="mt-1 text-sm text-slate-700">We&apos;ll text you a 6-digit code. Standard rates apply.</p>
@@ -82,7 +82,7 @@ export default function LoginForm({ next }: { next?: string }) {
           placeholder="(555) 555-0100"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-slate-500 px-3 py-2 text-base text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+          className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
         />
       </div>
 
@@ -95,7 +95,7 @@ export default function LoginForm({ next }: { next?: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-sky-700 px-4 py-3 text-base font-bold text-white transition-colors hover:bg-sky-800 disabled:opacity-60"
+        className="min-h-[44px] w-full rounded-lg bg-[#2E7D46] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37] disabled:opacity-60"
       >
         {pending ? 'Sending…' : 'Send code'}
       </button>
