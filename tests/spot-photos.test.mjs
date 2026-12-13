@@ -191,7 +191,13 @@ assert.match(photo, /sizes: '/, 'responsive sizes, so a 360px slot does not fetc
       const full = path.join(dir, entry.name)
       return entry.isDirectory() ? walk(full) : /\.(tsx?|mjs)$/.test(entry.name) ? [full] : []
     })
-  const sources = walk(path.join(root, 'src')).map((file) => [path.relative(root, file), fs.readFileSync(file, 'utf8')])
+  // Separators normalised the way dashboard-fast-board and domain-boundaries do
+  // it: the expected lists below are POSIX, and path.relative yields backslashes
+  // on Windows, so without this the assertions fail on the separator alone.
+  const sources = walk(path.join(root, 'src')).map((file) => [
+    path.relative(root, file).replace(/\\/g, '/'),
+    fs.readFileSync(file, 'utf8'),
+  ])
   assert.deepEqual(
     sources.filter(([, source]) => /from\s+'next\/image'/.test(source)).map(([file]) => file),
     [],
