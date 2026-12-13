@@ -6441,3 +6441,133 @@ committed; the saving is larger than the 1,396 bytes the budget was over by and 
 
 **Status:** DONE. The Lighthouse job passed at 180,224 on PR #161's head with the figures above, which
 are also on #160; the rendered markup is verifiable in the build.
+
+---
+
+## D-96 — #33 bullet 3 has four prerequisites, not one. Three are now gates; the CSP stays report-only. Issue #33
+
+**Date:** 2026-12-12
+
+### What prompted it
+
+D-48 shipped the CSP report-only and named one blocker — `script-src 'unsafe-inline'` for Next's
+inline bootstrap — with `tests/security-headers.test.mjs` as the tripwire on it. That was right and
+it is unchanged. What it did not have was an account of what *else* an enforced policy would block,
+because #33's second bullet expected that account to come from the collector D-48 built, and the
+collector has produced nothing.
+
+It has produced nothing for reasons that have nothing to do with the collector: `sluglines.com` is
+still the WordPress site until the #25 DNS cutover, and Vercel Authentication blocks every preview
+(#47), so no browser a visitor controls has ever loaded this app. **Waiting for reports is waiting on
+two other issues.** Part of the inventory does not need a browser, and that part had never been
+computed.
+
+`Docs/2026-12-12-csp-enforcement-readiness.md` is the measurement. This entry is the decision it
+supports.
+
+### Decided
+
+**The CSP stays report-only.** No prerequisite for enforcement is satisfied and no decision authorises
+it. Nothing in this change touches `CSP_REPORT_ONLY`, `contentSecurityPolicy()` or any directive —
+the policy is byte-identical. What changes is that three of the four prerequisites now fail a gate
+instead of a code review.
+
+### The fourth prerequisite, which was not known
+
+`img-src 'self' data: blob:` was written in D-48 and nothing ever checked the app's own markup
+against it. **98 of the 393 built legacy routes render 192 off-origin `<img>` elements from 18
+hosts.** Measured through `getLegacyRouteForPath` and the `sanitizeLegacyHtml` call that feeds
+`dangerouslySetInnerHTML` in `LegacyContentPage` — the markup a browser receives, not the markup in
+`legacy-site-content.json` — and corroborated independently in the build output, where 95 of 123
+prerendered HTML files carry one across the same 18 hosts.
+
+`src/lib/legacy-html.ts` allows `img src` and `safeUrl` permits `https:`, so absolute off-origin
+image URLs survive sanitization by design; `internalizeUrl` additionally keeps
+`sluglines.com/wp-content/` absolute on purpose. 151 of the 192 are that host — the one being
+decommissioned at #25 — so those 98 pages lose their images at the cutover whether or not the CSP is
+ever enforced. The CSP is the instrument that noticed, not the cause.
+
+This is D-55 defect 2 at scale. That one found three hotlinked photographs on `/how-it-works` and
+removed them because they were decorative (`alt=""`); re-hosting was blocked then, and still is, on
+the third-party rights review in **#39**. These 192 are not uniformly decorative, so the answer is a
+content decision rather than a deletion.
+
+### What is now a gate
+
+- `tests/csp-violation-inventory.test.mjs` (new). While any rendered legacy route serves an
+  off-origin `<img>` from a host `img-src` does not name, the emitted header must be the report-only
+  name. It also rejects `img-src https:` — the cheap fix for 18 hosts, and an exfiltration channel for
+  the same reason a wildcard `connect-src` is. And it asserts the inventory is *bounded*: the
+  sanitizer drops `script`, `iframe`, `link`, `style`, `object`, `embed`, `video`, `audio` and
+  `source` subtrees, so `img` is the only resource channel archived markup has, which is what makes
+  an img-only scan a complete account of that surface rather than the convenient part of it.
+- `tests/security-headers.test.mjs` now asserts **both branches of `supabaseOrigins()`**. The
+  configured branch — the one production ships — was asserted nowhere, because no checkout has
+  `NEXT_PUBLIC_SUPABASE_URL` set, so the suite only ever saw the unset one. It now checks that a
+  configured project contributes its https origin *and* its `wss://` host and nothing else, that a URL
+  given with a path yields the origin rather than the path, and that both the unset and the malformed
+  cases warn in the build log exactly once. Realtime's WebSocket is the reason: `connect-src` governs
+  it, `wss:` is a separate scheme, and a policy naming only the https origin breaks presence while
+  leaving every REST call working — the hardest version of this bug to read from a report.
+- A tripwire on the D-52 coupling: if the policy this build emits names no `wss://` origin, the header
+  must be the report-only name. Vacuous in a correctly configured production build, load-bearing in
+  this checkout, in CI, and on Vercel Preview.
+- The reporting headers' *internal* consistency. `report-to` names a group, not a URL, and
+  `Reporting-Endpoints` has to define that exact group name. `report-to csp-endpoint` beside a header
+  defining `reports=` is syntactically valid, passes a "both mention the path" check, and reports
+  nowhere — the one failure mode that makes a report-only period produce no evidence while appearing
+  to. The collector's location is now derived from `CSP_REPORT_PATH` rather than restated, so renaming
+  the constant without moving the route fails here instead of 404ing every report.
+- The exact header set and the exact source list of every directive. A `csp.includes()` check for
+  `default-src 'self'` is also satisfied by `default-src 'self' https:`, which is the shape a policy
+  drifts into one "just this one origin" at a time. `Permissions-Policy` is pinned whole, which also
+  pins the §9 voice feature: `microphone=(self)` is a deliberate change to a denied-outright control
+  and should fail a gate. `upgrade-insecure-requests` is asserted present **iff** enforced, in both
+  directions — D-55 defect 1 was emitting it while report-only, where it is ignored and costs a
+  console error per page load, and re-adding it unconditionally reads as harmless hardening.
+- `script-src` must not carry `'unsafe-eval'`, `https:`, `http:`, `data:` or `*`. Its one recorded
+  weakening is `'unsafe-inline'`; nothing asserted the absence of the others.
+
+### What was not done, and why
+
+**`'unsafe-inline'` was not removed from `script-src`.** It is not avoidable without a behavioural
+change. All 123 prerendered documents carry an inline `<script>` and **none** carries a `nonce`; the
+content is the RSC flight payload (`self.__next_f.push(…)`), which differs per route and per render,
+so a hash allow-list is not a stable set. The nonce path needs the header set per request in
+`src/middleware.ts` — whose matcher deliberately excludes the `_next/`, `/api/` and static-asset paths
+that security headers exist to cover, which is why D-48 chose `next.config.js` in the first place —
+and makes every document dynamic, trading away 123 prerendered documents and the 393-route legacy
+archive against the §10 LCP budget. That is a decision with a cost, and it is not this change's.
+
+**`'unsafe-inline'` was not removed from `style-src`** either, for a sharper reason than D-48 gave:
+122 of the 123 prerendered documents carry `style="…"` attributes authored by **this app's own
+components**, not by Next — 14 on `/how-it-works` alone, all `var(--token)` values from the §10
+palette. `style-src-attr` falls back to `style-src`, so removing it breaks the design tokens. It is
+now pinned by an exact-source-list assertion instead.
+
+**No preview evidence is claimed.** None was gathered; §4 of the dated record says why none can be
+from here. Whether a browser resolves the relative `Reporting-Endpoints` URL the way it resolves
+`report-uri` is recorded as **unverified** and left unchanged — a wrong absolute URL is worse than a
+relative one that at least resolves same-origin — and is named as the first thing to check when #25 or
+#47 makes a deployment reachable.
+
+### The owner prerequisite, exactly
+
+One of the four is not repo-side. **#41 / D-52:** `connect-src` is built from
+`NEXT_PUBLIC_SUPABASE_URL` at build time and it is unset everywhere this project can build, so every
+such build emits `connect-src 'self'` alone and an enforced policy from one blocks every Supabase
+request. D-52 confirmed from a second toolchain that nothing here can set it — the Vercel MCP surface
+exposes no environment-variable management and no Vercel API token or CLI credential is present.
+
+Vercel dashboard → Project Settings → Environment Variables, scoped **Preview**, all branches:
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for the staging branch, never the
+production ref `bwpguotjzczmieeepczf`. Owner-only. D-52 carries the command that produces the values.
+
+### Baseline N
+
+57 test files / 2,098 assertion call sites, from 56 / 2,070. The header in
+`Docs/consolidated-architecture.md` moves in this change, as `tests/baseline-n.test.mjs` requires.
+
+**Status:** ADOPTED. The CSP stays report-only and #33 bullet 3 stays open with its four prerequisites
+named. Per `AGENTS.md`'s definition of done, nothing here is closed by green CI: the gates prove the
+policy is what this repository says it is, not that anyone has seen it working at a reachable URL.
