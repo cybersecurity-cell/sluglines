@@ -29,9 +29,9 @@ export default function FastBoard({ board }: FastBoardProps) {
   const isLive = board.availability === 'live'
 
   return (
-    <section aria-labelledby="fast-board-heading" className="rounded-lg border border-slate-200 bg-white">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 px-4 py-3">
-        <h2 id="fast-board-heading" className="text-lg font-bold text-slate-950">
+    <section aria-labelledby="fast-board-heading" className="rounded-lg border border-stone-200 bg-white">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 px-4 py-3">
+        <h2 id="fast-board-heading" className="text-lg font-bold text-[#17202A]">
           All active lines
         </h2>
         <p className="text-sm font-semibold text-slate-700">
@@ -43,20 +43,20 @@ export default function FastBoard({ board }: FastBoardProps) {
 
       {isLive ? (
         <>
-          <dl className="grid grid-cols-3 gap-2 border-b border-slate-200 p-4">
+          <dl className="grid grid-cols-3 gap-2 border-b border-stone-200 p-4">
             <TotalCell label="Riders waiting" value={board.totals.waiting} icon={<Users aria-hidden className="h-4 w-4" />} tone="rider" />
             <TotalCell label="Driver offers" value={board.totals.driverOffers} icon={<Car aria-hidden className="h-4 w-4" />} tone="driver" />
             <TotalCell label="Spots with activity" value={board.totals.spotsWithActivity} icon={<MapPin aria-hidden className="h-4 w-4" />} tone="neutral" />
           </dl>
 
           {board.totals.spotsWithActivity === 0 && (
-            <p className="border-b border-slate-200 px-4 py-3 text-sm text-slate-700">
+            <p className="border-b border-stone-200 px-4 py-3 text-sm text-slate-700">
               Quiet right now — every active line is reporting zero. Morning peak is 5:30–9:30.
             </p>
           )}
         </>
       ) : (
-        <p className="border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-700">
+        <p className="border-b border-stone-200 bg-[#FAFAF8] px-4 py-3 text-sm leading-relaxed text-slate-700">
           Live rider and driver counts are not switched on yet, so this board is showing the directory
           rather than measurements: which lines run, in which direction, on which corridor. Numbers
           appear here the moment the public aggregates go live — a zero on this page will always mean a
@@ -69,7 +69,7 @@ export default function FastBoard({ board }: FastBoardProps) {
           <caption className="sr-only">
             Active slug lines with rider and driver counts, busiest first
           </caption>
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-700">
+          <thead className="border-b border-stone-200 bg-[#FAFAF8] text-xs font-bold uppercase tracking-wide text-slate-700">
             <tr>
               <th scope="col" className="px-4 py-2">Spot</th>
               <th scope="col" className="px-4 py-2">Corridor</th>
@@ -81,17 +81,17 @@ export default function FastBoard({ board }: FastBoardProps) {
             {board.rows.map((row) => (
               <tr
                 key={row.slug}
-                className={`border-b border-slate-100 last:border-b-0 ${row.isCheckedIn ? 'bg-sky-50' : ''}`}
+                className={`border-b border-stone-100 last:border-b-0 ${row.isCheckedIn ? 'bg-[#EAF2ED]' : ''}`}
               >
                 <th scope="row" className="px-4 py-2 font-semibold">
                   <Link
                     href={`/spots/${row.routeSlug}`}
-                    className="font-bold text-sky-700 underline-offset-2 hover:text-sky-900 hover:underline"
+                    className="inline-flex min-h-[28px] items-center font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
                   >
                     {row.name}
                   </Link>
                   {row.isCheckedIn && (
-                    <span className="ml-2 rounded-full border border-sky-300 bg-white px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-sky-800">
+                    <span className="ml-2 rounded-full border border-[#2E7D46]/40 bg-white px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-[#1F5C33]">
                       You are here
                     </span>
                   )}
@@ -104,7 +104,7 @@ export default function FastBoard({ board }: FastBoardProps) {
                 <td className="px-4 py-2 text-right font-bold tabular-nums text-amber-900">
                   {isLive ? row.waiting : '—'}
                 </td>
-                <td className="px-4 py-2 text-right font-bold tabular-nums text-sky-900">
+                <td className="px-4 py-2 text-right font-bold tabular-nums text-blue-900">
                   {isLive ? row.driverOffers : '—'}
                 </td>
               </tr>
@@ -131,12 +131,17 @@ function TotalCell({
   icon: React.ReactNode
   tone: 'rider' | 'driver' | 'neutral'
 }) {
+  // §10's semantic pair: `--rider` amber, `--driver` blue — the same two tones
+  // `SpotLiveCounts` and the corridor strip already render. The driver side was
+  // `sky`, the retired brand chrome, which made the one role tone on this board
+  // indistinguishable from the old accent. Colour carries nothing on its own
+  // here either: every cell sits under a text column header (WCAG 1.4.1).
   const toneClass =
     tone === 'rider'
       ? 'border-amber-200 bg-amber-50 text-amber-900'
       : tone === 'driver'
-        ? 'border-sky-200 bg-sky-50 text-sky-900'
-        : 'border-slate-200 bg-slate-50 text-slate-800'
+        ? 'border-blue-200 bg-blue-50 text-blue-900'
+        : 'border-stone-200 bg-[#FAFAF8] text-slate-800'
 
   return (
     <div className={`rounded-lg border p-3 text-center ${toneClass}`}>

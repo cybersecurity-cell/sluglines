@@ -32,10 +32,10 @@ interface CheckInStatusPanelProps {
  */
 export default function CheckInStatusPanel({ presence, checkoutFailed }: CheckInStatusPanelProps) {
   return (
-    <section aria-labelledby="check-in-status-heading" className="rounded-lg border border-slate-200 bg-white p-5">
+    <section aria-labelledby="check-in-status-heading" className="rounded-lg border border-stone-200 bg-white p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 id="check-in-status-heading" className="text-sm font-bold uppercase tracking-wide text-sky-700">
+          <h2 id="check-in-status-heading" className="text-sm font-bold uppercase tracking-wide text-[#2E7D46]">
             Your check-in
           </h2>
           <PresenceSummary presence={presence} />
@@ -61,14 +61,14 @@ function PresenceSummary({ presence }: { presence: MemberPresence }) {
   if (presence.state === 'signed-out') {
     return (
       <div className="mt-2">
-        <p className="font-bold text-slate-950">You are signed out, so your check-in is not visible here.</p>
+        <p className="font-bold text-[#17202A]">You are signed out, so your check-in is not visible here.</p>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-700">
           Check-ins are private to the member who made them. Member sign-in arrives with the accounts
           surface; the board below reads the public aggregates and needs no account.
         </p>
         <Link
           href="/how-it-works"
-          className="mt-2 inline-block text-sm font-bold text-sky-700 underline-offset-2 hover:text-sky-900 hover:underline"
+          className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
         >
           How checking in works
         </Link>
@@ -88,13 +88,13 @@ function PresenceSummary({ presence }: { presence: MemberPresence }) {
   if (presence.state === 'none') {
     return (
       <div className="mt-2">
-        <p className="font-bold text-slate-950">You are not checked in anywhere.</p>
+        <p className="font-bold text-[#17202A]">You are not checked in anywhere.</p>
         <p className="mt-1 text-sm text-slate-700">
           Open a spot to check in — drivers see the count, not who you are.
         </p>
         <Link
           href="/spots"
-          className="mt-2 inline-block text-sm font-bold text-sky-700 underline-offset-2 hover:text-sky-900 hover:underline"
+          className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
         >
           Browse spots
         </Link>
@@ -106,13 +106,13 @@ function PresenceSummary({ presence }: { presence: MemberPresence }) {
 
   return (
     <div className="mt-2">
-      <p className="flex flex-wrap items-center gap-2 text-lg font-bold text-slate-950">
-        <MapPin aria-hidden className="h-5 w-5 text-sky-700" />
+      <p className="flex flex-wrap items-center gap-2 text-lg font-bold text-[#17202A]">
+        <MapPin aria-hidden className="h-5 w-5 text-[#2E7D46]" />
         {presence.spotName ? (
           presence.routeSlug ? (
             <Link
               href={`/spots/${presence.routeSlug}`}
-              className="text-sky-800 underline-offset-2 hover:underline"
+              className="text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
             >
               {presence.spotName}
             </Link>
@@ -123,7 +123,7 @@ function PresenceSummary({ presence }: { presence: MemberPresence }) {
           'Checked in — spot record not resolved'
         )}
         {direction && (
-          <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-slate-700">
+          <span className="rounded-full border border-stone-200 bg-[#FAFAF8] px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-slate-700">
             {direction}
           </span>
         )}
