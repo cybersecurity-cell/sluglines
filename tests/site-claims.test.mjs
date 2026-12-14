@@ -27,6 +27,36 @@ for (const gate of ['npm run test', 'npm run lint', 'npm run typecheck', 'npm ru
 }
 assert.equal(/bwpguotjzczmieeepczf/.test(readme), false, 'the README never prints the production project ref')
 
+// The README's applied-migration boundary, measured rather than transcribed.
+// It read "every migration after `0026`" while `0026_revoke_anon_execute.sql`
+// itself ships `APPLIED: no` (D-79, and tests/lock-down-definer-functions.test.mjs
+// enforces exactly that), so the sentence advertised one more applied migration
+// than the repo has. Deriving the ordinal from the headers is what stops it
+// drifting again the next time a migration is applied.
+const migrationDir = path.join(root, 'supabase/migrations')
+const applied = fs
+  .readdirSync(migrationDir)
+  .filter((name) => /^\d{4}_.*\.sql$/.test(name))
+  .sort()
+  .filter((name) => /^--\s*APPLIED:\s*production\b/m.test(read(`supabase/migrations/${name}`)))
+assert.ok(applied.length > 0, 'some migration is applied to production, or this check means nothing')
+const lastApplied = applied.at(-1).slice(0, 4)
+assert.match(
+  readme,
+  new RegExp(`Every migration after \\\`${lastApplied}\\\` is written and not applied`),
+  `the README must name ${lastApplied} — the highest APPLIED: production ordinal — as the boundary`
+)
+// ...and the next one up is genuinely not applied, so "after" is the right word.
+const next = String(Number(lastApplied) + 1).padStart(4, '0')
+const nextFile = fs.readdirSync(migrationDir).find((name) => name.startsWith(`${next}_`))
+if (nextFile) {
+  assert.match(
+    read(`supabase/migrations/${nextFile}`),
+    /^--\s*APPLIED:\s*no\b/m,
+    `${nextFile} must be APPLIED: no for the README's boundary sentence to be true`
+  )
+}
+
 // --- /app: preserved, and says so ------------------------------------------------
 const appPage = read('src/app/app/page.tsx')
 assert.match(appPage, /notice="This page is preserved from the 2018 Sluglines site\. The iOS and Android apps it describes are no longer maintained or available\./, '/app carries a present-tense qualifier')
@@ -42,6 +72,18 @@ assert.equal(/metroshutdown-2019/.test(layout), false, 'a 2019 event is not a qu
 assert.match(layout, /href="\/lostfound"/, 'Lost & Found is the quick link in its place')
 assert.match(layout, /href="mailto:admin@sluglines\.com"/, 'the contact address is a mailto link')
 assert.match(layout, /SIGN IN/, 'the footer names the one identity action the site has')
+
+// Every outbound link the footer offers is https. The legacy inventory's
+// `socialLinks` carried `http://facebook.com/sluglines` and the rebuilt footer
+// inherited it, alone among the three. The inventory keeps its original value;
+// this footer is current copy and does not ship an http:// link.
+const footerOutbound = [...layout.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => m[1])
+assert.ok(footerOutbound.length >= 3, 'the footer still carries its outbound links')
+assert.deepEqual(
+  footerOutbound.filter((url) => url.startsWith('http://')),
+  [],
+  'no footer link uses http://'
+)
 
 // --- home metadata ---------------------------------------------------------------
 const home = read('src/app/page.tsx')

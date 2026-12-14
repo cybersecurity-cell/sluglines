@@ -107,7 +107,16 @@ export default function RootLayout({
                 </Link>
                 <h2 className="text-white font-semibold text-sm mb-4" style={{ fontFamily: 'var(--font-syne), sans-serif' }}>Social media</h2>
                 <ul className="space-y-1 text-sm" style={{ color: 'var(--muted)' }}>
-                  <li><a href="http://facebook.com/sluglines" target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 hover:text-white transition-colors">Facebook</a></li>
+                  {/*
+                    `https`, where the legacy inventory's `socialLinks` carried
+                    `http://facebook.com/sluglines`. The other two entries in
+                    this list were already https; facebook.com is HSTS-preloaded,
+                    so the http form only ever reached it through a redirect.
+                    The inventory keeps the original value — it is the record of
+                    the old site — and this footer is current copy, which already
+                    drops the sign-up and forum entries the old one had.
+                  */}
+                  <li><a href="https://facebook.com/sluglines" target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 hover:text-white transition-colors">Facebook</a></li>
                   <li><a href="https://twitter.com/sluglines" target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 hover:text-white transition-colors">Twitter / X</a></li>
                   <li><a href="https://www.youtube.com/sluglines" target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 hover:text-white transition-colors">YouTube</a></li>
                 </ul>
