@@ -111,6 +111,33 @@ for (const m of migrations) {
 }
 
 // -----------------------------------------------------------------------------
+// Each APPLIED: state is one contiguous run, which is what lets prose summarise it
+//
+// `APPLIED:` in the file is the record, and both READMEs restate it as a span —
+// "every migration after `0025`", "`0001`–`0025` applied". A span is only a
+// truthful summary of a group if that group is one unbroken run: if `0024` were
+// applied and `0025` were not while `0026` was, no boundary sentence anywhere
+// could be written without lying about one of them. The monotonic-rank rule
+// above gets the files in order; this states the property the prose depends on.
+//
+// The repository README's own boundary ordinal is checked against these same
+// headers in `tests/site-claims.test.mjs`, which measures it rather than
+// matching a span, and is the gate that catches a drifted sentence.
+// -----------------------------------------------------------------------------
+const appliedStateOf = (m) => /--\s*APPLIED:\s*(no|preview|production)\b/.exec(m.sql)[1]
+
+for (const state of ['production', 'no']) {
+  const group = migrations.filter((m) => appliedStateOf(m) === state)
+  if (group.length === 0) continue
+
+  assert.equal(
+    group[group.length - 1].ordinal - group[0].ordinal + 1,
+    group.length,
+    `APPLIED: ${state} is not a contiguous run, so no README span can describe it`
+  )
+}
+
+// -----------------------------------------------------------------------------
 // Positive: the committed migrations lint clean
 // -----------------------------------------------------------------------------
 const violations = lintMigrations(migrations)

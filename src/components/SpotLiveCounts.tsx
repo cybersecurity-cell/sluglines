@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Car, Users } from 'lucide-react'
 import type { PublicCountsAvailability, PublicSpotCounts } from '@/lib/domain/public-counts'
+import { COUNTS_FRESHNESS_NOTE } from '@/lib/domain/public-counts'
 
 interface SpotLiveCountsProps {
   spotName: string
@@ -25,6 +26,13 @@ interface SpotLiveCountsProps {
  *
  * The three §10 screen states this surface can be in are all here: quiet
  * (measured zero, with the peak-hours nudge), busy (numbers), and not-yet-live.
+ *
+ * The badge reads "Live counts", and the sentence under the numbers says what
+ * that does and does not mean: `/spots/[slug]` is `force-dynamic`, so the pair
+ * was read on the request that rendered this page and nothing in the browser is
+ * subscribed to a feed. `COUNTS_FRESHNESS_NOTE` is shared with the home strip
+ * and the fast board so the three cannot say different things about the one
+ * data path they share.
  */
 export default function SpotLiveCounts({
   spotName,
@@ -73,6 +81,8 @@ export default function SpotLiveCounts({
               Quiet right now — morning peak is {peakHours || '5:30–9:30'}.
             </p>
           )}
+
+          <p className="mt-4 text-sm text-slate-600">{COUNTS_FRESHNESS_NOTE}</p>
         </>
       ) : (
         <p className="mt-4 rounded-lg border border-stone-200 bg-[#FAFAF8] p-3 text-sm leading-relaxed text-slate-700">
@@ -82,7 +92,7 @@ export default function SpotLiveCounts({
         </p>
       )}
 
-      <p className="mt-4 text-sm text-slate-600">
+      <p className={`text-sm text-slate-600 ${isLive ? 'mt-2' : 'mt-4'}`}>
         Counts are aggregates. Sluglines never shows who is at a spot, and never publishes a phone number.
       </p>
 

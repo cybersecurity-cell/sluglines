@@ -19,6 +19,7 @@ for (const stale of ['Next.js 14', 'real-time subscriptions', 'iOS and Android a
   assert.equal(readme.includes(stale), false, `README must not claim "${stale}"`)
 }
 assert.match(readme, /Next\.js 16/, 'the README names the framework version the lockfile has')
+assert.match(readme, /React 19/, 'and the React major the lockfile has')
 assert.match(readme, /No mobile app/, 'the README says there is no mobile app')
 assert.match(readme, /No live updates/, 'the README says there is no Realtime')
 assert.match(readme, /AGENTS\.md/, 'the README points at the contract')
@@ -54,6 +55,49 @@ if (nextFile) {
     read(`supabase/migrations/${nextFile}`),
     /^--\s*APPLIED:\s*no\b/m,
     `${nextFile} must be APPLIED: no for the README's boundary sentence to be true`
+  )
+}
+
+// --- README: the freshness claim matches the data path ----------------------
+//
+// The counts are read on the request that renders the page (`force-dynamic` on
+// `/`, `/spots/[slug]` and `/dashboard`) and `/board` re-renders itself on the
+// `LiveUpdated` poll while its tab is visible. Neither is a browser
+// subscription, and the README must not read as though it were — the words it
+// uses for this are the words the UI uses.
+assert.match(readme, /current as of the page load/, 'the README says when a public count was read')
+assert.match(readme, /fresh on page load/, 'and says it again where it lists what is missing')
+assert.match(readme, /30-second poll while its tab is visible/, 'the board poll is described as what it is')
+assert.match(readme, /no Supabase Realtime subscription anywhere in this code/, 'and as what it is not')
+for (const invented of ['real-time updates', 'live feed', 'updates automatically', 'websocket', 'WebSocket']) {
+  assert.equal(readme.includes(invented), false, `README must not claim "${invented}"`)
+}
+
+// --- README: the route structure, and the two boards that are not one --------
+for (const route of ['`/board`', '`/dashboard`', '`/login` → `/verify` → `/onboarding`', '`/spots/[slug]`', '`/[...legacyPath]`']) {
+  assert.ok(readme.includes(route), `the README names ${route}`)
+}
+assert.match(
+  readme,
+  /`\/dashboard` and `\/board` are two different screens and not two names for one/,
+  'the README distinguishes the member screen from the coordination board'
+)
+assert.match(readme, /Signed-in; a signed-out visitor is redirected to `\/login`/, '/dashboard redirects — it is a guard, not a render')
+assert.match(readme, /sign-in prompt in place, not a redirect/, '/board renders the signed-out state instead')
+
+// --- README: every repo path it names resolves ------------------------------
+//
+// This is here because the README told a reader to `cp .env.example .env.local`
+// for months and no such file has ever been committed. A path in a living doc
+// is a claim like any other.
+const README_PATH = /`([A-Za-z0-9_./-]+\.(?:md|json|ts|tsx|mjs|sql)|[A-Za-z0-9_.-]+\/)`/g
+const namedPaths = [...new Set([...readme.matchAll(README_PATH)].map((match) => match[1]))]
+assert.ok(namedPaths.length >= 8, `expected the README to still name the project's files, found ${namedPaths.length}`)
+for (const relativePath of namedPaths) {
+  assert.equal(
+    fs.existsSync(path.join(root, relativePath)),
+    true,
+    `the README names \`${relativePath}\`, which does not exist in this repo`
   )
 }
 

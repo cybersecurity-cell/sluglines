@@ -9,6 +9,7 @@
 import { strict as assert } from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
+import { COUNTS_FRESHNESS_NOTE } from '../src/lib/domain/public-counts.ts'
 import { publicLocationFromDirectory } from '../src/lib/domain/public-location.ts'
 import { SPOT_LOCATIONS, findSpotLocation } from '../src/lib/domain/locations.ts'
 
@@ -134,5 +135,38 @@ for (const componentFile of ['src/components/CorridorStatusStrip.tsx', 'src/comp
 const strip = read('src/components/CorridorStatusStrip.tsx')
 assert.match(strip, /Quiet right now/)
 assert.match(strip, /not switched on yet/)
+
+// --- freshness: what "live" is allowed to mean on a public page -------------
+//
+// `/` and `/spots/[slug]` are `force-dynamic`, so a count on either was read on
+// the request that rendered it and nothing in the browser is subscribed to
+// anything. Both surfaces say so in the same sentence, imported rather than
+// re-typed, so neither can drift into promising a feed this code does not have.
+// The `unavailable` branch says "not switched on yet" and never claims freshness
+// for numbers it does not have.
+assert.match(COUNTS_FRESHNESS_NOTE, /page load/, 'the shared sentence names the page load, not a feed')
+
+for (const componentFile of ['src/components/CorridorStatusStrip.tsx', 'src/components/SpotLiveCounts.tsx']) {
+  const component = read(componentFile)
+  assert.match(component, /COUNTS_FRESHNESS_NOTE/, `${componentFile}: the live branch states how fresh its counts are`)
+  assert.equal(
+    component.includes(COUNTS_FRESHNESS_NOTE),
+    false,
+    `${componentFile}: the sentence is imported from lib/domain, not re-typed here`
+  )
+  assert.match(component, /isLive \?/, `${componentFile}: the claim is made only when the aggregates answered`)
+  for (const invented of ['Realtime', 'live feed', 'updates automatically', 'refreshes itself']) {
+    assert.equal(component.includes(invented), false, `${componentFile} must not claim "${invented}"`)
+  }
+}
+
+// The spot page's badge reads "Live counts" — the sentence underneath is what
+// stops that from being read as a subscription.
+const spotCounts = read('src/components/SpotLiveCounts.tsx')
+assert.match(spotCounts, /'Live counts' : 'Counts pending'/, 'the badge still names the two availabilities')
+assert.ok(
+  spotCounts.indexOf('COUNTS_FRESHNESS_NOTE}</p>') < spotCounts.indexOf('Counts are aggregates.'),
+  'the freshness line sits with the numbers, above the privacy note'
+)
 
 console.log('public-directory-ui: ok')

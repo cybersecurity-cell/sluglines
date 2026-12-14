@@ -6571,3 +6571,152 @@ production ref `bwpguotjzczmieeepczf`. Owner-only. D-52 carries the command that
 **Status:** ADOPTED. The CSP stays report-only and #33 bullet 3 stays open with its four prerequisites
 named. Per `AGENTS.md`'s definition of done, nothing here is closed by green CI: the gates prove the
 policy is what this repository says it is, not that anyone has seen it working at a reachable URL.
+
+---
+
+## D-97 — The README describes the application as built: fresh-on-load counts and a visible-tab poll, `/board` and `/dashboard` as two screens. One freshness sentence, shared by all three count surfaces
+
+**Date:** 2026-12-14
+**Scope:** `README.md`, `src/lib/domain/public-counts.ts`,
+`src/lib/domain/index.ts`, `src/lib/domain/fast-board.ts`, `src/lib/dashboard.ts`,
+`src/components/CorridorStatusStrip.tsx`, `src/components/SpotLiveCounts.tsx`,
+`src/components/FastBoard.tsx`, `tests/site-claims.test.mjs`, `tests/public-directory-ui.test.mjs`,
+`tests/dashboard-fast-board.test.mjs`, `tests/sql-migration-harness.test.mjs`, and the baseline-N
+header in `Docs/consolidated-architecture.md`. No SQL, no migration applied, no behaviour change
+beyond one sentence rendered on two surfaces.
+
+**Decision:** D-92 (issue #142) corrected the README's loudest untrue claims. Four survived it, and
+they are corrected here from the implementation rather than from the specification:
+
+1. **Freshness is stated as what the code does.** `/`, `/spots/[slug]` and `/dashboard` are
+   `force-dynamic`, so a count is read on the request that renders it: *current as of the page load*.
+   `/board` additionally re-renders itself through `LiveUpdated` every 30s **while its tab is
+   visible**, and stops when it is hidden. Neither is a browser subscription. The README says both of
+   those things in those words, and says there is no Supabase Realtime subscription anywhere in this
+   code — the architecture as built is the authority here, and no realtime policy is invented.
+2. **`/board` and `/dashboard` are documented as two screens.** The README gained a route table that
+   names every public route, the `/login` → `/verify` → `/onboarding` flow with `?next=` carried
+   through all three and `/dashboard` as the default landing, and the difference between the member's
+   own screen (aggregates plus presence; redirects when signed out) and the pilot corridor's
+   coordination board (`offers`/`reservations`, the state machine, a signed-out prompt in place of a
+   redirect). `src/app/` is flat and the README says so, because §8's route-group split was never
+   performed.
+3. **The migration ledger names its own authority, and nothing more.** This branch originally rewrote
+   the README's boundary bullet to "`0001`–`0025` applied, `0026`–`0030` applied nowhere" and
+   corrected `supabase/migrations/README.md`, which still said production stood at `0001`–`0010`
+   three months after D-77 took it to `0025`. Both parts were dropped in rebasing onto `cdbdc32`,
+   for two different reasons, and neither is a retreat from the claim:
+   - **The README boundary was already fixed, better.** PR #180 landed `0026` → `0025` in that
+     sentence and added a check to `tests/site-claims.test.mjs` that *measures* the boundary from the
+     `APPLIED:` headers instead of matching a span. That is the stronger gate, and it pins the
+     sentence's exact wording, so rewriting the bullet would have broken it to say the same thing
+     less checkably. The bullet keeps #180's wording and gains one clause: each file's own `APPLIED:`
+     header is the record it summarises.
+   - **`supabase/migrations/README.md` is owner-gated and stays unedited here.** `ci.yml`'s
+     `migration-live-check` fires on *any* diff under `supabase/migrations/`, by path and not by file
+     type, and demands the four `live-*` suites run with `REQUIRE_NO_SKIPS=1`. Those suites need
+     preview-branch credentials that exist only as repo secrets the owner holds, so a one-word fix to
+     a Markdown table in that directory cannot go green from here. Narrowing the trigger to exclude
+     `*.md` would buy this PR a green check by making every future migration PR cheaper to land
+     unverified, which is the whole thing the gate is for. **The correction is therefore still owed**
+     — the production row of that table reads `0001`–`0010` and the truth is `0001`–`0025` (D-77) —
+     and it belongs in its own PR that the owner runs the live suites against.
+
+   `tests/sql-migration-harness.test.mjs` keeps the half of its new section that needs no README: each
+   `APPLIED:` state must be one contiguous run, which is the property *any* boundary sentence depends
+   on and which nothing checked before.
+4. **`cp .env.example .env.local` named a file that has never existed in this repo.** Replaced with
+   what is true: the gates and `npm run dev` run on a fresh clone with no credentials at all, because
+   every read degrades to a stated `unavailable`; the two `NEXT_PUBLIC_SUPABASE_*` variables point at
+   a preview branch when the data path is wanted; `SUPABASE_SERVICE_ROLE_KEY` is read only by the
+   durable rate limiter and `/api/health`; and the `live-*` suites read `.env.preview.local` and skip
+   without it.
+
+**The one visible state added, and its limit.** `COUNTS_FRESHNESS_NOTE` ("Counts refresh with every
+page load.") moves out of `CorridorStatusStrip`, where it already existed as a literal, into
+`lib/domain/public-counts.ts`; `SpotLiveCounts` and `FastBoard` now render it too — they were the two
+count surfaces with no freshness statement at all, one of them under a badge reading "Live counts". It
+is rendered only in the `isLive` branch, so it never claims freshness for numbers nobody measured.
+This is deliberately **not** a "last updated HH:MM" clock. `/board` has one because its page formats a
+server render time in `BOARD_TIME_ZONE` and then polls; `/` and `/spots/[slug]` have no poll, and a
+timestamp with nothing moving it invites the reader to expect that it will.
+
+**Stale source claims corrected, bounded to what the headers prove.** `public-counts.ts` opened with
+"NEITHER FUNCTION EXISTS YET … the migrations in this repo stop at `0004`"; `fast-board.ts` said the
+aggregates "are not deployed"; `dashboard.ts` said `locations` is "not applied anywhere" and that
+"there is no sign-in surface in this build yet". `0004` and `0005` are `APPLIED: production`, and
+`/login`, `/verify` and `/onboarding` exist. Each comment now states what is applied and keeps the
+`unavailable` path as a first-class outcome, which is what it is for: no credentials, no network, or
+a database without `0005`.
+
+**The freshness line wears the §10 palette, not the one this branch was written against.** D-96's
+sibling (#179) migrated `FastBoard` off the retired sky/slate chrome while this branch was open, and
+`tests/authenticated-surface-tokens.test.mjs` now fails on a literal `border-slate-200` in that file.
+The new paragraph was written as `border-b border-slate-200` and is `border-b border-stone-200` here.
+That gate is the reason the regression was caught in the rebase rather than in review, which is what a
+measured palette check is for.
+
+**What was deliberately not touched.** `Docs/2026-09-06-shipped.md` says production stands at
+`0001`–`0026`; the `APPLIED:` header on `0026_revoke_anon_execute.sql` says `no`, and
+`supabase/migrations/README.md` makes that header the record. A dated record is written once and never
+edited, so the disagreement is resolved here by naming the authority rather than by editing it:
+**`0026` is applied nowhere**, and a reader who trusts the dated record over the file headers will be
+wrong about the one migration that closes the D-79 anon-execute gap. `AGENTS.md`'s "Supabase
+(Postgres, Auth, Realtime)" is left alone: it names the platform, not a claim about this code, and
+`AGENTS.md` is the rules file.
+
+**Evidence:**
+- `package.json` and the lockfile: `next` 16.3.4, `react`/`react-dom` 19.2.8 — "Next.js 16, React 19"
+  in the stack table is the lockfile's own answer.
+- `force-dynamic` is declared in `src/app/page.tsx`, `src/app/spots/[slug]/page.tsx` and
+  `src/app/dashboard/page.tsx`. `src/components/LiveUpdated.tsx` is the only refresh anywhere in
+  `src/` (`intervalMs = 30_000`, `document.visibilityState === 'visible'`, `router.refresh()`), and
+  `tests/dashboard-fast-board.test.mjs` now asserts the absence of any poll or subscription in
+  `/dashboard`'s own source.
+- `APPLIED:` headers across `supabase/migrations/`: `production` for `0001`–`0025` (D-41, D-46,
+  D-77), `no` for `0026`–`0030` (D-79, D-83, D-87, D-88, D-89). No migration file was edited.
+- No `.env.example` is committed, and none ever was. `tests/site-claims.test.mjs` now fails on any
+  repo-relative path the README names that does not resolve — the check that would have caught it.
+- Gates on this change, rebased onto `cdbdc32` and run as six separate commands on Windows:
+  `npm run test` **54 pass / 4 skip / 0 fail** (the skips are the `live-*` suites with no
+  `.env.preview.local`), `lint` 0 errors / the same 2 pre-existing config warnings, `typecheck`
+  clean, `build` clean at 421 generated pages, `sql:check` clean (30 migrations, 564 statements, 0
+  violations), `e2e` **44 passed** across desktop and mobile Chromium. The Playwright run exercises
+  the new `SpotLiveCounts` copy with no credentials, so it renders the `unavailable` branch, which is
+  why the freshness sentence is asserted structurally rather than by a rendered pixel.
+- Two blockers this branch carried before the rebase are **gone, fixed on `main` rather than here**,
+  and the claim is withdrawn rather than restated: `npm run audit:check` **passes** (`{"moderate":7,
+  "high":0,"critical":0}`, 0 at/above threshold) because `dd50d4a` cleared the 13 high/critical
+  advisories, so the "dependency remediation is PR #175" caveat no longer applies; and
+  `tests/spot-photos.test.mjs` passes on a Windows checkout because #160's `src/lib/image-props.ts`
+  landed, so the "pre-existing Windows-only path-separator failure" this branch reported is no longer
+  a real exception and should not be repeated in its description.
+
+### Rejected alternatives
+
+- **A "last updated" timestamp on the public count surfaces.** Rejected above: no poll backs it, and a
+  clock that never moves is a worse claim than a sentence that is exactly true.
+- **Rewriting the dated record so the two agree.** `AGENTS.md`: a dated file is written once and never
+  edited. The disagreement is resolved by naming the authority.
+- **Describing the board's poll as "live updates".** That is the phrase #142 spent its budget
+  removing. The board re-renders itself; nothing is pushed to it.
+- **Deleting the `unavailable` branches now that `0005` is applied to production.** They are the
+  no-credentials and preview-branch paths, which every gate and every local run takes.
+- **Documenting the route-group split `Docs/consolidated-architecture.md` §8 specifies.** It was never
+  performed (corrected in place, 2026-09-05). The README describes the flat `src/app/` that exists.
+- **Narrowing `ci.yml`'s `migration-live-check` path filter to exclude `*.md`.** It would have turned
+  this PR's one red required check green in a single line, and it is the one change here that must not
+  be made. The filter is deliberately by path: the gate's whole value is that nothing under
+  `supabase/migrations/` merges without the live suites having actually run, and a filter that reasons
+  about file type is a filter that can be wrong about which files matter. The cost of keeping it is
+  that a Markdown correction in that directory needs owner credentials — which is the correct cost,
+  paid in a separate PR, not avoided by making the gate cheaper for every migration after it.
+- **Keeping `supabase/migrations/README.md` in this PR and leaving the check red.** Honest, and
+  rejected only because it blocks four correct and independently verifiable changes behind one that
+  cannot be verified from here at all. The stale table is recorded above as still owed rather than
+  quietly dropped.
+
+**Status:** DONE for the documentation and the one shared sentence. Issue #142 stays open under
+`AGENTS.md`'s definition of done, like the rest of the #132–#142 train: nobody has seen this at a
+deployed URL, because every preview is behind Vercel Authentication (#47) and `sluglines.com` is still
+the WordPress site (#25).

@@ -18,12 +18,13 @@
  * Counts come from `public-counts.ts` — `get_public_spot_counts()` and
  * `get_public_open_offer_counts()`, the two §8 M1 functions. Deliberately: the
  * member board must not invent a second, richer counting path that shows a
- * signed-in member something the aggregates do not support. Those functions are
- * §11 Phase 2 objects and are not deployed, so `availability: 'unavailable'`
- * is the state this board is in today, and it renders as "not switched on yet"
- * rather than as 43 rows of zero. A fabricated zero is worse here than on the
- * public page: a commuter who reads "0 waiting" and drives past has been given
- * a measurement nobody made.
+ * signed-in member something the aggregates do not support. Both functions are
+ * applied (`0005`, `APPLIED: production`), so `live` is the expected state
+ * against that database; `availability: 'unavailable'` stays a first-class
+ * outcome for a build with no credentials or a database without `0005`, and it
+ * renders as "not switched on yet" rather than as 43 rows of zero. A fabricated
+ * zero is worse here than on the public page: a commuter who reads "0 waiting"
+ * and drives past has been given a measurement nobody made.
  *
  * PRESENCE IS ONE ROW, AND IT EXPIRES
  * ---------------------------------------------------------------------------
