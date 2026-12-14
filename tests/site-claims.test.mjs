@@ -30,10 +30,15 @@ assert.equal(/bwpguotjzczmieeepczf/.test(readme), false, 'the README never print
 
 // The README's applied-migration boundary, measured rather than transcribed.
 // It read "every migration after `0026`" while `0026_revoke_anon_execute.sql`
-// itself ships `APPLIED: no` (D-79, and tests/lock-down-definer-functions.test.mjs
-// enforces exactly that), so the sentence advertised one more applied migration
-// than the repo has. Deriving the ordinal from the headers is what stops it
-// drifting again the next time a migration is applied.
+// had never reached production, so the sentence advertised one more applied
+// migration than the repo has. Deriving the ordinal from the headers is what
+// stops it drifting again the next time a migration is applied.
+//
+// The boundary this measures is the *production* one — `applied` below filters
+// on `APPLIED: production`. D-100 restored the preview ledger, so `0026`–`0031`
+// now carry `APPLIED: preview`: rehearsed on `xqonrogwwytkmqfinszp`, run on no
+// production target. The README says "not applied to production" for that
+// reason, and the next-ordinal check below reads the same way.
 const migrationDir = path.join(root, 'supabase/migrations')
 const applied = fs
   .readdirSync(migrationDir)
@@ -44,17 +49,19 @@ assert.ok(applied.length > 0, 'some migration is applied to production, or this 
 const lastApplied = applied.at(-1).slice(0, 4)
 assert.match(
   readme,
-  new RegExp(`Every migration after \\\`${lastApplied}\\\` is written and not applied`),
+  new RegExp(`Every migration after \\\`${lastApplied}\\\` is written and not applied to production`),
   `the README must name ${lastApplied} — the highest APPLIED: production ordinal — as the boundary`
 )
-// ...and the next one up is genuinely not applied, so "after" is the right word.
+// ...and the next one up has genuinely not reached production, so "after" is the
+// right word. `preview` is allowed and `production` is not: a production claim
+// here would mean the boundary itself is wrong.
 const next = String(Number(lastApplied) + 1).padStart(4, '0')
 const nextFile = fs.readdirSync(migrationDir).find((name) => name.startsWith(`${next}_`))
 if (nextFile) {
   assert.match(
     read(`supabase/migrations/${nextFile}`),
-    /^--\s*APPLIED:\s*no\b/m,
-    `${nextFile} must be APPLIED: no for the README's boundary sentence to be true`
+    /^--\s*APPLIED:\s*(?:no|preview)\b/m,
+    `${nextFile} must not be APPLIED: production for the README's boundary sentence to be true`
   )
 }
 

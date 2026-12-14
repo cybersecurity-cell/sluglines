@@ -69,16 +69,65 @@ jobs:
         if: steps.diff.outputs.touched == 'true'
         run: npm ci --ignore-scripts
 
+      # Fail with the name of the missing secret rather than letting the suites
+      # skip into REQUIRE_NO_SKIPS's generic "1 suite(s) skipped" message. Tests
+      # presence only: `-n` never puts a value on stdout, and no `set -x`, so
+      # nothing here can echo a credential. Note that a fork PR gets empty
+      # secrets and therefore fails here — a migration cannot be gated against a
+      # database the run cannot reach, and A6 says that is a failure, not a pass.
+      - name: Check preview credentials are configured
+        if: steps.diff.outputs.touched == 'true'
+        env:
+          PREVIEW_URL: ${{ secrets.SLUGLINES_PREVIEW_SUPABASE_URL }}
+          PREVIEW_ANON_KEY: ${{ secrets.SLUGLINES_PREVIEW_SUPABASE_ANON_KEY }}
+          PREVIEW_SERVICE_ROLE_KEY: ${{ secrets.SLUGLINES_PREVIEW_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          missing=
+          [ -n "$PREVIEW_URL" ] || missing="$missing SLUGLINES_PREVIEW_SUPABASE_URL"
+          [ -n "$PREVIEW_ANON_KEY" ] || missing="$missing SLUGLINES_PREVIEW_SUPABASE_ANON_KEY"
+          [ -n "$PREVIEW_SERVICE_ROLE_KEY" ] || missing="$missing SLUGLINES_PREVIEW_SUPABASE_SERVICE_ROLE_KEY"
+          if [ -n "$missing" ]; then
+            echo "Missing repository secret(s):$missing" >&2
+            echo "The live-* suites cannot run without them, and a migration PR must not merge on the static linter alone (A6)." >&2
+            exit 1
+          fi
+
       # A migration change is exactly the diff the live-* suites (live-rls,
       # live-definer-grants, live-public-surface, live-rate-limit) exist to gate
       # (A6): every live RLS assertion in the repo lives in this set. Without
-      # preview credentials configured as repo secrets, these suites SKIP rather
-      # than run — REQUIRE_NO_SKIPS turns that silent skip into a failed job
-      # instead of a migration PR merging on the strength of the static linter alone.
+      # preview credentials these suites SKIP rather than run — REQUIRE_NO_SKIPS
+      # turns that silent skip into a failed job instead of a migration PR
+      # merging on the strength of the static linter alone.
+      #
+      # The three repo secrets are mapped straight into the process environment
+      # under the names the suites read, because `env:` is the one wiring that
+      # never materialises a value anywhere a human or an artifact can see it:
+      # no .env.preview.local is written to the workspace, so there is nothing
+      # to clean up and nothing for a later step or `actions/upload-artifact` to
+      # pick up. tests/live-*.test.mjs prefer `process.env` over the gitignored
+      # file (`process.env[key] ?? fileEnv[key]`), and scripts/run-tests.mjs
+      # spawns each suite as a child process, which inherits this environment.
+      #
+      # live-public-surface reads .env.public.local, not .env.preview.local, and
+      # looks for NEXT_PUBLIC_* first — hence the two extra names. The same two
+      # values, under two names; the service-role key is deliberately NOT among
+      # them, and that suite asserts the key it is handed is not a service_role
+      # JWT.
+      #
+      # The production-ref and host-shape guards stay where they belong, inside
+      # the suites: each one re-derives the target ref from the URL it is
+      # actually given and refuses PRODUCTION_REF. Nothing here names a project
+      # ref, so pointing this job at a different branch is a secret change, not
+      # a workflow change.
       - name: Run live suites (must not skip on a migration PR)
         if: steps.diff.outputs.touched == 'true'
         env:
           REQUIRE_NO_SKIPS: '1'
+          SUPABASE_URL: ${{ secrets.SLUGLINES_PREVIEW_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SLUGLINES_PREVIEW_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SLUGLINES_PREVIEW_SUPABASE_SERVICE_ROLE_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SLUGLINES_PREVIEW_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SLUGLINES_PREVIEW_SUPABASE_ANON_KEY }}
         run: npm run test -- live-
 
   build:
