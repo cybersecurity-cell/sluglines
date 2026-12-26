@@ -7008,3 +7008,28 @@ Any real signed-in session. Phone sign-in is off in production (#52).
 - Leaving the library's own retries in place: up to 30 seconds per page during an outage.
 
 **Status:** PENDING. Closes when a member's session has been seen to survive token expiry on a page visit at the deployed URL.
+
+---
+
+## D-110 — Retention periods for AI messages, incidents, lost-and-found and rides. Issue #144
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0033_retention_sweeps.sql`, `supabase/operations/2026-12-26-schedule-retention-sweeps.sql`, `tests/retention-sweeps.test.mjs`.
+
+### Decision
+
+The owner set these periods. AI messages (`agent_traces`, `agent_tool_calls`) are deleted 30 days after they are created. Incidents and lost-and-found items are deleted, with their dependent rows, 90 days after they close. Rides are deleted, with their dependent rows, 12 months after the offer's last state change. Records still in a live state are never deleted, whatever their age. Data export is handled by email request during the pilot.
+
+`0033` implements this as four sweeps that no client role can call. The operations file runs them daily.
+
+**The ledger exception.** `offer_transitions` stays append-only while its offer exists. A row may be deleted only when it is over 12 months old and its offer is already gone, which happens only in the cascade from `sweep_ride_retention()`.
+
+### Not decided
+
+`audit_events` was to be kept 12 months with identities removed, then deleted. Its trigger refuses both, and the policy does not say when identity is removed from a member who still has an account. It is unchanged until the owner chooses.
+
+### Evidence
+
+`tests/retention-sweeps.test.mjs`, which models the SQL in memory. Neither file has been applied to a database.
+
+**Status:** PENDING. Closes when `0033` has been rehearsed on preview and applied to production, the schedule has run there, and `cron.job_run_details` shows each job `succeeded`.
