@@ -47,12 +47,13 @@
 --     apply_offer_transition, offer_expire_sweep                    (0002/0003)
 --   promote_from_waitlist                                           (0022)
 --
--- `0001` and `0002` are **already applied to production**
--- (`bwpguotjzczmieeepczf`, supabase/migrations/README.md) -- so the first
--- seven of those are not a preview-only, pre-apply risk the way the original
--- 10 are. They are a live production exposure today, independent of whether
--- 0011-0024 ever ship. Closing them is not scope creep; it is what the same
--- root cause, followed to every migration it touches, actually requires.
+-- When this was written, `0001`-`0003` were already applied to production
+-- (`bwpguotjzczmieeepczf`) and 0011-0024 were not -- so the first seven of
+-- those were a live production exposure, not a pre-apply risk like the
+-- original 10. They were closed there on 2026-09-03 (D-76), and the rest of
+-- this file ran there the same day (D-77). Closing them was not scope creep;
+-- it is what the same root cause, followed to every migration it touches,
+-- actually requires.
 -- `claim_offer_operation`/`complete_offer_operation`/`apply_offer_transition`
 -- are called only from other SECURITY DEFINER functions in 0002/0003 (which
 -- run as the functions' owner and so need no EXECUTE grant of their own --

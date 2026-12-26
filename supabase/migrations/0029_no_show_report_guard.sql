@@ -44,9 +44,9 @@
 -- waitlist is never promoted (`0022`'s header says why), and `offers.state` is
 -- never written directly. `0021` and `0022` are not edited.
 --
--- ==> APPLIED: no. Writing this file is the job of the change that adds it;
---     applying it is a separate, explicitly authorised act, rehearsed on a
---     preview branch first (README, "Applying a migration").
+-- ==> The header above records where this file has run. Applying it anywhere
+--     else is a separate, explicitly authorised act (README, "Applying a
+--     migration").
 -- =============================================================================
 
 create or replace function public.report_no_show(p_reservation_id uuid)

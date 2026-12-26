@@ -65,7 +65,7 @@ const entries = fs
   .readdirSync(path.join(root, 'src/app'), { recursive: true })
   .map((file) => `src/app/${file.split(path.sep).join('/')}`)
   .filter((file) => /\/(page|route|layout|error|not-found)\.tsx?$/.test(file))
-  .concat('src/middleware.ts')
+  .concat('src/proxy.ts')
 
 // The walker has to be able to find the archive, or "not found" means nothing.
 for (const page of ARCHIVE_PAGES) {

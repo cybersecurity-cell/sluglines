@@ -7,24 +7,24 @@
  *
  * WHY THIS IS A PURE FUNCTION AND NOT THE HANDLER
  * ---------------------------------------------------------------------------
- * `src/middleware.ts` applies it; `tests/legacy-redirects.test.mjs` runs it over
+ * `src/proxy.ts` applies it; `tests/legacy-redirects.test.mjs` runs it over
  * all 165 routes of the committed inventory. Keeping the decision separate from
  * the response is what makes "165/165 routes return exactly the mapped status
  * and target" (rev. 5.3 §12 P1 measurement) checkable without a running server.
  *
- * WHY MIDDLEWARE AND NOT `next.config`, AND NOT THE CATCH-ALL PAGE
+ * WHY THE PROXY AND NOT `next.config`, AND NOT THE CATCH-ALL PAGE
  * ---------------------------------------------------------------------------
  * §8 rules out `next.config` redirects, and gives the reason: they cannot emit
  * a 410 or a branded gone-page. The catch-all *page* cannot either — an App
  * Router page has exactly two status codes available to it, 200 and `notFound()`'s
  * 404, and a 404 tells a crawler "try again later" about content that is
- * deliberately, permanently gone. Middleware is the one layer that can answer
+ * deliberately, permanently gone. The proxy is the one layer that can answer
  * with the status the spec asks for; it rewrites to `/gone`, a Route Handler
  * that returns 410. See `Docs/DECISIONS.md` D-32.
  *
- * EDGE BUDGET
+ * BUNDLE BUDGET
  * ---------------------------------------------------------------------------
- * Middleware bundles what it imports. `src/data/legacy-site-content.json` is
+ * The proxy bundles what it imports. `src/data/legacy-site-content.json` is
  * 6.4 MB, so this module must not touch it — the policy is expressed as path
  * patterns plus the 50-entry spot directory, and the *inventory* cross-check
  * lives in the test, where the file is free to be large.
@@ -159,7 +159,7 @@ export function classifyLegacyPath(pathname: string): LegacyDisposition {
   return RENDER
 }
 
-/** Convenience for the middleware and the tests: does this path leave a 200? */
+/** Convenience for the proxy and the tests: does this path leave a 200? */
 export function isHandledByRedirectPolicy(pathname: string) {
   return classifyLegacyPath(pathname).kind !== 'render'
 }

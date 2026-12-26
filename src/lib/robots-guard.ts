@@ -7,9 +7,9 @@
  * `.org` in the meantime — a crawler that indexed the test domain would
  * compete with the real one, which still serves the old WordPress site.
  *
- * This guards `sluglines.com`; it is not SEO for `.org`. `src/middleware.ts`
+ * This guards `sluglines.com`; it is not SEO for `.org`. `src/proxy.ts`
  * applies it as `X-Robots-Tag: noindex, nofollow` on every non-canonical
- * host. Delete `CANONICAL_HOSTS`, this function and the middleware call site
+ * host. Delete `CANONICAL_HOSTS`, this function and the proxy call site
  * once `.org` itself 301s to `.com` — there will be nothing left to guard.
  *
  * Takes the raw `Host` header rather than `NextRequest.nextUrl.hostname`:
