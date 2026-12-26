@@ -172,7 +172,7 @@ async function deleteUser(id) {
 
 // 0035 is what makes an account with offers deletable (issue #202). Its header is
 // the record of where it has run, so these checks start by themselves the day it is
-// applied to preview, and until then the run says it skipped them.
+// applied to preview, and until then the run says they were not tested.
 const accountDeletionApplied = !/^-- APPLIED: no$/m.test(
   fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/0035_account_deletion.sql'), 'utf8')
 )
@@ -1019,7 +1019,8 @@ try {
   // 0035: a member who has used the site can delete their account (issue #202)
   // ---------------------------------------------------------------------------
   if (!accountDeletionApplied) {
-    console.log('\naccount deletion: SKIPPED — 0035 is not applied to preview')
+    // Not worded as the runner's skip marker, which means the whole suite asserted nothing.
+    console.log('\nNOT TESTED: account deletion, because 0035 is not applied to preview')
   } else {
     console.log('\n0035 account deletion')
     const leavingPosterUser = await createUser('leaving-poster')
