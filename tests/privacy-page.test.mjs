@@ -39,9 +39,13 @@ const migrations = fs
   .map((name) => read(`supabase/migrations/${name}`).replace(/--.*$/gm, ''))
   .join('\n')
 
-// Not written yet when the owner set these two periods. Its checks start when it lands.
-const retention0036File = fs.readdirSync(path.join(root, 'supabase/migrations')).find((name) => /^0036_.*\.sql$/.test(name))
-const retention0036 = retention0036File ? read(`supabase/migrations/${retention0036File}`).replace(/--.*$/gm, '') : ''
+const retention0036 = read('supabase/migrations/0036_audit_and_recurring_retention.sql').replace(/--.*$/gm, '')
+
+// The page is wrong on any database without these, so it cannot take effect first.
+const notOnProduction = fs
+  .readdirSync(path.join(root, 'supabase/migrations'))
+  .filter((name) => /^00(?:26|29|32|33|35|36)_.*\.sql$/.test(name))
+  .filter((name) => !/^-- APPLIED:.*\bproduction\b/m.test(read(`supabase/migrations/${name}`)))
 
 // --- the route is new, and reachable ---------------------------------------------
 assert.equal(classifyLegacyPath('/privacy').kind, 'render', 'no redirect or 410 rule claims /privacy')
@@ -54,8 +58,8 @@ assert.ok(layout.includes(`mailto:${PRIVACY_CONTACT_EMAIL}`), 'the contact addre
 const page = read('src/app/privacy/page.tsx')
 assert.match(page, /PRIVACY_EFFECTIVE_DATE === null \?[\s\S]*?Draft\./, 'an unapproved page says it is a draft')
 assert.ok(
-  PRIVACY_EFFECTIVE_DATE === null || retention0036 !== '',
-  'the page cannot take effect before 0036, which deletes activity log entries and repeating rides'
+  PRIVACY_EFFECTIVE_DATE === null || notOnProduction.length === 0,
+  `the page cannot take effect before these reach production: ${notOnProduction.join(', ')}`
 )
 
 // --- phone numbers ----------------------------------------------------------------
@@ -148,11 +152,17 @@ assert.match(detail('retention', 'Activity log'), /after 12 months\. Until then 
 assert.match(migrations, /create table if not exists public\.audit_events \(\s+id [^\n]+\n\s+actor_id\s+uuid,/, 'an entry outlives its account: no foreign key')
 assert.match(detail('retention', 'Repeating rides'), /^12 months after you cancel them\..*we keep active and paused ones/)
 assert.match(migrations, /recurring_offer_state as enum \('ACTIVE', 'PAUSED', 'CANCELLED'\)/)
-if (retention0036 !== '') {
-  assert.match(retention0036, /audit_events/, '0036 deletes activity log entries')
-  assert.match(retention0036, /recurring_offer_templates[\s\S]*?CANCELLED/, '0036 deletes cancelled repeating rides')
-  assert.match(retention0036, /12 months/, '0036 uses the period the page states')
-}
+assert.match(
+  retention0036,
+  /delete from public\.audit_events\s+where created_at < now\(\) - interval '12 months';/,
+  'an activity log entry goes 12 months after it was made'
+)
+assert.match(
+  retention0036,
+  /delete from public\.recurring_offer_templates\s+where state = 'CANCELLED'\s+and updated_at < now\(\) - interval '12 months';/,
+  'a repeating ride goes 12 months after it was cancelled, and no other state does'
+)
+assert.doesNotMatch(retention0036, /update public\.audit_events|set actor_id/, 'the account ID stays until the entry goes')
 // Deleting an account is a manual job (#202), so the page doesn't call it automatic.
 assert.match(detail('choices', 'Delete it'), /This isn’t automatic/)
 assert.match(detail('retention', 'Check-ins'), /20 minutes/)
