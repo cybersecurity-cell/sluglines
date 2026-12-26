@@ -89,6 +89,7 @@ for (const [typed, redacted] of [
   ['+1 (703) 555-0199 or 703.555.0142', '[redacted-phone] or [redacted-phone]'],
   ['7035550199@example.com', '[redacted-email]'],
   ['+44 7911 123456 or +447911123457', '[redacted-phone] or [redacted-phone]'],
+  ['+447911123456 703-555-0199', '[redacted-phone]'],
   ['+447911123456 +447911123457', '[redacted-phone] [redacted-phone]'],
 ]) {
   assert.equal(redactPii(typed), redacted)

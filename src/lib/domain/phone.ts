@@ -63,10 +63,10 @@ const SEPARATOR = '[\\s().\\-\\u2010-\\u2015/]{0,3}'
 const GROUPED_PHONE = new RegExp(`(?<!\\d)(?:\\+?1${SEPARATOR})?\\(?\\d{3}${SEPARATOR}\\d{3}${SEPARATOR}\\d{4}(?!\\d)`, 'g')
 
 /**
- * A `+` and any country code but 1, which the pattern above covers. It may take a
- * few digits too many from whatever follows, which is better than leaving the number.
+ * A `+` and any country code but 1, which the pattern above covers. It takes
+ * every digit that follows too: stopping early could leave part of a second number.
  */
-const INTERNATIONAL_PHONE = new RegExp(`\\+[2-9](?:${SEPARATOR}\\d){7,14}`, 'g')
+const INTERNATIONAL_PHONE = new RegExp(`\\+[2-9](?:${SEPARATOR}\\d){7,}`, 'g')
 
 /** A bare `local@domain` email, redacted the same way — no normalisation step needed, the shape is the whole test. */
 const EMAIL_CANDIDATE = /[\w.+-]+@[\w-]+\.[\w.-]+/g
