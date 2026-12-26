@@ -7171,3 +7171,24 @@ The owner chose redacting over disclosing. A turn redacts the member's message o
 It matches shapes. A number spelled out in words, a name or an address still reaches Anthropic. The privacy page and AI consent drafts (PR 208) say messages are sent exactly as typed, which is no longer true; their wording has to change before they are approved.
 
 **Status:** DONE for the code. No screen calls `/api/agent` yet, so there is nothing to see on the site.
+
+---
+
+## D-120 — `0032`–`0035` are applied to the preview branch. Issues #143, #144, #191, #202
+
+**Date:** 2026-12-26
+**Scope:** preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`); the headers of `0032`–`0035`; `README.md`; `supabase/migrations/README.md`.
+
+### Decision
+
+The owner authorised applying `0032`–`0035` to preview. Each ran as its own apply, in order. The headers now say `APPLIED: preview`; no statement changes. The `0035` header also switches on the account-deletion section of `tests/live-rls.test.mjs`.
+
+### Evidence
+
+Before: preview was at `0031`, with none of the new functions. After: the bodies of all eight functions hash the same as the files, neither `anon` nor `authenticated` can execute them or `get_leaderboard(uuid)`, the six foreign keys carry their new delete actions, and both triggers are enabled. The counts of members, offers, ledger rows and recorded rides did not change. D-117 to D-119 were reserved by another session when this was written.
+
+### Consequence
+
+The live account-deletion test runs in CI on this entry's own pull request, and must pass before it merges. Neither schedule file has run: preview has no `pg_cron`. Production was not contacted and remains at `0025`.
+
+**Status:** DONE for preview. #191 and #202 stay open until production.

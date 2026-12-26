@@ -1,7 +1,10 @@
 -- =============================================================================
 -- 0035_account_deletion.sql
 --
--- APPLIED: no
+-- APPLIED: preview
+-- TARGET:  Supabase preview branch phase-3-4-staging (project ref xqonrogwwytkmqfinszp),
+--          applied 2026-12-26, one file per apply, and read back; see
+--          Docs/DECISIONS.md D-120. Production has NOT run this file.
 --
 -- Issue #202. Deleting an account deletes auth.users, which cascades to members
 -- (0001). From there it failed for anyone who had posted an offer, because the
