@@ -7171,3 +7171,16 @@ The owner chose redacting over disclosing. A turn redacts the member's message o
 It matches shapes. A number spelled out in words, a name or an address still reaches Anthropic. The privacy page and AI consent drafts (PR 208) say messages are sent exactly as typed, which is no longer true; their wording has to change before they are approved.
 
 **Status:** DONE for the code. No screen calls `/api/agent` yet, so there is nothing to see on the site.
+
+---
+
+## D-117 — The D-74 security write-up is published in this repo. Closes #108
+
+**Date:** 2026-12-26
+**Scope:** `Docs/2026-09-02-security-finding-definer-anon-grants.md` (new), the header comment of `0025`.
+
+### Decision
+
+The owner chose to publish the write-up that D-75 and the `0025` header point at, which existed on one machine only. The text is unchanged apart from a note at the top saying how it ended. It was checked for credentials: it has none, and both project refs in it were already in this repo. The exposure it describes was closed on production on 2026-09-03 (D-76, D-77).
+
+**Status:** DONE.
