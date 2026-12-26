@@ -316,7 +316,7 @@ for (const stmt of guard.statements.filter((st) => st.kind === 'create_function'
 }
 assert.match(
   guard.sql,
-  /--\s*APPLIED:\s*preview\b[\s\S]*?--\s*TARGET:[\s\S]{0,400}?xqonrogwwytkmqfinszp[\s\S]{0,400}?2026-09-06/,
+  /--\s*APPLIED:\s*production\b[\s\S]*?--\s*TARGET:[\s\S]{0,400}?xqonrogwwytkmqfinszp[\s\S]{0,400}?2026-09-06/,
   '0029 must record its preview rehearsal target and date'
 )
 

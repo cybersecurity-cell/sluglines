@@ -1,10 +1,10 @@
 -- =============================================================================
 -- 0033_retention_sweeps.sql
 --
--- APPLIED: preview
--- TARGET:  Supabase preview branch phase-3-4-staging (project ref xqonrogwwytkmqfinszp),
---          applied 2026-12-26, one file per apply, and read back; see
---          Docs/DECISIONS.md D-120. Production has NOT run this file.
+-- APPLIED: production
+-- TARGET:  Supabase project sluglines (project ref bwpguotjzczmieeepczf), applied 2026-12-26
+--          by the owner (batch 0026-0035, D-121). Preview branch phase-3-4-staging
+--          (xqonrogwwytkmqfinszp) applied 2026-12-26 (D-120).
 --
 -- The retention periods the owner decided for issue #144, as four sweeps. Once a
 -- scheduler calls them THEY DELETE MEMBER DATA PERMANENTLY. Creating them deletes

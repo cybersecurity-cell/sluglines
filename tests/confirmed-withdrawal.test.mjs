@@ -45,7 +45,7 @@ assert.deepEqual(
 
 // The append-only correction replaces, rather than overloads, the existing
 // client writer. Actor identity comes from auth.uid(), not a supplied rider id.
-assert.match(migration, /--\s*APPLIED:\s*preview\b/)
+assert.match(migration, /--\s*APPLIED:\s*production\b/)
 assert.match(
   migration,
   /--\s*TARGET:[\s\S]{0,400}?xqonrogwwytkmqfinszp[\s\S]{0,400}?2026-09-16/,
