@@ -10,7 +10,7 @@ const nextConfig = {
    * assert it; this file is only where Next is told to send it.
    *
    * Applied to every path, including the `_next/`, `/api/` and static-asset
-   * paths that `src/middleware.ts` deliberately excludes for latency reasons.
+   * paths that `src/proxy.ts` deliberately excludes for latency reasons.
    */
   async headers() {
     return [

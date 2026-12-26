@@ -6802,3 +6802,154 @@ Read-only catalog reconciliation against the named preview target verified the e
 D-99's evidence condition is therefore satisfied. GitHub Actions still lacks the preview credentials required to execute those suites in CI; that availability is a separate CI configuration blocker, not a reason to falsify this migration ledger.
 
 **Status:** DONE.
+
+---
+
+## D-101 — `/` reads a generated extract, not the legacy archive. Issue #144
+
+**Date:** 2026-12-25
+**Scope:** `src/app/page.tsx`, `src/components/RecentPostsSection.tsx`, `src/data/home-archive.json`, `scripts/home-archive.mjs`, `tests/home-archive.test.mjs`. One bullet of #144; the rest of that issue stays open.
+
+### Decision
+
+The home page stops importing `src/data/legacy-site-content.json` (6.4 MB). It used it for its canonical and Open Graph fields and three archive titles. Those values now come from `src/data/home-archive.json`, generated from the same functions. `legacy-content.ts` and `legacy-posts.ts` are unchanged, and every prerendered legacy page still reads the archive.
+
+### Evidence
+
+Loading each built route's server entry in a fresh process: `/` was the only `force-dynamic` page measured that evaluated the 6,029,734-byte archive chunk (`/spots/[slug]`, `/board`, `/dashboard` and `/onboarding` did not). It cost about 23 MB more memory than those pages. That is a local measurement, not a Vercel cold start.
+
+`tests/home-archive.test.mjs` failed on the previous code. It walks the runtime imports of every page, route, layout and the middleware, except a named list of prerendered archive pages, and compares the extract with the archive, so a content migration that forgets to regenerate it is a red test.
+
+### Rejected
+
+Prerendering `/` instead: its counts are read per request on purpose (§8 M1).
+
+**Status:** PENDING. Closes when the home page has been seen working at the deployed URL.
+
+---
+
+## D-102 — `src/middleware.ts` becomes `src/proxy.ts`, which moves it from the Edge runtime to Node.js. Issue #144
+
+**Date:** 2026-12-25
+**Scope:** `src/proxy.ts` (renamed from `src/middleware.ts`), its tests, and comments that name it. One bullet of #144.
+
+### Decision
+
+Next 16 deprecates the `middleware` file convention and warns on every build. The file and its export are renamed to `proxy`; the matcher, the redirect policy and the robots guard are unchanged.
+
+This is not only a rename. `middleware` built for the Edge runtime; `proxy` always runs on Node.js and Next does not allow configuring it. Nothing in this file uses an Edge-only API. Next's guide says to keep `middleware` only where Edge is required.
+
+### Evidence
+
+1,033 paths (the legacy inventory, its internal links, and edge cases) were requested under three `Host` values against a local production build before and after: 3,099 responses compared on status, `Location`, `X-Robots-Tag`, content type and page title, with no differences. `tests/legacy-redirects.test.mjs` now runs the matcher against sample paths, and the browser suite checks the 301 status and the robots header on served responses.
+
+### What this does not show
+
+Latency on Vercel. The proxy runs before every page, so its response times are compared on the production deployment after merge.
+
+### Rejected
+
+Staying on `middleware`: it works today, but the convention is deprecated and nothing here needs Edge.
+
+**Status:** PENDING. Closes when the redirects and the 410 page have been seen working at the deployed URL.
+
+---
+
+## D-103 — The stale `APPLIED: no` comments in `0026`–`0030` are corrected. Issue #181
+
+**Date:** 2026-12-25
+**Scope:** one comment block in each of `0026`–`0030`; `tests/sql-migration-harness.test.mjs`.
+
+### Decision
+
+D-100 restored those files' `APPLIED: preview` headers but left a second block further down each file saying `APPLIED: no`. That block now points at the header instead of stating a status of its own. The harness fails if any migration carries more than one `APPLIED:` status line. It does not catch a status restated inside a sentence: `0011` line 63 still says `APPLIED: preview` under a `production` header, and is outside #181.
+
+This uses the README's stale-comment exception: comments only, no statement changed, statement count unmoved.
+
+### Evidence
+
+The preview status rests on D-100 and commit `e9230a0`, not on this change. No database was contacted. Production has not run `0026`–`0031`; `0025` remains its highest migration.
+
+**Status:** DONE.
+
+---
+
+## D-104 — The stale status sentence in `0011` is corrected. Follows D-103
+
+**Date:** 2026-12-25
+**Scope:** one header comment in `0011_agent_traces_and_kill_switches.sql`; `tests/sql-migration-harness.test.mjs`.
+
+### Decision
+
+`0011` has been `APPLIED: production` since D-77, but a sentence in its header comment still said `APPLIED: preview` and that the file was not yet a record of what a real database ran. The sentence keeps its reason for the seed rows and leaves the status to the header. This closes the gap D-103 left open.
+
+The harness also fails if a migration says "this file is APPLIED" or "this migration is APPLIED" in a sentence. Other wordings are not caught.
+
+This uses the README's stale-comment exception: comments only, no statement changed, statement count unmoved.
+
+### Evidence
+
+D-68, D-69 and D-70 each record that no database had run `0011` when its seed rows were added. Those rows were committed on 2026-09-02 (`769906c`, `6d22fab`, `00baa44`), before the preview apply was recorded (`09c0d4e`, D-75). No database was contacted.
+
+**Status:** DONE.
+
+---
+
+## D-105 — The stale production-exposure comment in `0025` is corrected. Follows D-104
+
+**Date:** 2026-12-25
+**Scope:** one header comment in `0025_lock_down_definer_functions.sql`.
+
+### Decision
+
+The SCOPE comment still said seven functions from `0001`–`0003` "are a live production exposure today" and treated `0011`–`0024` as not yet shipped. Neither has been true since 2026-09-03. The comment now says that was the position when the file was written, and names the entries that closed it.
+
+This uses the README's stale-comment exception: comments only, no statement changed, statement count unmoved. No test is added: the harness cannot tell a dated claim in prose from a current one.
+
+### Evidence
+
+D-76 records the seven functions revoked on production, probed before and after. D-77 records `0011`–`0025` applied there and 0 of 18 functions callable by `anon` or `authenticated`. This change rests on those entries; no database was contacted.
+
+**Status:** DONE.
+
+---
+
+## D-106 — Archived links to `/wp-login.php` are corrected when rendered. Issue #190
+
+**Date:** 2026-12-26
+**Scope:** `src/lib/legacy-render.ts` (new), `src/lib/legacy-html.ts`, `src/components/LegacyContentPage.tsx`, `tests/legacy-login-links.test.mjs`, `tests/e2e/dead-login-links.spec.ts`.
+
+### Decision
+
+The archive keeps WordPress sign-in links whose target is a deliberate 410. `src/lib/legacy-render.ts` sends the bare URL (LOGIN) to `/login` and unwraps every other form of it, keeping the words, because registration and social sign-in have no equivalent here. The archived data is not edited and the 410 stays.
+
+### Evidence
+
+On `main` at `e912e52`, 223 of 403 prerendered HTML files linked to `/wp-login.php`; on this change none does. The other 180 files' `<main>` is identical, and the 223 differ only by this rule.
+
+### Rejected
+
+- Sending every form to `/login`: a "Facebook" link that opens phone sign-in is untrue.
+- Changing the 410 to a redirect: it would hide the dead links.
+- Editing the archive: it is the record of the old site.
+
+**Status:** PENDING. Closes when a person clicks LOGIN on the deployed `/app` and reaches sign-in.
+
+---
+
+## D-107 — The leaderboard is cut. Closes §15 Q6. Refs #143
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0032_cut_leaderboard_client_access.sql` (new), `tests/leaderboard-dashboard-schema.test.mjs`, §15 Q6 of `Docs/consolidated-architecture.md`.
+
+### Decision
+
+The owner decided to cut the leaderboard: no page uses it, and `get_leaderboard` returns member ids and parts of member names, against `0001`'s "no member directory" invariant. `0032` revokes execute on it from `public`, `anon` and `authenticated`. The function is revoked rather than dropped because `create or replace` keeps existing grants, so a later re-creation stays closed. `completed_rides`, its policies, `record_completed_rides_sweep()`, `app_settings` and `get_dashboard_summary()` are unchanged, and the sweep stays in #109's schedule.
+
+The owner also decided that every member sees every offer while there is one corridor. No code changes for that, and #143 stays open for it.
+
+### Evidence
+
+Nothing in `src` or in the migration sequence calls `get_leaderboard`. The new test fails without `0032`. No database was contacted while writing it.
+
+**Status:** PENDING. Closes when `0032` is applied to production and the grants are read back.

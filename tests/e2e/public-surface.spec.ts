@@ -82,6 +82,23 @@ test('a legacy spot URL redirects to the retained page', async ({ page }) => {
   await expect(page.locator('h1').first()).toBeVisible()
 })
 
+test('the served proxy sends the exact redirect status and the robots guard', async ({ request }) => {
+  const disposition = classifyLegacyPath(REDIRECT_EXAMPLE)
+
+  // Without the trailing slash, so the first hop is the proxy's and not Next's
+  // own 308 slash-canonicalisation.
+  const redirect = await request.get(REDIRECT_EXAMPLE.replace(/\/$/, ''), { maxRedirects: 0 })
+  expect(redirect.status()).toBe(301)
+  expect(new URL(redirect.headers()['location'], redirect.url()).pathname).toBe(
+    disposition.kind === 'redirect' ? disposition.target : ''
+  )
+
+  // The suite runs on 127.0.0.1, which is not a canonical host.
+  expect(redirect.headers()['x-robots-tag']).toBe('noindex, nofollow')
+  const page = await request.get('/spots')
+  expect(page.headers()['x-robots-tag']).toBe('noindex, nofollow')
+})
+
 test('the public surface renders no phone number', async ({ page }) => {
   // A backstop for the §6 invariant: no phone numbers anywhere in the product
   // surface. It matches a rendered NUMBER, not the words "phone number" — the

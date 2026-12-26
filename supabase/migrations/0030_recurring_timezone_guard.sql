@@ -42,9 +42,9 @@
 -- the tag, the hop through `apply_offer_transition()`, the audit event -- is
 -- byte-for-byte `0020`'s, one indentation level deeper.
 --
--- ==> APPLIED: no. Writing this file is the job of the change that adds it;
---     applying it is a separate, explicitly authorised act, rehearsed on a
---     preview branch first (README, "Applying a migration").
+-- ==> The header above records where this file has run. Applying it anywhere
+--     else is a separate, explicitly authorised act (README, "Applying a
+--     migration").
 -- =============================================================================
 
 create or replace function public.create_recurring_offer(

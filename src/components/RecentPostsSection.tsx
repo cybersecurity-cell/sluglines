@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { formatLegacyPostDate, getLegacyPostHref, getRecentLegacyPosts } from '@/lib/legacy-posts'
+import homeArchive from '@/data/home-archive.json'
 
 /**
  * The archive index: title and date, and deliberately no summary.
@@ -18,8 +18,6 @@ import { formatLegacyPostDate, getLegacyPostHref, getRecentLegacyPosts } from '@
  * row that shows a title once is better than a row that shows it three times.
  */
 export default function RecentPostsSection() {
-  const posts = getRecentLegacyPosts(3)
-
   return (
     <section className="border-b border-stone-200 bg-[#FAFAF8]">
       <div className="mx-auto max-w-6xl px-4 py-12">
@@ -40,16 +38,16 @@ export default function RecentPostsSection() {
         </div>
 
         <ul className="divide-y divide-stone-200 border-y border-stone-200 bg-white">
-          {posts.map((post) => (
-            <li key={post.path}>
+          {homeArchive.recentPosts.map((post) => (
+            <li key={post.href}>
               <Link
-                href={getLegacyPostHref(post)}
+                href={post.href}
                 className="group flex flex-col gap-1 px-5 py-4 transition-colors hover:bg-[#FAFAF8] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
               >
                 <span className="min-w-0 flex-1 text-sm font-semibold text-[#17202A] group-hover:text-[#2E7D46]">
                   {post.title}
                 </span>
-                <span className="shrink-0 font-mono text-xs text-slate-500">{formatLegacyPostDate(post)}</span>
+                <span className="shrink-0 font-mono text-xs text-slate-500">{post.date}</span>
               </Link>
             </li>
           ))}

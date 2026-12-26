@@ -27,7 +27,7 @@ const config = fs.readFileSync(path.join(root, 'next.config.js'), 'utf8')
 // original loss looked like from the outside.
 assert.match(config, /async headers\(\)/, 'next.config.js defines headers()')
 assert.match(config, /securityHeaders\(\)/, 'and sources them from the tested module')
-assert.match(config, /source: '\/:path\*'/, 'applied to every path, including the ones middleware skips')
+assert.match(config, /source: '\/:path\*'/, 'applied to every path, including the ones the proxy skips')
 
 const headers = securityHeaders()
 const byKey = Object.fromEntries(headers.map((h) => [h.key, h.value]))

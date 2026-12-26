@@ -13,10 +13,10 @@
  * `tests/security-headers.test.mjs` can assert it and it cannot be lost a second
  * time.
  *
- * WHY HERE AND NOT IN `src/middleware.ts`
+ * WHY HERE AND NOT IN `src/proxy.ts`
  * ---------------------------------------------------------------------------
- * The middleware matcher deliberately excludes `_next/`, `/api/` and every static
- * asset extension, because middleware on every asset request is a latency tax on
+ * The proxy matcher deliberately excludes `_next/`, `/api/` and every static
+ * asset extension, because a proxy on every asset request is a latency tax on
  * the §10 LCP budget. Security headers have to cover exactly those excluded
  * paths, and `next.config.js` `headers()` applies at the edge to all of them
  * without re-introducing that cost.
@@ -123,7 +123,7 @@ export function contentSecurityPolicy() {
  */
 export const CSP_REPORT_ONLY = true
 
-/** Where violation reports go. `/api/` is outside the middleware matcher. */
+/** Where violation reports go. `/api/` is outside the proxy matcher. */
 export const CSP_REPORT_PATH = '/api/csp-report'
 
 export function securityHeaders() {

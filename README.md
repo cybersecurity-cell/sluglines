@@ -94,7 +94,7 @@ The `live-*` suites read `.env.preview.local` instead of `.env.local`, which `su
 | Target-specific SQL that is not schema | `supabase/operations/` |
 | Dated records (handoffs, ADRs) | `Docs/` — `<date>-<slug>.md`, written once and never edited |
 | Runbooks | `Docs/runbooks/` |
-| The legacy site's content | `src/data/legacy-site-content.json`, served by `src/lib/legacy-content.ts` |
+| The legacy site's content | `src/data/legacy-site-content.json`, served by `src/lib/legacy-content.ts`. The home page reads `src/data/home-archive.json`, a small extract that `scripts/home-archive.mjs` generates from it |
 
 ## License
 
