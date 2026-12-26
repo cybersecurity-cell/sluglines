@@ -140,7 +140,7 @@ assert.deepEqual(
 const home = read('src/app/page.tsx')
 assert.match(home, /HOME_TITLE = 'Sluglines - Slug lines and HOV-3 carpools in Northern Virginia'/, 'the home title says what the site is')
 assert.equal(/title: 'Sluglines - Connecting drivers and riders for better commute'/.test(home), false, 'the legacy tagline is not the page title')
-assert.match(home, /\.\.\.\(homePage \? buildLegacyMetadata\(homePage\) : \{\}\)/, 'canonical and Open Graph shape still come from the legacy metadata builder')
+assert.match(home, /\.\.\.homeArchive\.metadata,/, 'canonical and Open Graph shape still come from the legacy metadata builder, through the extract tests/home-archive.test.mjs pins to it')
 
 const dashboard = read('src/app/dashboard/page.tsx')
 assert.equal(/live rider and driver counts/.test(dashboard), false, 'the dashboard counts are per-request aggregates, not live')

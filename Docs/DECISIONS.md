@@ -6802,3 +6802,26 @@ Read-only catalog reconciliation against the named preview target verified the e
 D-99's evidence condition is therefore satisfied. GitHub Actions still lacks the preview credentials required to execute those suites in CI; that availability is a separate CI configuration blocker, not a reason to falsify this migration ledger.
 
 **Status:** DONE.
+
+---
+
+## D-101 — `/` reads a generated extract, not the legacy archive. Issue #144
+
+**Date:** 2026-12-25
+**Scope:** `src/app/page.tsx`, `src/components/RecentPostsSection.tsx`, `src/data/home-archive.json`, `scripts/home-archive.mjs`, `tests/home-archive.test.mjs`. One bullet of #144; the rest of that issue stays open.
+
+### Decision
+
+The home page stops importing `src/data/legacy-site-content.json` (6.4 MB). It used it for its canonical and Open Graph fields and three archive titles. Those values now come from `src/data/home-archive.json`, generated from the same functions. `legacy-content.ts` and `legacy-posts.ts` are unchanged, and every prerendered legacy page still reads the archive.
+
+### Evidence
+
+Loading each built route's server entry in a fresh process: `/` was the only `force-dynamic` page measured that evaluated the 6,029,734-byte archive chunk (`/spots/[slug]`, `/board`, `/dashboard` and `/onboarding` did not). It cost about 23 MB more memory than those pages. That is a local measurement, not a Vercel cold start.
+
+`tests/home-archive.test.mjs` failed on the previous code. It walks the runtime imports of the root layout and every `force-dynamic` page and route, and compares the extract with the archive, so a content migration that forgets to regenerate it is a red test.
+
+### Rejected
+
+Prerendering `/` instead: its counts are read per request on purpose (§8 M1).
+
+**Status:** PENDING. Closes when the home page has been seen working at the deployed URL.
