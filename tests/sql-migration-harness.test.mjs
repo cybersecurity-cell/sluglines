@@ -72,6 +72,8 @@ for (const m of migrations) {
   // One status line per file: 0026-0030 once said `preview` at the top and `no`
   // further down, and this harness only ever read the first (#181).
   assert.equal((m.sql.match(/^\s*--[\s=>*]*APPLIED[\s*]*:/gim) ?? []).length, 1, `${m.file} must state APPLIED: exactly once`)
+  // `0011` restated its own status mid-sentence, and it went stale.
+  assert.doesNotMatch(m.sql, /[Tt]his[\s-]+(?:file|migration)[\s-]+is[\s-]+(?:(?:still|not)[\s-]+)*`?APPLIED\b/, `${m.file} must leave its status to the header`)
   const applied = /--\s*APPLIED:\s*(no|preview|production)\b/.exec(m.sql)
   assert.ok(applied, `${m.file} must carry an APPLIED header line of no | preview | production`)
 
