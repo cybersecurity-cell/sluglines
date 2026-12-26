@@ -3,27 +3,26 @@ import InfoModuleGrid from '@/components/InfoModuleGrid'
 import RecentPostsSection from '@/components/RecentPostsSection'
 import SiteHero from '@/components/SiteHero'
 import SpotDirectorySection from '@/components/SpotDirectorySection'
+import homeArchive from '@/data/home-archive.json'
 import { corridorStatus } from '@/lib/domain/public-counts'
-import { buildLegacyMetadata, getLegacyPageByPath } from '@/lib/legacy-content'
 import { getPublicSpotCounts } from '@/lib/public-directory'
 import { getActiveSpotLocations } from '@/lib/spot-directory'
-
-const homePage = getLegacyPageByPath('/')
 
 // The legacy SEO strings ("Connecting drivers and riders for better commute")
 // are kept in the data file, which is the record of the old site, but the page
 // says what the site is now (issue #142). The canonical and Open Graph shape
-// still come from buildLegacyMetadata.
+// still come from buildLegacyMetadata, by way of the home-archive extract: this
+// route renders on demand and must not import the archive itself (issue #144).
 const HOME_TITLE = 'Sluglines - Slug lines and HOV-3 carpools in Northern Virginia'
 const HOME_DESCRIPTION =
   'The pickup directory for slug lines on I-95, I-395 and I-66, rider and driver counts at every spot, and how slugging works.'
 
 export const metadata = {
-  ...(homePage ? buildLegacyMetadata(homePage) : {}),
+  ...homeArchive.metadata,
   title: HOME_TITLE,
   description: HOME_DESCRIPTION,
   openGraph: {
-    ...(homePage ? buildLegacyMetadata(homePage).openGraph : {}),
+    ...homeArchive.metadata.openGraph,
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
   },
