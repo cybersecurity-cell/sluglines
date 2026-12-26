@@ -7057,3 +7057,22 @@ The owner set these periods. AI messages (`agent_traces`, `agent_tool_calls`) ar
 §10's dark theme under `prefers-color-scheme` and its footer toggle.
 
 **Status:** PENDING. Closes when a person sees no dark area under `/board`, `/login`, `/lostfound` and the 404 at the deployed URL, and sees the signed-in board legible.
+
+---
+
+## D-112 — Archived pages render one H1, and `/app`'s images and links have names; `/app` is axe-gated. Issue #141
+
+**Date:** 2026-12-26
+**Scope:** `src/lib/legacy-render.ts`, `tests/legacy-accessibility.test.mjs`, `tests/e2e/accessibility.spec.ts`, `tests/corridor-board.test.mjs`, `tests/legacy-login-links.test.mjs`.
+
+### Decision
+
+`src/lib/legacy-render.ts` corrects archived markup as it renders. A body H1 becomes an H2 at the same size, because `LegacyContentPage` supplies the page's H1. An alt-less image link takes the text of the other link on the page to the same address; the three `/app` images the archive marked decorative have text written from looking at them. An image nothing on its page describes is left alone rather than guessed at. This supersedes D-84's exclusion of `/app` from the axe gate and closes the item D-91 left open. The archived data is not edited.
+
+### Rejected
+
+- Describing the press photographs: their subjects cannot be verified.
+- Hiding the thumbnail links from assistive technology: it would leave images without `alt`.
+- Restyling in `globals.css`.
+
+**Status:** PENDING. Closes when a person hears `/app` read sensibly by a screen reader on the deployed site.
