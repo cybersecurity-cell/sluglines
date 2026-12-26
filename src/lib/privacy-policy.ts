@@ -193,7 +193,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       },
       {
         term: 'Anything still open',
-        detail: 'We don’t delete a ride, report or lost-and-found post until it closes, however old it is.',
+        detail: 'Unless your account is deleted, we keep a ride, report or lost-and-found post until it closes, however old it is.',
       },
       {
         term: 'Activity log',

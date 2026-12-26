@@ -127,8 +127,14 @@ assert.match(detail('retention', 'Assistant chats'), /^30 days/)
 assert.match(ASSISTANT_CONSENT.points[3], /for 30 days/)
 assert.match(detail('retention', 'Incident reports and lost-and-found posts'), /^90 days after they close/)
 assert.match(detail('retention', 'Rides'), /^12 months after the ride is completed, cancelled or expired/)
-// Nothing removes identity from `audit_events`, and account deletion may fail
-// (#202), so the page promises neither.
+assert.match(detail('retention', 'Anything still open'), /^Unless your account is deleted/)
+assert.equal(
+  (migrations.match(/(?:poster_id|reporter_id)\s+uuid not null references public\.members \(id\) on delete cascade/g) ?? []).length,
+  3,
+  'a ride, an incident report and a lost-and-found post go with the account that wrote them'
+)
+// Nothing removes identity from `audit_events`, and deleting an account is a
+// manual job (#202), so the page promises neither.
 assert.match(detail('retention', 'Activity log'), /^\[Owner to decide/)
 assert.match(migrations, /before update or delete on public\.audit_events/, 'the activity log refuses every edit and delete')
 assert.match(detail('choices', 'Delete it'), /This isn’t automatic/)
