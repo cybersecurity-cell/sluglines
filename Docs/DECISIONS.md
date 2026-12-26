@@ -7119,3 +7119,36 @@ CAPTCHA must not be enabled in Supabase before a build carrying the site key is 
 All 34 migrations were run in order on a throwaway in-process Postgres 19 (PGlite). A ride finished three days earlier was recorded 72 hours late under `0033` and on time under `0034`. No shared database was contacted.
 
 **Status:** PENDING. Closes when `0034` is applied to production before the feature sweeps are scheduled there.
+
+---
+
+## D-115 — Deleting an account takes the member's offers with it and gives back the seats they held. Issue #202
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0035_account_deletion.sql`, `scripts/foreign-keys.mjs`, `tests/account-deletion.test.mjs`, `tests/retention-sweeps.test.mjs`, `tests/live-rls.test.mjs`.
+
+### Decision
+
+- **Offers:** a deleted poster's offers go with everything attached to them, as `0002`'s cascade always declared.
+- **Seats:** a deleted rider's live seat is released through the state machine. Before this, deletion succeeded and left the seat taken by nobody. From ARRIVING on, the count stays, because no edge leads back.
+- **Shared rows:** ETA notes and no-show reports go with whichever member they name. A resolved incident and an AI switch stay, with the member blanked.
+- **Audit rows:** unchanged, per architecture §8 M7.
+- **Guards:** a ledger row may now follow its offer at any age. The 12-month rule from D-110's `0033` moves to a guard on `offers`, which allows a delete only when the poster's account is gone or the offer closed over 12 months ago.
+
+### Rejected
+
+- Keeping a deleted poster's offers under a blank poster: `poster_id` is `not null`, and every rider-facing rule depends on it.
+- Refusing deletion while a member has a live ride: a deletion request would then need a person to unpick it.
+- Dropping the 12-month rule: any direct delete of an offer would then take its history silently.
+
+### Evidence
+
+All 35 migrations were run in order on a throwaway in-process Postgres 19 (PGlite), deleting `auth.users` rows as `supabase_auth_admin`. Under `0034`, a poster, a reported rider and a moderator were each refused, and a deleted rider's seat stayed taken. Under `0035` all are deleted, the seat can be booked again, the ride-retention sweep still works, and direct deletes of a ledger row or a recent offer are still refused. No shared database was contacted.
+
+### Consequence
+
+- A rider loses the ride without being told when its poster deletes their account. Notifications do not exist yet.
+- Two members who share a ride and delete at the same moment can deadlock. Postgres cancels one with nothing changed, so whatever calls the deletion must retry on `40P01`. No screen offers deletion yet.
+- The service role can still backdate a closed offer and then delete it. No client role can.
+
+**Status:** PENDING. Closes when `0035` is applied to preview, `tests/live-rls.test.mjs` passes its account-deletion section there, and it is applied to production.
