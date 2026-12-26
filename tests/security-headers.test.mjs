@@ -63,15 +63,39 @@ for (const denied of ['camera', 'microphone', 'geolocation']) {
 }
 
 // The whole value, not a feature at a time. The loop above would still pass if
-// `payment`, `usb` or `interest-cohort` were quietly dropped from D-48's list,
-// and a browser receives one string rather than a set of independent claims.
+// `payment` or `usb` were quietly dropped from D-48's list, and a browser
+// receives one string rather than a set of independent claims.
 //
 // This pins the §9 voice feature too: `microphone=(self)` is a deliberate change
 // to a denied-outright control and must fail a gate rather than be discovered in
 // a diff nobody read.
+assert.equal(byKey['Permissions-Policy'], 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+
+// #207: the sixth entry was `interest-cohort=()`, the FLoC opt-out. FLoC is
+// gone and Chromium no longer knows the feature, so the token denied nothing —
+// Chromium 161 honoured the other five with it present and without it, measured
+// through `document.featurePolicy.allowsFeature()` — while logging
+// "Unrecognized feature: 'interest-cohort'" on every page load. At warning
+// level, which is why `tests/e2e/console.spec.ts` never saw it: that gate reads
+// errors only.
+//
+// Asserted separately from the exact value above, and as absence rather than as
+// a different spelling, because the way this comes back is someone restoring
+// D-48's list verbatim from DECISIONS.md — where the old six are still written
+// down, that file being append-only.
 assert.equal(
-  byKey['Permissions-Policy'],
-  'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()'
+  /interest-cohort/.test(byKey['Permissions-Policy']),
+  false,
+  'interest-cohort is a feature no current browser parses; naming it denies nothing and costs a console line per navigation (#207)'
+)
+
+// The five that remain are features Chromium does know, so the header parses.
+// The list is restated here rather than derived from the header, so deleting a
+// real denial to silence some future warning has to be deliberate.
+assert.deepEqual(
+  byKey['Permissions-Policy'].split(',').map((entry) => entry.trim().split('=')[0]),
+  ['camera', 'microphone', 'geolocation', 'payment', 'usb'],
+  'the policy names exactly the five recognised features it denies'
 )
 
 // --- the CSP ships report-only, and says so in the header name ---------------

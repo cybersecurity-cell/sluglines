@@ -109,8 +109,19 @@ export default function ReserveSeatButton({ offerId, expectedRevision, disabled 
           className="max-w-[16rem] text-right text-xs font-semibold text-slate-700"
         >
           {message.text}
+          {/*
+            44px, not the 16px line box a bare inline button inherits from this
+            `text-xs` message (#203, measured) — the smallest target on the
+            authenticated surface, and the one a rider reaches for when the
+            signal drops at the curb. §10 asks 44px; WCAG 2.5.8's floor is 24px.
+            Still the same-key replay, so a retry cannot double-reserve.
+          */}
           {message.retryable && (
-            <button type="button" onClick={handleRetry} className="ml-2 underline underline-offset-2">
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="ml-2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 underline underline-offset-2"
+            >
               Retry
             </button>
           )}

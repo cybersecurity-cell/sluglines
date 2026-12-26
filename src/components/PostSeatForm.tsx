@@ -131,9 +131,14 @@ export default function PostSeatForm() {
   }
 
   if (posted) {
+    // "below" until #203: #140 moved the open offers above this form, so the
+    // only thing below this message is the footer. A poster's own offer lands in
+    // the board's "Yours" section — `buildCorridorBoard` puts every `isMine`
+    // offer there — which is the top of the page, hence "above, under Yours".
+    // `router.refresh()` above is what puts it there before this line is read.
     return (
       <p role="status" className="rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#1F5C33]">
-        Posted. Your seat is now on the board below.
+        Posted. Your seat is now on the board above, under Yours.
       </p>
     )
   }
@@ -143,12 +148,21 @@ export default function PostSeatForm() {
       {error && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900">
           {error.message}
+          {/*
+            44px, not the 20px line box a bare inline button inherits from this
+            `text-sm` alert (#203, measured). Same floor §10 asks of every other
+            control on this surface and the one `VerifyForm`'s resend took for
+            the same reason; WCAG 2.5.8's own floor is 24px. The control is
+            unchanged otherwise — it still replays `idempotencyKey` rather than
+            minting a new one, which is what stops a retry creating a second
+            offer.
+          */}
           {error.retryable && (
             <button
               type="button"
               onClick={handleRetry}
               disabled={pending}
-              className="ml-3 font-bold underline underline-offset-2"
+              className="ml-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 font-bold underline underline-offset-2"
             >
               Retry
             </button>
