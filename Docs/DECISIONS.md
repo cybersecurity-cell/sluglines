@@ -7231,3 +7231,25 @@ The owner decided on 2026-12-26:
 All 36 migrations were run in order on a throwaway in-process Postgres 19 (PGlite), and both sweeps were exercised on rows either side of the limit. `tests/retention-sweeps.test.mjs` holds the periods, states and guard. No shared database was contacted.
 
 **Status:** PENDING. Closes when `0036` has been rehearsed on preview and applied to production, the schedule has run there, and `cron.job_run_details` shows each job `succeeded`.
+
+---
+
+## D-121 — `0026`–`0035` are applied to production by the owner
+
+**Date:** 2026-12-26
+**Scope:** production `bwpguotjzczmieeepczf`; the headers of `0026`–`0035`; `README.md`; `supabase/migrations/README.md`; the tests that pin those headers.
+
+### Decision
+
+The owner applied `0026`–`0035` to production in order, one file at a time, with `supabase db query --linked --file`. Every file had run on preview first (D-100, D-120). The headers now say `APPLIED: production`; no statement changes.
+
+### Evidence
+
+- **Owner's report:** all checks passed. The steps they were given check thirteen things: one or two per migration, that members can still post and reserve, and that the public counts are still public. The session that wrote this entry did not connect to production and has not seen the output.
+- **Public health endpoint, afterwards:** `/api/health` at 07:48 UTC reported `ok`, 41 active spots, and both existing sweep jobs succeeding.
+
+### Consequence
+
+The anonymous-execute gap in D-79 and the rider-cancels-the-ride defect in D-83 are closed on production, and members who have used the site can have their accounts deleted. `0036` is not applied anywhere. Neither `2026-12-26` schedule file is part of this apply.
+
+**Status:** DONE for the apply. The issues these migrations serve close when someone sees each one working on the deployed site.

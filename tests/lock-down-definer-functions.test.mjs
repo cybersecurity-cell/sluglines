@@ -128,8 +128,8 @@ assert.ok(revokeAnon, '0026_revoke_anon_execute.sql must exist')
 assert.equal(revokeAnon.ordinal, 26)
 assert.match(
   revokeAnon.sql,
-  /--\s*APPLIED:\s*preview\b/,
-  '0026 must record its preview rehearsal'
+  /--\s*APPLIED:\s*production\b/,
+  '0026 must record its production apply'
 )
 assert.match(
   revokeAnon.sql,

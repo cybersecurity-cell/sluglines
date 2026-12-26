@@ -290,7 +290,7 @@ assert.ok(guard, '0030_recurring_timezone_guard.sql must exist')
 const guardCode = guard.sql.replace(/^--.*$/gm, '')
 assert.match(
   guard.sql,
-  /--\s*APPLIED:\s*preview\b[\s\S]*?--\s*TARGET:[\s\S]{0,400}?xqonrogwwytkmqfinszp[\s\S]{0,400}?2026-09-06/,
+  /--\s*APPLIED:\s*production\b[\s\S]*?--\s*TARGET:[\s\S]{0,400}?xqonrogwwytkmqfinszp[\s\S]{0,400}?2026-09-06/,
   '0030 must record its preview rehearsal target and date'
 )
 for (const stmt of guard.statements.filter((st) => st.kind === 'create_function')) {

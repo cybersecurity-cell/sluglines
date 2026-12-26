@@ -11,7 +11,7 @@
 --
 -- ORDER: APPLY MIGRATIONS 0026-0034 TO THE TARGET FIRST
 -- -----------------------------------------------------------------------------
--- Production has 0001-0025 only. Two of the five jobs are unsafe there:
+-- Production has them (D-121). On 0001-0025 alone, two of the five jobs are unsafe:
 --
 --   instantiate_recurring_offers  needs 0030.
 --     The `0020` body has no exception handler, so one ACTIVE template with a
