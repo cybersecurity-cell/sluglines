@@ -27,12 +27,17 @@
  * `scripts/verify-legacy-routes.mjs`), which answers before this proxy
  * runs. The second hop, the one this policy actually targets, still carries
  * the header.
+ *
+ * A request that reaches a page also gets its Supabase session refreshed if it
+ * has expired — see `@/lib/supabase/proxy-session`. Redirects and the 410
+ * return first, so they never wait on auth.
  */
 
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { GONE_PATH, classifyLegacyPath } from '@/lib/legacy-redirects'
 import { shouldNoIndex } from '@/lib/robots-guard'
+import { nextWithFreshSession } from '@/lib/supabase/proxy-session'
 
 function withRobotsGuard(response: NextResponse, rawHost: string | null) {
   if (shouldNoIndex(rawHost)) {
@@ -42,7 +47,7 @@ function withRobotsGuard(response: NextResponse, rawHost: string | null) {
   return response
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const rawHost = request.headers.get('host')
   const disposition = classifyLegacyPath(request.nextUrl.pathname)
 
@@ -60,7 +65,7 @@ export function proxy(request: NextRequest) {
     return withRobotsGuard(NextResponse.rewrite(goneUrl), rawHost)
   }
 
-  return withRobotsGuard(NextResponse.next(), rawHost)
+  return withRobotsGuard(await nextWithFreshSession(request), rawHost)
 }
 
 export const config = {

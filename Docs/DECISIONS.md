@@ -6978,3 +6978,33 @@ Read from each function's latest definition in `0014`–`0031`. No database was 
 - Adding the jobs to `/api/health` here: its single stale limit would misreport them (#194).
 
 **Status:** PENDING. Closes when the jobs have been read back from production's `cron.job`, each has a `succeeded` run, and the evidence is on #109.
+
+---
+
+## D-109 — An expired session is refreshed in `src/proxy.ts`, before the page renders. Issue #144
+
+**Date:** 2026-12-26
+**Scope:** `src/proxy.ts`, `src/lib/supabase/proxy-session.ts`, `tests/proxy-session-refresh.test.mjs`. One bullet of #144.
+
+### Decision
+
+A Server Component cannot set cookies, so a session refreshed during a render was lost. The proxy now refreshes an expired session and writes the cookies to both the forwarded request and the response, with the `private, no-store` headers `@supabase/ssr` supplies.
+
+It makes no auth call without a session cookie, for a current session, or on a legacy redirect or 410. It decides nothing about access: pages and routes keep their own `getUser()` checks.
+
+A failed refresh costs a page at most 3 seconds. That one GET then renders signed out, and the browser keeps its cookies. Only a 400 from the auth server clears the session.
+
+### Evidence
+
+The new suite runs the real proxy against a fake auth server and failed before the change. A local production build against a fake Supabase refreshed on `/`, `/about-us` and `/dashboard`, served the next anonymous visitor a clean cached page, and passed 165 of 165 legacy routes.
+
+### What this does not show
+
+Any real signed-in session. Phone sign-in is off in production (#52).
+
+### Rejected
+
+- `getUser()` or `getClaims()` in the proxy: either can add a network call when the session is current.
+- Leaving the library's own retries in place: up to 30 seconds per page during an outage.
+
+**Status:** PENDING. Closes when a member's session has been seen to survive token expiry on a page visit at the deployed URL.
