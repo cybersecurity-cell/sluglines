@@ -1,7 +1,10 @@
 -- =============================================================================
 -- 0034_ride_completion_time.sql
 --
--- APPLIED: no
+-- APPLIED: preview
+-- TARGET:  Supabase preview branch phase-3-4-staging (project ref xqonrogwwytkmqfinszp),
+--          applied 2026-12-26, one file per apply, and read back; see
+--          Docs/DECISIONS.md D-120. Production has NOT run this file.
 --
 -- Issue #191. completed_rides.completed_at defaults to now() (0023) and
 -- record_completed_ride() never set it, so it held the time the sweep ran, not
