@@ -6911,3 +6911,26 @@ This uses the README's stale-comment exception: comments only, no statement chan
 D-76 records the seven functions revoked on production, probed before and after. D-77 records `0011`–`0025` applied there and 0 of 18 functions callable by `anon` or `authenticated`. This change rests on those entries; no database was contacted.
 
 **Status:** DONE.
+
+---
+
+## D-106 — Archived links to `/wp-login.php` are corrected when rendered. Issue #190
+
+**Date:** 2026-12-26
+**Scope:** `src/lib/legacy-render.ts` (new), `src/lib/legacy-html.ts`, `src/components/LegacyContentPage.tsx`, `tests/legacy-login-links.test.mjs`, `tests/e2e/dead-login-links.spec.ts`.
+
+### Decision
+
+The archive keeps WordPress sign-in links whose target is a deliberate 410. `src/lib/legacy-render.ts` sends the bare URL (LOGIN) to `/login` and unwraps every other form of it, keeping the words, because registration and social sign-in have no equivalent here. The archived data is not edited and the 410 stays.
+
+### Evidence
+
+On `main` at `e912e52`, 223 of 403 prerendered HTML files linked to `/wp-login.php`; on this change none does. The other 180 files' `<main>` is identical, and the 223 differ only by this rule.
+
+### Rejected
+
+- Sending every form to `/login`: a "Facebook" link that opens phone sign-in is untrue.
+- Changing the 410 to a redirect: it would hide the dead links.
+- Editing the archive: it is the record of the old site.
+
+**Status:** PENDING. Closes when a person clicks LOGIN on the deployed `/app` and reaches sign-in.
