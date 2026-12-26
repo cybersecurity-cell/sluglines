@@ -69,6 +69,9 @@ const RANK = { no: 0, preview: 1, production: 2 }
 let previousRank = null
 
 for (const m of migrations) {
+  // One status line per file: 0026-0030 once said `preview` at the top and `no`
+  // further down, and this harness only ever read the first (#181).
+  assert.equal((m.sql.match(/^\s*--[\s=>*]*APPLIED[\s*]*:/gim) ?? []).length, 1, `${m.file} must state APPLIED: exactly once`)
   const applied = /--\s*APPLIED:\s*(no|preview|production)\b/.exec(m.sql)
   assert.ok(applied, `${m.file} must carry an APPLIED header line of no | preview | production`)
 
