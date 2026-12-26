@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 
-// WCAG AA contrast gate over both of this app's palettes (issue #20, AC23).
+// WCAG AA contrast gate over this app's palette (issue #20, AC23).
 //
-// "Both themes" here means the two palettes the app actually ships, not a
-// light/dark toggle it does not have:
+// The app ships one theme, light, painted two ways and checked both ways:
 //
-//   1. The DARK shell — the CSS custom properties in src/app/globals.css,
-//      used by the layout footer, the dashboard and the app chrome. Parsed
-//      from the stylesheet at run time, so changing a token re-checks it.
-//   2. The LIGHT public surface — the Tailwind utility colours the public
-//      pages pin explicitly (`bg-white text-slate-950` and friends). Tailwind
-//      resolves these to fixed hex values; they are declared here as data with
-//      their utility names so a palette bump is a visible diff.
+//   1. The SHELL: the §10 custom properties on `:root` in src/app/globals.css,
+//      used by the body and the footer. Parsed from the stylesheet at run time,
+//      so changing a token re-checks it. It held a dark palette until #134.
+//   2. The pages: the Tailwind utility colours they pin explicitly
+//      (`bg-white text-[#17202A]` and friends). Tailwind resolves these to
+//      fixed hex values; they are declared here as data with their utility
+//      names so a palette bump is a visible diff.
 //
 // Every pair below is a combination the UI actually renders. The gate is AA:
 // 4.5:1 for normal text, 3:1 for large text (>= 24px, or >= 18.66px bold) and
@@ -50,7 +49,7 @@ export function contrastRatio(foreground, background) {
 }
 
 // -----------------------------------------------------------------------------
-// Palette 1: the dark shell, read from the stylesheet rather than restated
+// Palette 1: the shell tokens, read from the stylesheet rather than restated
 // -----------------------------------------------------------------------------
 const css = fs.readFileSync(path.join(root, 'src/app/globals.css'), 'utf8')
 const rootBlock = /:root\s*\{([\s\S]*?)\}/.exec(css)
@@ -61,8 +60,9 @@ for (const m of rootBlock[1].matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g
   tokens[m[1]] = m[2]
 }
 
-const required = ['bg', 'surface', 'surface-2', 'text', 'muted', 'accent', 'accent-2', 'green', 'red']
-for (const name of required) {
+const TEXT_TOKENS = ['text', 'muted', 'accent', 'driver', 'rider', 'urgent']
+const GROUND_TOKENS = ['bg', 'surface', 'surface-2']
+for (const name of [...TEXT_TOKENS, ...GROUND_TOKENS]) {
   if (!tokens[name]) throw new Error(`globals.css :root is missing --${name} (or it is not 6-digit hex)`)
 }
 
@@ -77,10 +77,6 @@ const tw = {
   'slate-600': '#475569',
   'slate-700': '#334155',
   'slate-800': '#1e293b',
-  'slate-950': '#020617',
-  'sky-600': '#0284c7',
-  'sky-700': '#0369a1',
-  'sky-800': '#075985',
   // Issue #141: the form-control border and focus-ring colours, pinned once
   // they were raised to clear WCAG 1.4.11 (3:1 for non-text UI). slate-300 /
   // stone-300 borders were ~1.5:1 and the sky-200 / accent-tint rings ~1.3:1.
@@ -121,46 +117,32 @@ const ui = {
   'amber-900': '#78350f',
   'blue-50': '#eff6ff',
   'blue-900': '#1e3a8a',
+  // The failure state: every inline error panel, and /board's cancel/withdraw
+  // buttons, whose hover ground is the same tint.
+  'red-50': '#fef2f2',
+  'red-800': '#991b1b',
+  'red-900': '#7f1d1d',
 }
 
 // -----------------------------------------------------------------------------
 // The pairs the UI renders. `large: true` claims the 3:1 bar and must say why.
 // -----------------------------------------------------------------------------
 export const PAIRS = [
-  // Dark shell
-  { theme: 'dark', fg: ['--text', tokens.text], bg: ['--bg', tokens.bg] },
-  { theme: 'dark', fg: ['--text', tokens.text], bg: ['--surface', tokens.surface] },
-  { theme: 'dark', fg: ['--text', tokens.text], bg: ['--surface-2', tokens['surface-2']] },
-  { theme: 'dark', fg: ['--muted', tokens.muted], bg: ['--bg', tokens.bg] },
-  { theme: 'dark', fg: ['--muted', tokens.muted], bg: ['--surface', tokens.surface] },
-  { theme: 'dark', fg: ['--muted', tokens.muted], bg: ['--surface-2', tokens['surface-2']] },
-  { theme: 'dark', fg: ['--accent', tokens.accent], bg: ['--bg', tokens.bg] },
-  { theme: 'dark', fg: ['--accent', tokens.accent], bg: ['--surface', tokens.surface] },
-  { theme: 'dark', fg: ['--accent-2', tokens['accent-2']], bg: ['--bg', tokens.bg] },
-  { theme: 'dark', fg: ['--green', tokens.green], bg: ['--surface', tokens.surface] },
-  { theme: 'dark', fg: ['--red', tokens.red], bg: ['--surface', tokens.surface] },
+  // The shell. Every text token on every ground token, so no pairing of `:root`
+  // names can be unreadable, whichever one a component reaches for next.
+  ...TEXT_TOKENS.flatMap((fg) =>
+    GROUND_TOKENS.map((bg) => ({ theme: 'shell', fg: [`--${fg}`, tokens[fg]], bg: [`--${bg}`, tokens[bg]] }))
+  ),
+  // The footer's link hover, which is not a token.
+  { theme: 'shell', fg: ['accent-link-hover (footer link)', ui['accent-link-hover']], bg: ['--surface', tokens.surface] },
 
   // Light public surface
-  { theme: 'light', fg: ['slate-950', tw['slate-950']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['slate-700', tw['slate-700']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['slate-600', tw['slate-600']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['slate-700', tw['slate-700']], bg: ['slate-50', tw['slate-50']] },
   { theme: 'light', fg: ['slate-600', tw['slate-600']], bg: ['slate-50', tw['slate-50']] },
   { theme: 'light', fg: ['slate-600', tw['slate-600']], bg: ['slate-100', tw['slate-100']] },
   { theme: 'light', fg: ['slate-700', tw['slate-700']], bg: ['slate-100', tw['slate-100']] },
-  { theme: 'light', fg: ['white', tw.white], bg: ['sky-700', tw['sky-700']] },
-  // The footer search button. It was `bg-sky-600`, which is 3.90:1 against white
-  // and failed Lighthouse's `color-contrast` audit on the first run of this gate
-  // — a pair this table did not cover, which is exactly why the Lighthouse job
-  // and this script are both worth having: a hand-written pair list can only
-  // check the combinations someone thought of.
-  //
-  // It is now the §10 accent, not sky-700: the redesign retired the sky brand
-  // and a button in the retired colour is exactly the leftover that survives a
-  // palette migration.
-  { theme: 'dark', fg: ['white', tw.white], bg: ['accent (footer button)', ui.accent] },
-  { theme: 'dark', fg: ['white', tw.white], bg: ['accent-hover (footer button)', ui['accent-hover']] },
-  { theme: 'light', fg: ['sky-800', tw['sky-800']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['slate-800', tw['slate-800']], bg: ['white', tw.white] },
 
   // §10 public design system — ground, ink, accent
@@ -173,21 +155,15 @@ export const PAIRS = [
   { theme: 'light', fg: ['slate-500', tw['slate-500']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['slate-500', tw['slate-500']], bg: ['ground', ui.ground] },
   // Issue #141: form-control borders and focus rings on white. Non-text UI
-  // needs 3:1 (1.4.11); all but the sky ring clear the 4.5:1 text bar too.
+  // needs 3:1 (1.4.11); all of these clear the 4.5:1 text bar too.
   { theme: 'light', fg: ['slate-500 (input border)', tw['slate-500']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['stone-500 (input border)', tw['stone-500']], bg: ['white', tw.white] },
-  {
-    theme: 'light',
-    fg: ['sky-600 (focus ring)', tw['sky-600']],
-    bg: ['white', tw.white],
-    large: true,
-    why: 'focus ring only — WCAG 1.4.11 non-text contrast (4.10:1); never used for text',
-  },
   { theme: 'light', fg: ['accent (focus ring)', ui.accent], bg: ['white', tw.white] },
   // Accent as link text and as a button ground, in both directions.
   { theme: 'light', fg: ['accent', ui.accent], bg: ['white', tw.white] },
   { theme: 'light', fg: ['accent', ui.accent], bg: ['ground', ui.ground] },
   { theme: 'light', fg: ['white', tw.white], bg: ['accent', ui.accent] },
+  { theme: 'light', fg: ['white', tw.white], bg: ['accent-hover', ui['accent-hover']] },
   { theme: 'light', fg: ['accent-link-hover', ui['accent-link-hover']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['accent-link-hover', ui['accent-link-hover']], bg: ['ground', ui.ground] },
   // The navbar's active pill: green label on a green tint.
@@ -236,6 +212,10 @@ export const PAIRS = [
   { theme: 'light', fg: ['blue-900 (--driver numeral)', ui['blue-900']], bg: ['accent-tint (you-are-here row)', ui['accent-tint']] },
   { theme: 'light', fg: ['slate-700', tw['slate-700']], bg: ['accent-tint (you-are-here row)', ui['accent-tint']] },
   { theme: 'light', fg: ['slate-800', tw['slate-800']], bg: ['ground', ui.ground] },
+  // The failure state.
+  { theme: 'light', fg: ['red-900', ui['red-900']], bg: ['red-50', ui['red-50']] },
+  { theme: 'light', fg: ['red-800', ui['red-800']], bg: ['white', tw.white] },
+  { theme: 'light', fg: ['red-800', ui['red-800']], bg: ['red-50', ui['red-50']] },
 
   // The InfoModuleGrid featured card inverts to ink. slate-400 is legible here
   // (6.42:1) and only here — which is why it is pinned against ink and nothing
