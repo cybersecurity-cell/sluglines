@@ -19,6 +19,7 @@ disagrees, **stop** and reconcile before touching DNS.
 | `www.sluglines.com` | CNAME → apex, resolves to the same IP | `nslookup www.sluglines.com` |
 | Authoritative nameservers | `ns73.domaincontrol.com`, `ns74.domaincontrol.com` (GoDaddy) | `nslookup -type=NS sluglines.com` |
 | Observed TTL on the apex A record | **10777 s ≈ 3 h** | `nslookup -type=A -debug sluglines.com` |
+| Mail (MX) and TXT records | **None** (checked 2026-12-26) | `nslookup -type=MX sluglines.com` and `-type=TXT` |
 | What the apex serves today | WordPress (43 `wp-content` refs in the HTML) | `curl -s https://sluglines.com \| grep -c wp-content` |
 | Vercel project | `kalaikandasamy-4291s-projects/sluglines` | `vercel projects ls` |
 | Vercel production URL | `https://sluglines.vercel.app`, **publicly reachable, HTTP 200** | `curl -sI https://sluglines.vercel.app` |
@@ -29,7 +30,7 @@ domain changes nothing about where traffic goes until the DNS record itself move
 
 ---
 
-## 1. Preconditions — all must hold before step 3
+## 1. Preconditions — all must hold before step 4
 
 - [ ] `sluglines.vercel.app` serves the current build and the 165-route check passes against it:
       `node scripts/verify-legacy-routes.mjs https://sluglines.vercel.app`
@@ -40,7 +41,11 @@ domain changes nothing about where traffic goes until the DNS record itself move
       read-only — #112 makes that failure honest rather than a generic "try again", which is the
       minimum bar for shipping it.
 - [ ] `Docs/consolidated-architecture.md` §15 Q2 answered — static archive or full 410 after the
-      overlap window. This gates step 7, not step 3.
+      overlap window. This gates step 7, not step 4.
+- [ ] `admin@sluglines.com` has mail hosting with its own MX record, and a test message to it arrives.
+      With no MX record, senders fall back to the apex A record, which is the WordPress host today and
+      Vercel after step 4. Vercel does not receive mail, so without this the address stops working at
+      the cutover. The site footer publishes it.
 - [ ] Someone is available for the 3 hours after the change. Do not cut over on a Friday afternoon.
 
 ---
@@ -57,11 +62,12 @@ vercel domains add www.sluglines.com
 Vercel will state the exact record values it wants. **Use the values Vercel prints, not the ones
 below** — they are recorded here only so a reader knows the shape to expect:
 
-- apex `sluglines.com` → an **A** record at Vercel's anycast address (historically `76.76.21.21`,
-  but confirm in the dashboard)
-- `www` → **CNAME** to `cname.vercel-dns.com`
+- apex `sluglines.com` → **two A** records, `216.150.1.1` and `216.150.16.1`
+- `www` → **CNAME** to `6ffbfa51c610b3da.vercel-dns-017.com`
 
-Vercel will show the domain as **Invalid Configuration** until step 3. That is expected and is not
+Those are the values Vercel recommended for this project on 2026-12-26.
+
+Vercel will show the domain as **Invalid Configuration** until step 4. That is expected and is not
 an error.
 
 ---
@@ -85,9 +91,10 @@ of a ten-minute one.
 
 At GoDaddy, on the same two records:
 
-1. Apex `@` **A** → the Vercel address from step 2.
-2. `www` **CNAME** → `cname.vercel-dns.com`.
-3. Leave MX, TXT (SPF/DKIM), and any verification records **untouched**. Email is not part of this
+1. Apex `@` **A** → the Vercel address or addresses from step 2, replacing `148.72.60.215`.
+2. `www` **CNAME** → the Vercel name from step 2.
+3. Leave MX, TXT (SPF/DKIM), and any verification records **untouched**, including any added for the
+   mail precondition in step 1. Email is not part of this
    change and breaking it is the other classic failure.
 
 Record the wall-clock time. Then watch:
@@ -131,7 +138,8 @@ CI — is what closes the issue.
 **The recovery path is reverting the DNS record.** It works because WordPress is still running and
 still paid for. This is the entire reason step 7 is deferred.
 
-1. At GoDaddy, set the apex **A** record back to **`148.72.60.215`**.
+1. At GoDaddy, set the apex back to a single **A** record, **`148.72.60.215`**, and remove every Vercel
+   A record.
 2. Set `www` back to a CNAME pointing at the apex.
 3. With TTL at 600 s, expect recovery in **~10 minutes**, not 3 hours.
 4. Confirm: `curl -s https://sluglines.com | grep -c wp-content` returns a non-zero count again.

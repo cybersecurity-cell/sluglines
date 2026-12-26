@@ -28,12 +28,10 @@ import { PAIRS, contrastRatio } from '../scripts/contrast-check.mjs'
 const root = process.cwd()
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8')
 
-// Every file the four authenticated routes render. `FastBoard`, `CheckInStatus-
+// Every file the five authenticated routes render. `FastBoard`, `CheckInStatus-
 // Panel`, `CheckOutButton` are imported by `/dashboard` and nothing else;
-// `SignInUnavailable` by `/login` and `/verify` only. `/board` and its
-// components are NOT here: that route was never in this slice, still wears the
-// retired palette, and `tests/a11y-surface.test.mjs` still pins
-// `ReserveSeatButton`'s sky button by name.
+// `SignInUnavailable` by `/login` and `/verify` only. `/board` and its three
+// components joined in issue #134, the last surface on the retired palette.
 const AUTHENTICATED = [
   'src/app/login/page.tsx',
   'src/app/verify/page.tsx',
@@ -46,6 +44,10 @@ const AUTHENTICATED = [
   'src/components/FastBoard.tsx',
   'src/components/CheckOutButton.tsx',
   'src/components/SignInUnavailable.tsx',
+  'src/app/board/page.tsx',
+  'src/components/PostSeatForm.tsx',
+  'src/components/ReserveSeatButton.tsx',
+  'src/components/BoardActionButton.tsx',
 ]
 
 const source = Object.fromEntries(AUTHENTICATED.map((file) => [file, read(file)]))
@@ -111,12 +113,17 @@ for (const [file, text] of Object.entries(code)) {
 
 // Ink and accent, in every file that carries text or a control of its own.
 // `CheckOutButton` is a dark-ground button and `SignInUnavailable` is the red
-// failure state; neither paints ink or accent, which is why they are excluded
-// by name rather than by a loop that quietly skips them.
-const NO_INK_OR_ACCENT = ['src/components/CheckOutButton.tsx', 'src/components/SignInUnavailable.tsx']
-for (const file of AUTHENTICATED.filter((name) => !NO_INK_OR_ACCENT.includes(name))) {
-  assert.match(source[file], /#17202A/, `${file}: missing the §10 ink`)
-  assert.match(source[file], /#2E7D46|#1F5C33|#245F37/i, `${file}: missing the §10 highway-green accent`)
+// failure state; neither paints ink or accent. `ReserveSeatButton` is an accent
+// button with no ink, `BoardActionButton` an ink one with no accent. All are
+// excluded by name rather than by a loop that quietly skips them.
+const NEITHER = ['src/components/CheckOutButton.tsx', 'src/components/SignInUnavailable.tsx']
+const NO_INK = [...NEITHER, 'src/components/ReserveSeatButton.tsx']
+const NO_ACCENT = [...NEITHER, 'src/components/BoardActionButton.tsx']
+for (const file of AUTHENTICATED.filter((name) => !NO_INK.includes(name))) {
+  assert.match(code[file], /#17202A/, `${file}: missing the §10 ink`)
+}
+for (const file of AUTHENTICATED.filter((name) => !NO_ACCENT.includes(name))) {
+  assert.match(code[file], /#2E7D46|#1F5C33|#245F37/i, `${file}: missing the §10 highway-green accent`)
 }
 
 // The pre-§10 scaffolding went with the brand colour. `bg-slate-50` was the
@@ -131,6 +138,10 @@ for (const file of [
   'src/app/dashboard/page.tsx',
   'src/components/CheckInStatusPanel.tsx',
   'src/components/FastBoard.tsx',
+  'src/app/board/page.tsx',
+  'src/components/PostSeatForm.tsx',
+  'src/components/ReserveSeatButton.tsx',
+  'src/components/BoardActionButton.tsx',
 ]) {
   assert.equal(/\bbg-slate-50\b/.test(code[file]), false, `${file}: slate-50 is the pre-§10 ground; §10's is #FAFAF8`)
   assert.equal(/\bborder-slate-200\b/.test(code[file]), false, `${file}: slate-200 dividers are pre-§10; the neutral is stone`)
@@ -146,6 +157,20 @@ for (const file of [
   assert.match(code[file], /bg-white text-\[#17202A\]/, `${file}: the page ground is white over §10 ink`)
   assert.match(code[file], /border-b border-stone-200 bg-\[#FAFAF8\]/, `${file}: the hero band is the §10 ground`)
   assert.match(code[file], /uppercase tracking-wide text-\[#2E7D46\]/, `${file}: the eyebrow is the §10 accent, not the retired brand`)
+}
+
+// `/board` has no hero band — it opens on the corridor name — but its shell, its
+// section eyebrows and its success notices are the same ones. Emerald was that
+// notice's old ground; §10 has one green.
+const boardPage = code['src/app/board/page.tsx']
+assert.match(boardPage, /bg-white text-\[#17202A\]/, '/board: the page ground is white over §10 ink')
+assert.equal(
+  (boardPage.match(/uppercase tracking-wide text-\[#2E7D46\]/g) || []).length,
+  3,
+  '/board: the Yours, Open offers and Post a seat eyebrows are the §10 accent'
+)
+for (const file of ['src/app/board/page.tsx', 'src/components/PostSeatForm.tsx']) {
+  assert.equal(/\bemerald-\d{2,3}\b/.test(code[file]), false, `${file}: success notices use the §10 accent tint, not emerald`)
 }
 
 // --- the contrast gate actually covers what these screens render ------------
@@ -174,6 +199,10 @@ const REQUIRED_PAIRS = [
   ['stone-500 (input border)', 'white'],
   ['accent (focus ring)', 'white'],
   ['slate-500', 'white'],
+  ['white', 'accent-hover'],
+  ['red-900', 'red-50'],
+  ['red-800', 'white'],
+  ['red-800', 'red-50'],
 ]
 
 for (const [fg, bg] of REQUIRED_PAIRS) {
@@ -224,6 +253,12 @@ assert.match(
 )
 assert.equal((verifyForm.match(/min-h-\[44px\]/g) || []).length, 2, 'both of /verify\'s buttons meet the floor')
 
+// `/board`'s submits: the post form, the reserve button, and the cancel / release /
+// withdraw buttons.
+assert.match(code['src/components/PostSeatForm.tsx'], /min-h-\[44px\][^"']*bg-\[#2E7D46\]/, 'PostSeatForm: the submit is a 44px §10-accent button')
+assert.match(code['src/components/ReserveSeatButton.tsx'], /min-h-\[44px\][^"']*bg-\[#2E7D46\]/, 'ReserveSeatButton: a 44px §10-accent button')
+assert.match(code['src/components/BoardActionButton.tsx'], /inline-flex min-h-\[44px\]/, 'BoardActionButton: 44px')
+
 // The dashboard's own controls: the checkout button and the panel's two
 // standalone links, which were `inline-block text-sm` — 20px.
 assert.match(
@@ -266,14 +301,13 @@ assert.match(board, /You are here/, 'and the member\'s own row is named in text,
 
 // --- the form controls keep the #141 floor, now in §10 colours --------------
 
-// `tests/a11y-surface.test.mjs` allows either the sky-600 ring or the accent,
-// because when it was written these three forms were still sky. They are not,
-// so this pins the resolved half: the accent ring and the stone border, which
-// are the two pairs the contrast table checks at 1.4.11's 3:1.
+// The accent ring and the stone border, which are the two pairs the contrast
+// table checks at 1.4.11's 3:1.
 for (const file of [
   'src/components/LoginForm.tsx',
   'src/components/VerifyForm.tsx',
   'src/components/OnboardingForm.tsx',
+  'src/components/PostSeatForm.tsx',
 ]) {
   assert.match(code[file], /focus:ring-\[#2E7D46\]/, `${file}: the focus ring is the §10 accent`)
   assert.match(code[file], /focus:border-\[#2E7D46\]/, `${file}: and so is the focused border`)

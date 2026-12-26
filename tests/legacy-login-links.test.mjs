@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { LEGACY_SITE_INVENTORY, getLegacyRouteForPath, getLegacyStaticParams } from '../src/lib/legacy-content.ts'
 import { classifyLegacyPath } from '../src/lib/legacy-redirects.ts'
-import { sanitizeLegacyHtml } from '../src/lib/legacy-html.ts'
+import { legacyHtmlToText, sanitizeLegacyHtml } from '../src/lib/legacy-html.ts'
 import { getLegacyPrimaryCtas, renderLegacyContentHtml, resolveLegacyHref } from '../src/lib/legacy-render.ts'
 
 const pages = new Map(LEGACY_SITE_INVENTORY.routes.map((route) => [route.path, route]))
@@ -20,14 +20,14 @@ for (const { legacyPath } of getLegacyStaticParams()) {
   if (page) pages.set(path, page) // otherwise the catch-all answers 404
 }
 
-const textOf = (html) => html.replace(/<[^>]*>/g, '')
+const hrefsOf = (html) => [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1])
 
 test('no archived page renders a link to /wp-login.php', () => {
   const offenders = []
   for (const [path, page] of pages) {
     const hrefs = [
       ...getLegacyPrimaryCtas(page).map((cta) => cta.href),
-      ...[...renderLegacyContentHtml(page).matchAll(/href="([^"]*)"/g)].map((match) => match[1]),
+      ...hrefsOf(renderLegacyContentHtml(page)),
     ]
     if (hrefs.some((href) => /wp-login/i.test(href))) offenders.push(path)
   }
@@ -50,12 +50,16 @@ test('only WordPress sign-in links are retargeted', () => {
   }
 })
 
-test('the archive keeps its words, and pages without such a link are untouched', () => {
+test('the archive keeps its words and every other link', () => {
   for (const [path, page] of pages) {
     const before = sanitizeLegacyHtml(page.contentHtml)
     const after = renderLegacyContentHtml(page)
-    assert.equal(textOf(after), textOf(before), `${path} lost or gained text`)
-    if (!/wp-login/i.test(before)) assert.equal(after, before, `${path} changed`)
+    assert.equal(legacyHtmlToText(after), legacyHtmlToText(before), `${path} lost or gained text`)
+    assert.deepEqual(
+      hrefsOf(after),
+      hrefsOf(before).map(resolveLegacyHref).filter((href) => href !== null),
+      `${path} changed another link`
+    )
   }
 })
 

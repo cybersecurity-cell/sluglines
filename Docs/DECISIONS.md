@@ -6934,3 +6934,145 @@ On `main` at `e912e52`, 223 of 403 prerendered HTML files linked to `/wp-login.p
 - Editing the archive: it is the record of the old site.
 
 **Status:** PENDING. Closes when a person clicks LOGIN on the deployed `/app` and reaches sign-in.
+
+---
+
+## D-107 — The leaderboard is cut. Closes §15 Q6. Refs #143
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0032_cut_leaderboard_client_access.sql` (new), `tests/leaderboard-dashboard-schema.test.mjs`, §15 Q6 of `Docs/consolidated-architecture.md`.
+
+### Decision
+
+The owner decided to cut the leaderboard: no page uses it, and `get_leaderboard` returns member ids and parts of member names, against `0001`'s "no member directory" invariant. `0032` revokes execute on it from `public`, `anon` and `authenticated`. The function is revoked rather than dropped because `create or replace` keeps existing grants, so a later re-creation stays closed. `completed_rides`, its policies, `record_completed_rides_sweep()`, `app_settings` and `get_dashboard_summary()` are unchanged, and the sweep stays in #109's schedule.
+
+The owner also decided that every member sees every offer while there is one corridor. No code changes for that, and #143 stays open for it.
+
+### Evidence
+
+Nothing in `src` or in the migration sequence calls `get_leaderboard`. The new test fails without `0032`. No database was contacted while writing it.
+
+**Status:** PENDING. Closes when `0032` is applied to production and the grants are read back.
+
+---
+
+## D-108 — The five feature sweeps get a schedule file, which refuses to run before `0026` and `0030`. Issue #109
+
+**Date:** 2026-12-26
+**Scope:** `supabase/operations/2026-12-26-schedule-feature-sweeps.sql`, `tests/schedule-feature-sweeps.test.mjs`.
+
+### Decision
+
+`promote_waitlist_sweep` runs every minute, `expire_stale_incidents` and `record_completed_rides_sweep` every 5 minutes, `instantiate_recurring_offers` every 15 minutes, and `expire_stale_lostfound_items` hourly at minute 17. The reasons are in the file.
+
+Migrations `0026`–`0031` go to the target first. The file enforces the two that matter: `0030`, because one bad template otherwise stops every member's recurring offers (D-89), and `0026`, because recording rides would otherwise fill a leaderboard that anonymous callers can read (D-79).
+
+### Evidence
+
+Read from each function's latest definition in `0014`–`0031`. No database was contacted, and the file has not been run anywhere.
+
+### Rejected
+
+- Scheduling the three independent jobs first: it needs a second file and a second production change for features nobody can yet use end to end.
+- One cadence for all five: they protect different things.
+- Adding the jobs to `/api/health` here: its single stale limit would misreport them (#194).
+
+**Status:** PENDING. Closes when the jobs have been read back from production's `cron.job`, each has a `succeeded` run, and the evidence is on #109.
+
+---
+
+## D-109 — An expired session is refreshed in `src/proxy.ts`, before the page renders. Issue #144
+
+**Date:** 2026-12-26
+**Scope:** `src/proxy.ts`, `src/lib/supabase/proxy-session.ts`, `tests/proxy-session-refresh.test.mjs`. One bullet of #144.
+
+### Decision
+
+A Server Component cannot set cookies, so a session refreshed during a render was lost. The proxy now refreshes an expired session and writes the cookies to both the forwarded request and the response, with the `private, no-store` headers `@supabase/ssr` supplies.
+
+It makes no auth call without a session cookie, for a current session, or on a legacy redirect or 410. It decides nothing about access: pages and routes keep their own `getUser()` checks.
+
+A failed refresh costs a page at most 3 seconds. That one GET then renders signed out, and the browser keeps its cookies. Only a 400 from the auth server clears the session.
+
+### Evidence
+
+The new suite runs the real proxy against a fake auth server and failed before the change. A local production build against a fake Supabase refreshed on `/`, `/about-us` and `/dashboard`, served the next anonymous visitor a clean cached page, and passed 165 of 165 legacy routes.
+
+### What this does not show
+
+Any real signed-in session. Phone sign-in is off in production (#52).
+
+### Rejected
+
+- `getUser()` or `getClaims()` in the proxy: either can add a network call when the session is current.
+- Leaving the library's own retries in place: up to 30 seconds per page during an outage.
+
+**Status:** PENDING. Closes when a member's session has been seen to survive token expiry on a page visit at the deployed URL.
+
+---
+
+## D-110 — Retention periods for AI messages, incidents, lost-and-found and rides. Issue #144
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0033_retention_sweeps.sql`, `supabase/operations/2026-12-26-schedule-retention-sweeps.sql`, `tests/retention-sweeps.test.mjs`.
+
+### Decision
+
+The owner set these periods. AI messages (`agent_traces`, `agent_tool_calls`) are deleted 30 days after they are created. Incidents and lost-and-found items are deleted, with their dependent rows, 90 days after they close. Rides are deleted, with their dependent rows, 12 months after the offer's last state change. Records still in a live state are never deleted, whatever their age. Data export is handled by email request during the pilot.
+
+`0033` implements this as four sweeps that no client role can call. The operations file runs them daily.
+
+**The ledger exception.** `offer_transitions` stays append-only while its offer exists. A row may be deleted only when it is over 12 months old and its offer is already gone, which happens only in the cascade from `sweep_ride_retention()`.
+
+### Not decided
+
+`audit_events` was to be kept 12 months with identities removed, then deleted. Its trigger refuses both, and the policy does not say when identity is removed from a member who still has an account. It is unchanged until the owner chooses.
+
+### Evidence
+
+`tests/retention-sweeps.test.mjs`, which models the SQL in memory. Neither file has been applied to a database.
+
+**Status:** PENDING. Closes when `0033` has been rehearsed on preview and applied to production, the schedule has run there, and `cron.job_run_details` shows each job `succeeded`.
+
+---
+
+## D-111 — `:root` holds the §10 light tokens; `/board` and the error boundary join the §10 palette. Issue #134
+
+**Date:** 2026-12-26
+**Scope:** `src/app/globals.css`, `src/app/layout.tsx`, `src/app/board/page.tsx`, `src/app/error.tsx`, `PostSeatForm`, `ReserveSeatButton`, `BoardActionButton`, `scripts/contrast-check.mjs`, the surface token tests, `AGENTS.md`.
+
+### Decision
+
+`:root` in `globals.css` moves from the legacy dark shell to §10's light set: ground `#FAFAF8`, ink `#17202A`, accent `#2E7D46`, with `--driver`, `--rider` and `--urgent` under §10's names. This is the step D-62 and D-84 deferred. It became safe once every page painted its own light ground; it was needed because `<main>` is `min-h-screen`, so `--bg` is what shows below any short page. The footer goes light with the tokens.
+
+`/board`, `PostSeatForm`, `ReserveSeatButton`, `BoardActionButton` and `error.tsx` move to §10, so no surface is left on the retired palette. `public-surface-tokens` and `authenticated-surface-tokens` enforce the files and the light `:root`; `contrast-check` checks every `:root` text token on every `:root` ground.
+
+### Rejected
+
+- Keeping the footer dark with its own colours: it would leave a second palette outside the token set.
+- Painting `<main>` light and leaving `:root` dark: it hides the symptom and keeps two shells.
+
+### Not done
+
+§10's dark theme under `prefers-color-scheme` and its footer toggle.
+
+**Status:** PENDING. Closes when a person sees no dark area under `/board`, `/login`, `/lostfound` and the 404 at the deployed URL, and sees the signed-in board legible.
+
+---
+
+## D-112 — Archived pages render one H1, and `/app`'s images and links have names; `/app` is axe-gated. Issue #141
+
+**Date:** 2026-12-26
+**Scope:** `src/lib/legacy-render.ts`, `tests/legacy-accessibility.test.mjs`, `tests/e2e/accessibility.spec.ts`, `tests/corridor-board.test.mjs`, `tests/legacy-login-links.test.mjs`.
+
+### Decision
+
+`src/lib/legacy-render.ts` corrects archived markup as it renders. A body H1 becomes an H2 at the same size, because `LegacyContentPage` supplies the page's H1. An alt-less image link takes the text of the other link on the page to the same address; the three `/app` images the archive marked decorative have text written from looking at them. An image nothing on its page describes is left alone rather than guessed at. This supersedes D-84's exclusion of `/app` from the axe gate and closes the item D-91 left open. The archived data is not edited.
+
+### Rejected
+
+- Describing the press photographs: their subjects cannot be verified.
+- Hiding the thumbnail links from assistive technology: it would leave images without `alt`.
+- Restyling in `globals.css`.
+
+**Status:** PENDING. Closes when a person hears `/app` read sensibly by a screen reader on the deployed site.

@@ -355,9 +355,8 @@ assert.match(liveUpdated, /router\.refresh\(\)/, 'it re-renders the server board
 assert.equal(/useState\(/.test(liveUpdated), false, 'no client state to hydrate; the label arrives formatted')
 
 // Issue #134: every branch renders inside the light shell `/login` uses, the
-// window label is pinned to Eastern time, and the default 404 no longer falls
-// through to the dark shell.
-assert.match(boardPage, /bg-white text-slate-950/, '/board must paint its own light ground; the :root shell is still dark')
+// window label is pinned to Eastern time, and the 404 is branded.
+assert.match(boardPage, /bg-white text-\[#17202A\]/, '/board must paint its own ยง10 ground and ink')
 assert.equal(
   (boardPage.match(/<BoardShell>/g) ?? []).length,
   3,
@@ -374,11 +373,9 @@ assert.match(notFoundPage, /href="\/lostfound"/, 'the 404 links to /lostfound (ย
 assert.match(notFoundPage, /robots: \{ index: false/, 'a 404 is not indexed')
 
 const axeSpec = fs.readFileSync(path.join(root, 'tests/e2e/accessibility.spec.ts'), 'utf8')
-for (const route of ['/board', '/this-page-does-not-exist']) {
-  assert.ok(axeSpec.includes(`'${route}'`), `${route} must be an axe-gated route (issue #134)`)
+// `/app` joined the list when its images and links were given names (#141).
+for (const route of ['/board', '/app', '/this-page-does-not-exist']) {
+  assert.ok(axeSpec.includes(`'${route}'`), `${route} must be an axe-gated route (issues #134, #141)`)
 }
-// `/app` is deliberately not gated (its migrated body has no alt text; see the
-// spec's own comment and #141), and the spec must keep saying why.
-assert.match(axeSpec, /`\/app` is NOT in this list/, 'the axe spec must record why /app is not gated')
 
 console.log('corridor-board: ok')

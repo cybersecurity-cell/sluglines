@@ -28,7 +28,7 @@ export async function createClient() {
         },
         // Server Components cannot write cookies; only Route Handlers and
         // Server Actions can. The throw is expected there and is swallowed —
-        // the session is refreshed on the next request that can write.
+        // `src/proxy.ts` has already refreshed the session before the render.
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) => {

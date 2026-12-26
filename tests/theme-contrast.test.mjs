@@ -14,9 +14,9 @@ assert.equal(contrastRatio('#777777', '#777777').toFixed(0), '1')
 assert.ok(contrastRatio('#767676', '#ffffff') > 4.5)
 assert.ok(contrastRatio('#8a8a8a', '#ffffff') < 4.5, 'and a lighter grey fails, so the gate can fail')
 
-// Both palettes are represented — the gate is "both themes", not one.
-assert.ok(PAIRS.some((pair) => pair.theme === 'dark'), 'the dark shell is checked')
-assert.ok(PAIRS.some((pair) => pair.theme === 'light'), 'the light public surface is checked')
+// Both halves are represented: the `:root` tokens and the utilities the pages pin.
+assert.ok(PAIRS.some((pair) => pair.theme === 'shell'), 'the :root shell tokens are checked')
+assert.ok(PAIRS.some((pair) => pair.theme === 'light'), 'the light page surface is checked')
 assert.ok(PAIRS.length >= 20, `expected the full pair table, got ${PAIRS.length}`)
 
 const { failures, report } = checkContrast()
@@ -27,4 +27,4 @@ assert.deepEqual(
   `pairs below WCAG AA:\n${report.filter((line) => line.startsWith('FAIL')).join('\n')}`
 )
 
-console.log(`theme contrast: ${PAIRS.length} pairs, both palettes, all AA`)
+console.log(`theme contrast: ${PAIRS.length} pairs, shell tokens and page utilities, all AA`)
