@@ -35,10 +35,8 @@ assert.equal(/bwpguotjzczmieeepczf/.test(readme), false, 'the README never print
 // stops it drifting again the next time a migration is applied.
 //
 // The boundary this measures is the *production* one — `applied` below filters
-// on `APPLIED: production`. D-100 and D-120 record the preview ledger: `0026`–`0035`
-// carry `APPLIED: preview`: rehearsed on `xqonrogwwytkmqfinszp`, run on no
-// production target. The README says "not applied to production" for that
-// reason, and the next-ordinal check below reads the same way.
+// on `APPLIED: production`. A file rehearsed on preview is still "not applied to
+// production", and the next-ordinal check below reads the same way.
 const migrationDir = path.join(root, 'supabase/migrations')
 const applied = fs
   .readdirSync(migrationDir)

@@ -1,11 +1,10 @@
 -- =============================================================================
 -- 0031_confirmed_reservation_withdrawal.sql
 --
--- APPLIED: preview
--- TARGET:  Supabase preview branch phase-3-4-staging (project ref xqonrogwwytkmqfinszp),
---          applied 2026-09-16 in one owner-authorised transaction. Direct catalog/grant
---          read-back and all four credential-gated live suites passed; see
---          Docs/DECISIONS.md D-99 and D-100. Production has NOT run this file.
+-- APPLIED: production
+-- TARGET:  Supabase project sluglines (project ref bwpguotjzczmieeepczf), applied 2026-12-26
+--          by the owner (batch 0026-0035, D-121). Preview branch phase-3-4-staging
+--          (xqonrogwwytkmqfinszp) applied 2026-09-16 (D-99, D-100).
 --
 -- Issue #148, decision D-98. A rider may withdraw only their own CONFIRMED
 -- reservation before the poster advances the offer to ARRIVING. The existing
