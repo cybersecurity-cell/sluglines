@@ -6934,3 +6934,22 @@ On `main` at `e912e52`, 223 of 403 prerendered HTML files linked to `/wp-login.p
 - Editing the archive: it is the record of the old site.
 
 **Status:** PENDING. Closes when a person clicks LOGIN on the deployed `/app` and reaches sign-in.
+
+---
+
+## D-107 — The leaderboard is cut. Closes §15 Q6. Refs #143
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0032_cut_leaderboard_client_access.sql` (new), `tests/leaderboard-dashboard-schema.test.mjs`, §15 Q6 of `Docs/consolidated-architecture.md`.
+
+### Decision
+
+The owner decided to cut the leaderboard: no page uses it, and `get_leaderboard` returns member ids and parts of member names, against `0001`'s "no member directory" invariant. `0032` revokes execute on it from `public`, `anon` and `authenticated`. The function is revoked rather than dropped because `create or replace` keeps existing grants, so a later re-creation stays closed. `completed_rides`, its policies, `record_completed_rides_sweep()`, `app_settings` and `get_dashboard_summary()` are unchanged, and the sweep stays in #109's schedule.
+
+The owner also decided that every member sees every offer while there is one corridor. No code changes for that, and #143 stays open for it.
+
+### Evidence
+
+Nothing in `src` or in the migration sequence calls `get_leaderboard`. The new test fails without `0032`. No database was contacted while writing it.
+
+**Status:** PENDING. Closes when `0032` is applied to production and the grants are read back.
