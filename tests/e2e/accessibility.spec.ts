@@ -34,7 +34,7 @@ import AxeBuilder from '@axe-core/playwright'
 // the accessibility issue (#141), not something a wait or a wrapper fixes.
 // (The same page also hotlinks those images from `sluglines.com`, so it never
 // reaches `networkidle` on a runner with no route to that host.)
-const ROUTES = ['/', '/spots', '/spots/Horner-Rd', '/how-it-works', '/login', '/board', '/this-page-does-not-exist']
+const ROUTES = ['/', '/spots', '/spots/Horner-Rd', '/how-it-works', '/privacy', '/login', '/board', '/this-page-does-not-exist']
 
 for (const route of ROUTES) {
   test(`${route} has no WCAG A/AA violations`, async ({ page }) => {

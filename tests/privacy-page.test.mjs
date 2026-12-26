@@ -1,0 +1,128 @@
+// Issue #144 — `/privacy` and the AI consent text say what the code does.
+//
+// Each check pairs a sentence with the source it describes. When one fails, the
+// product changed: fix the sentence, not only the assertion.
+
+import { strict as assert } from 'node:assert'
+import fs from 'node:fs'
+import path from 'node:path'
+import { ASSISTANT_CONSENT } from '../src/lib/assistant-consent.ts'
+import { redactPii } from '../src/lib/domain/phone.ts'
+import { getLegacyRouteForPath } from '../src/lib/legacy-content.ts'
+import { classifyLegacyPath } from '../src/lib/legacy-redirects.ts'
+import {
+  PRIVACY_CONTACT_EMAIL,
+  PRIVACY_EFFECTIVE_DATE,
+  PRIVACY_SECTIONS,
+  PRIVACY_SUMMARY,
+} from '../src/lib/privacy-policy.ts'
+
+const root = process.cwd()
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8')
+const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '')
+const walk = (dir) =>
+  fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+    const rel = `${dir}/${entry.name}`
+    return entry.isDirectory() ? walk(rel) : [rel]
+  })
+
+function detail(sectionId, term) {
+  const entry = PRIVACY_SECTIONS.find((section) => section.id === sectionId)?.entries.find((item) => item.term === term)
+  assert.ok(entry, `/privacy must keep "${term}" under #${sectionId}`)
+  return entry.detail
+}
+
+const migrations = fs
+  .readdirSync(path.join(root, 'supabase/migrations'))
+  .filter((name) => name.endsWith('.sql'))
+  .map((name) => read(`supabase/migrations/${name}`).replace(/--.*$/gm, ''))
+  .join('\n')
+
+// --- the route is new, and reachable ---------------------------------------------
+assert.equal(classifyLegacyPath('/privacy').kind, 'render', 'no redirect or 410 rule claims /privacy')
+assert.equal(getLegacyRouteForPath('/privacy/'), undefined, 'no archived page is shadowed by /privacy')
+const layout = read('src/app/layout.tsx')
+assert.match(layout, /href="\/privacy"/, 'the footer links to /privacy')
+assert.match(read('src/app/login/page.tsx'), /href="\/privacy"/, '/login links to /privacy')
+assert.ok(layout.includes(`mailto:${PRIVACY_CONTACT_EMAIL}`), 'the contact address is one the site already shows')
+
+const page = read('src/app/privacy/page.tsx')
+assert.match(page, /PRIVACY_EFFECTIVE_DATE === null \?[\s\S]*?Draft\./, 'an unapproved page says it is a draft')
+assert.ok(
+  PRIVACY_EFFECTIVE_DATE === null || !JSON.stringify(PRIVACY_SECTIONS).includes('[Owner to decide'),
+  'the page cannot take effect while a gap is still marked for the owner'
+)
+
+// --- phone numbers ----------------------------------------------------------------
+assert.match(PRIVACY_SUMMARY[0], /never see your phone number/)
+assert.equal(
+  /^\s*(?:add column (?:if not exists )?)?\w*phone\w*\s+(?:text|varchar|citext)/im.test(migrations),
+  false,
+  'no application table has a phone column'
+)
+assert.match(
+  migrations,
+  /create policy members_select_self\s+on public\.members\s+for select\s+to authenticated\s+using \(auth\.uid\(\) = id\)/,
+  'a member can read only their own profile row'
+)
+assert.equal((migrations.match(/create policy \w+\s+on public\.members\s/g) ?? []).length, 1, 'and no later policy widens that')
+assert.match(read('src/lib/api/durable-rate-limit.ts'), /p_key: hashKey\(key\)/, 'the sign-in limiter stores a scrambled key')
+
+assert.match(detail('collect', 'Cookies'), /up to 10 minutes/)
+assert.match(read('src/lib/domain/auth-return.ts'), /OTP_PHONE_COOKIE_MAX_AGE_SECONDS = 10 \* 60/, 'the sign-in cookie lasts 10 minutes')
+
+// --- who sees a ride --------------------------------------------------------------
+assert.match(detail('who-sees', 'Any signed-in member'), /Open ride posts/)
+assert.match(migrations, /or state in \('OPEN', 'PARTIALLY_RESERVED'\)/, 'open posts are visible to every signed-in member')
+assert.match(migrations, /returns table \(\s*member_id\s+uuid,\s*masked_name\s+text/, 'the leaderboard returns a shortened name')
+assert.match(migrations, /p_location_id is distinct from v_home_location/, 'and only for the caller’s own home spot')
+
+// --- no trackers, no device location ----------------------------------------------
+const { dependencies } = JSON.parse(read('package.json'))
+assert.deepEqual(
+  Object.keys(dependencies).filter((name) => /analytics|speed-insights|sentry|posthog|segment|mixpanel|gtag/i.test(name)),
+  [],
+  '/privacy says there are no analytics trackers'
+)
+const code = walk('src').filter((file) => /\.(ts|tsx|mjs)$/.test(file)).map((file) => [file, stripComments(read(file))])
+assert.deepEqual(
+  code.filter(([, text]) => /navigator\.geolocation|googletagmanager|google-analytics/.test(text)).map(([file]) => file),
+  [],
+  '/privacy says the site does not use device location or trackers'
+)
+
+// --- the assistant ----------------------------------------------------------------
+// Only the stored copy is redacted. If the message sent to Anthropic is ever
+// redacted too, both texts below undersell it and need the owner's new wording.
+const agent = read('src/lib/ai/agent.ts')
+assert.match(agent, /content: `<member_message>\\n\$\{userMessage\}\\n<\/member_message>`/, 'the message is sent as typed')
+assert.match(agent, /user_message: redactPii\(/, 'the stored copy is redacted')
+assert.equal(redactPii('call 555-555-0100 or a@b.com'), 'call [redacted-phone] or [redacted-email]')
+assert.match(detail('assistant', 'What Anthropic gets from you'), /exactly as you typed it\. We don’t remove anything first/)
+assert.match(detail('assistant', 'What we keep'), /In our copy of your message, we blank out/)
+assert.match(ASSISTANT_CONSENT.points[0], /go to Anthropic exactly as you type them/)
+assert.match(ASSISTANT_CONSENT.points[1], /We don’t remove anything first/)
+
+const tools = stripComments(read('src/lib/ai/tools.ts'))
+assert.equal(/display_name|poster_id|reporter_id|phone:/.test(tools), false, 'no lookup returns a name, number or account ID')
+assert.match(read('src/lib/ai/tool-gate.ts'), /MAX_TIER_THIS_PHASE: RiskTier = 'R1'/, 'the assistant cannot change a ride')
+assert.match(migrations, /create policy agent_traces_select_moderator/, 'moderators can read chats, as both texts say')
+
+// A screen that calls the route has to carry the consent text.
+const callers = code.filter(([file, text]) => text.includes('/api/agent') && !file.startsWith('src/app/api/agent/'))
+for (const [file, text] of callers) {
+  assert.match(text, /from ['"]@\/lib\/assistant-consent(?:\.ts)?['"]/, `${file} calls /api/agent without the consent text`)
+}
+assert.equal(ASSISTANT_CONSENT.privacyLink.href, '/privacy#assistant')
+assert.ok(PRIVACY_SECTIONS.some((section) => section.id === 'assistant'), 'and that anchor exists')
+
+// --- retention, as the owner set it -----------------------------------------------
+assert.match(detail('retention', 'Assistant chats'), /^30 days/)
+assert.match(ASSISTANT_CONSENT.points[3], /for 30 days/)
+assert.match(detail('retention', 'Incident reports and lost-and-found posts'), /^90 days/)
+assert.match(detail('retention', 'Rides'), /^12 months/)
+assert.match(detail('retention', 'Activity log'), /^12 months, with names removed/)
+assert.match(detail('retention', 'Check-ins'), /20 minutes/)
+assert.match(migrations, /p_ttl_minutes integer default 20/, 'a check-in lasts 20 minutes')
+
+console.log('privacy page: ok')

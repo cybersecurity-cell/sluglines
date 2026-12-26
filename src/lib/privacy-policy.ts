@@ -1,0 +1,212 @@
+/**
+ * The words on `/privacy` (issue #144), as data so `tests/privacy-page.test.mjs`
+ * can hold them against the code and schema they describe.
+ *
+ * Every sentence here states what this repo does. If a change makes one untrue,
+ * change the sentence in the same PR. The retention periods are the owner's
+ * decision and depend on a deletion job: the page must not be published until
+ * that job runs.
+ */
+
+/** The address the site footer already shows. */
+export const PRIVACY_CONTACT_EMAIL = 'admin@sluglines.com'
+
+/**
+ * `null` until the owner approves the wording. While it is null the page shows
+ * a draft notice; set it to the approval date, e.g. 'January 5, 2027'.
+ */
+export const PRIVACY_EFFECTIVE_DATE: string | null = null
+
+export interface PrivacyEntry {
+  readonly term: string
+  readonly detail: string
+}
+
+export interface PrivacySection {
+  readonly id: string
+  readonly title: string
+  readonly intro?: string
+  readonly entries: readonly PrivacyEntry[]
+}
+
+export const PRIVACY_SUMMARY: readonly string[] = [
+  'Other members never see your phone number, unless you type it somewhere they can read.',
+  'Any signed-in member can see an open ride post, including its spots and times.',
+  'We don’t use your device’s location. You pick your spot yourself.',
+  'We don’t run ads or analytics trackers.',
+]
+
+export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
+  {
+    id: 'collect',
+    title: 'What we collect',
+    entries: [
+      {
+        term: 'Phone number',
+        detail: 'You give it to sign in. It stays in our sign-in system, separate from your ride records.',
+      },
+      {
+        term: 'Display name and home spot',
+        detail: 'You choose the name. The home spot is optional.',
+      },
+      {
+        term: 'Rides',
+        detail:
+          'Whether you’re driving or riding, the pickup and drop-off spots, the time window, the number of seats, and any seat you reserve or wait for. If you add a vehicle description, pickup notes or an arrival note, we keep those too.',
+      },
+      {
+        term: 'Completed rides',
+        detail: 'Whether you drove or rode, the starting spot, the time, and an estimate of the money saved.',
+      },
+      {
+        term: 'Check-ins',
+        detail: 'The spot you checked in at, and whether it was morning or afternoon.',
+      },
+      {
+        term: 'Activity log',
+        detail:
+          'A record of actions such as posting or cancelling a ride. It uses an account ID, not your name or number.',
+      },
+      {
+        term: 'Reports and lost items',
+        detail:
+          'What you write in an incident report, a lost-and-found post or its messages, and who reported a no-show. These have no page yet.',
+      },
+      {
+        term: 'Cookies',
+        detail:
+          'Only the ones that sign you in. One holds your phone number for up to 10 minutes while you enter your code.',
+      },
+      {
+        term: 'Technical data',
+        detail:
+          'Your IP address and browser details, which reach us with every page you load. To limit repeated sign-in attempts, we also store a scrambled copy of your phone number and IP address.',
+      },
+    ],
+  },
+  {
+    id: 'who-sees',
+    title: 'Who can see it',
+    entries: [
+      {
+        term: 'Anyone, without an account',
+        detail:
+          'How many people are checked in and how many rides are posted at each spot. These are numbers only. At a quiet spot, the number can be one.',
+      },
+      {
+        term: 'Any signed-in member',
+        detail:
+          'Open ride posts: the spots, times, seats, and whether the poster is driving or riding. Each post carries an account ID, not a name. No page shows your display name to other members today.',
+      },
+      {
+        term: 'People on your ride',
+        detail:
+          'Once a ride fills up, only the poster and the riders holding a seat can see it. The poster can see the account ID of anyone holding or waiting for a seat. Only the poster and confirmed riders can see the vehicle description and pickup notes.',
+      },
+      {
+        term: 'Members with the same home spot',
+        detail:
+          'Incident reports and lost-and-found posts for that spot, with the account ID of whoever wrote them. Lost-and-found messages go only to the two people in the conversation. A ride leaderboard is built but has no page. It gives these members a shortened name, such as “Sam R.”, with a ride count and estimated savings.',
+      },
+      {
+        term: 'Moderators',
+        detail:
+          'The activity log, ride history, waitlists, no-show reports, incident reports, lost-and-found posts and messages, and assistant chats. They can’t see phone numbers. A no-show report is also visible to the person who filed it and the rider it names.',
+      },
+      {
+        term: 'The people who run the site',
+        detail: 'They can reach the whole database and the sign-in system, including phone numbers.',
+      },
+    ],
+  },
+  {
+    id: 'services',
+    title: 'Services that handle it for us',
+    entries: [
+      { term: 'Supabase', detail: 'Runs our database and sign-in. It holds what we store about you, including your phone number.' },
+      { term: 'Twilio', detail: 'Sends the sign-in text. It gets your phone number and the code.' },
+      {
+        term: 'Vercel',
+        detail: 'Hosts the site. Everything you send us passes through it, and it keeps technical logs.',
+      },
+      { term: 'Anthropic', detail: 'Runs the AI behind the assistant. It gets data only when the assistant is used.' },
+      {
+        term: 'Websites in our archive',
+        detail:
+          'Some pages saved from the old Sluglines site load pictures from other websites, such as Google, Facebook and Gravatar. Those websites can see your IP address when you open one of those pages.',
+      },
+    ],
+  },
+  {
+    id: 'assistant',
+    title: 'The AI assistant',
+    intro: 'The assistant has no page yet. This is what happens when it’s used.',
+    entries: [
+      {
+        term: 'What Anthropic gets from you',
+        detail:
+          'Your message, exactly as you typed it. We don’t remove anything first, so leave out phone numbers, addresses and anything private.',
+      },
+      {
+        term: 'What else Anthropic gets',
+        detail:
+          'Details the assistant looks up to answer you: check-in counts, ride posts, incident reports and lost-and-found posts, mostly for your home spot. That includes descriptions other members wrote, so yours can be sent when someone else asks. We don’t add your phone number, display name or account ID.',
+      },
+      {
+        term: 'What we keep',
+        detail:
+          'Your message, the reply and what the assistant looked up. In our copy of your message, we blank out phone numbers and email addresses. That filter can miss some, and it doesn’t cover the reply or the lookups.',
+      },
+      {
+        term: 'What it can’t do',
+        detail: 'It can’t post, reserve or cancel a ride for you.',
+      },
+    ],
+  },
+  {
+    id: 'retention',
+    title: 'How long we keep it',
+    entries: [
+      { term: 'Phone number, display name and home spot', detail: 'Until you ask us to delete your account.' },
+      {
+        term: 'Check-ins',
+        detail: 'A check-in stops counting after 20 minutes. We delete it within a few minutes of that.',
+      },
+      {
+        term: 'Assistant chats',
+        detail: '30 days. Anthropic handles its own copy under its own terms, not our 30 days.',
+      },
+      { term: 'Incident reports and lost-and-found posts', detail: '90 days, including lost-and-found messages.' },
+      {
+        term: 'Rides',
+        detail: '12 months, including seats, waitlists, arrival notes, no-show reports and completed rides.',
+      },
+      { term: 'Activity log', detail: '12 months, with names removed.' },
+      { term: 'Repeating rides', detail: '[Owner to decide: no period is set. Repeating rides have no page yet.]' },
+      {
+        term: 'Scrambled sign-in records',
+        detail: 'About two days. We clear old ones as new sign-in attempts come in.',
+      },
+      { term: 'Backups', detail: 'Deleted data can stay in our daily backups for about a week.' },
+    ],
+  },
+  {
+    id: 'choices',
+    title: 'Your choices',
+    intro: 'During the pilot, we handle these requests by email.',
+    entries: [
+      { term: 'Get a copy', detail: 'Ask us to send you the data tied to your account.' },
+      { term: 'Correct it', detail: 'Ask us to change your display name or home spot.' },
+      {
+        term: 'Delete it',
+        detail:
+          'Ask us to delete your account. That removes your phone number, name, rides, check-ins, reports and assistant chats. Activity log entries stay for up to 12 months under an account ID that no longer leads to you.',
+      },
+      {
+        term: 'How to ask',
+        detail:
+          'Email us and include the phone number you sign in with, so we can find your account. We may ask you to confirm that it’s yours.',
+      },
+    ],
+  },
+]

@@ -76,6 +76,7 @@ export default function RootLayout({
                   <li><Link href="/slugging-rules-and-etiquette" className="inline-block py-1.5 hover:text-white transition-colors">Slugging Rules and Etiquette</Link></li>
                   <li><Link href="/about-slugging" className="inline-block py-1.5 hover:text-white transition-colors">About Slugging</Link></li>
                   <li><Link href="/about-us" className="inline-block py-1.5 hover:text-white transition-colors">About Us</Link></li>
+                  <li><Link href="/privacy" className="inline-block py-1.5 hover:text-white transition-colors">Privacy</Link></li>
                 </ul>
               </div>
               <div>

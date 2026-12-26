@@ -289,6 +289,7 @@ for (const file of [
 // and `tests/signin-error-states.test.mjs` already depend on, restated here
 // against the migrated files so a recolour that eats a paragraph fails twice.
 assert.match(code['src/app/login/page.tsx'], /Other sluggers never see your number/)
+assert.match(code['src/app/login/page.tsx'], /href="\/privacy"\s+className="inline-flex min-h-\[44px\][^"]*text-\[#2E7D46\]/, '/login links to /privacy with a 44px §10 link')
 assert.match(code['src/app/verify/page.tsx'], /Check your texts for a 6-digit code\./)
 assert.match(code['src/app/onboarding/page.tsx'], /Pick a name other members will see/)
 assert.match(code['src/app/dashboard/page.tsx'], /Every line, one screen/)

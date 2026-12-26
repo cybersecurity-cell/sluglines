@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import LoginForm from '@/components/LoginForm'
 import SignInUnavailable from '@/components/SignInUnavailable'
 import { isPhoneAuthEnabled } from '@/lib/api/phone-auth-availability.ts'
@@ -43,9 +44,14 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
             No password. We text a 6-digit code to confirm it&apos;s you.
           </p>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Other sluggers never see your number. It stays with sign-in; members see only the display name you
-            choose.
+            Other sluggers never see your number. We use it to sign you in.
           </p>
+          <Link
+            href="/privacy"
+            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#2E7D46] underline underline-offset-4 hover:text-[#1F5C33]"
+          >
+            How we handle your data
+          </Link>
         </div>
       </section>
 
