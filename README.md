@@ -80,6 +80,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://<preview-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<the preview branch's anon key>
 ```
 
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` is optional and public. Set, sign-in shows a Cloudflare Turnstile check; unset, it does not. It is read at build time, so a change needs a new build. The matching secret belongs only in the Supabase Auth dashboard.
+
 `SUPABASE_SERVICE_ROLE_KEY` is read only by the durable OTP rate limiter and `/api/health`. It has no `NEXT_PUBLIC_` prefix and must never be given one.
 
 The `live-*` suites read `.env.preview.local` instead of `.env.local`, which `supabase branches get <branch> --project-ref <parent-ref> -o env > .env.preview.local` writes. They skip with a printed `SKIPPED` line when it is absent, and they refuse the production ref by design; keep it that way. `REQUIRE_NO_SKIPS=1 npm run test` turns a skip back into a failure for a run that is meant to prove they executed.

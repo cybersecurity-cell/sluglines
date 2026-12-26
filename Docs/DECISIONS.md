@@ -7076,3 +7076,24 @@ The owner set these periods. AI messages (`agent_traces`, `agent_tool_calls`) ar
 - Restyling in `globals.css`.
 
 **Status:** PENDING. Closes when a person hears `/app` read sensibly by a screen reader on the deployed site.
+
+---
+
+## D-113 — Cloudflare Turnstile guards every OTP send, verified by Supabase Auth alone. Issue #120
+
+**Date:** 2026-12-26
+**Scope:** `src/components/TurnstileWidget.tsx`, `src/lib/turnstile.ts`, `src/lib/api/captcha-token.ts`, `src/lib/api/send-otp-route.ts`, `src/lib/api/otp-http.ts`, `src/lib/security-headers.mjs`, `LoginForm`, `VerifyForm`, `tests/turnstile-captcha.test.mjs`, `tests/e2e/turnstile.spec.ts`.
+
+### Decision
+
+The owner chose Turnstile. `/login` and the resend on `/verify` run the widget and send its token to `POST /api/auth/send-otp`, which passes it to Supabase as `options.captchaToken`. Supabase Auth is the only verifier, because tokens are single-use and a second check would spend the token first; the secret lives only in its dashboard. The widget is gated on the public, build-time `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; unset, sign-in and the CSP are unchanged. Set, `script-src` and `frame-src` name `https://challenges.cloudflare.com`.
+
+### Evidence
+
+`tests/turnstile-captcha.test.mjs` and `tests/e2e/turnstile.spec.ts`, using Cloudflare's published test key. Neither exercises Cloudflare's real script or Supabase's real verification.
+
+### Consequence
+
+CAPTCHA must not be enabled in Supabase before a build carrying the site key is live, and must be disabled there before the key is removed. Production `/login` shows no form while phone sign-in is off, so the widget is first seen on production when #52 closes.
+
+**Status:** PENDING. The code is done. D-8's CAPTCHA sub-item closes when the owner steps are done and a send without a token is refused.
