@@ -7152,3 +7152,22 @@ All 35 migrations were run in order on a throwaway in-process Postgres 19 (PGlit
 - The service role can still backdate a closed offer and then delete it. No client role can.
 
 **Status:** PENDING. Closes when `0035` is applied to preview, `tests/live-rls.test.mjs` passes its account-deletion section there, and it is applied to production.
+
+---
+
+## D-116 — Phone numbers and emails are removed before text goes to Anthropic, not only before it is stored. Issue #200
+
+**Date:** 2026-12-26
+**Scope:** `src/lib/ai/agent.ts`, `src/lib/ai/tool-gate.ts`, `src/lib/domain/phone.ts`, `tests/ai-agent-runtime.test.mjs`, `tests/phone-otp-validation.test.mjs`.
+
+### Decision
+
+The owner chose redacting over disclosing. A turn redacts the member's message once and uses only that copy, for the model and for the trace. Tool results are redacted before the model reads them, because they can carry another member's words. The stored reply, tool arguments and result summaries are redacted too.
+
+`redactPii` also missed a number followed by more digits: "703-555-0100 2 seats" went through whole. It now matches the usual 3-3-4 grouping wherever it ends, and skips record ids.
+
+### Consequence
+
+It matches shapes. A number spelled out in words, a name or an address still reaches Anthropic. The privacy page and AI consent drafts (PR 208) say messages are sent exactly as typed, which is no longer true; their wording has to change before they are approved.
+
+**Status:** DONE for the code. No screen calls `/api/agent` yet, so there is nothing to see on the site.

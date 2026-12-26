@@ -54,23 +54,49 @@ export function isOtpCode(value: unknown): value is string {
  */
 const PHONE_CANDIDATE = /[+(]?\d[\d\s().-]{6,}\d\)?/g
 
+/**
+ * A number written in its usual groups, whatever follows it. `PHONE_CANDIDATE`
+ * alone runs on into the next digits, so in "703-555-0100 2 seats" it sees eleven
+ * digits, decides that is no phone number, and leaves it in place.
+ */
+const SEPARATOR = '[\\s().\\-\\u2010-\\u2015/]{0,3}'
+const GROUPED_PHONE = new RegExp(`(?<!\\d)(?:\\+?1${SEPARATOR})?\\(?\\d{3}${SEPARATOR}\\d{3}${SEPARATOR}\\d{4}(?!\\d)`, 'g')
+
 /** A bare `local@domain` email, redacted the same way — no normalisation step needed, the shape is the whole test. */
 const EMAIL_CANDIDATE = /[\w.+-]+@[\w-]+\.[\w.-]+/g
 
+/** Record ids are skipped: a run of digits inside one can look like a phone number. */
+const UUID = /([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})/i
+
 /**
  * Redacts phone numbers and email addresses out of member free text before it
- * is written anywhere durable.
+ * leaves the server or is written anywhere durable.
  *
- * Exists because `0001`'s identity invariant — Supabase Auth is the only
- * durable phone store, application tables hold opaque UUIDs — has no code-level
- * guard on `agent_traces.user_message`: a member typing their number into a
- * chat turn stores it there verbatim, permanently, alongside a `member_id` that
- * already identifies them. This is the guard, run once here rather than at
- * every call site that inserts member-authored text.
+ * `0001`'s identity invariant is that Supabase Auth holds the only copy of a phone
+ * number. A member typing one into a chat turn would put it in `agent_traces` and
+ * send it to Anthropic. It recognises shapes, so a number spelled out in words
+ * still gets through.
  */
 export function redactPii(text: string): string {
-  return text.replace(PHONE_CANDIDATE, (match) => (normalizePhone(match) ? '[redacted-phone]' : match)).replace(
-    EMAIL_CANDIDATE,
-    '[redacted-email]'
-  )
+  return text
+    .split(UUID)
+    .map((part, index) =>
+      index % 2 === 1
+        ? part
+        : part
+            .replace(EMAIL_CANDIDATE, '[redacted-email]')
+            .replace(GROUPED_PHONE, '[redacted-phone]')
+            .replace(PHONE_CANDIDATE, (match) => (normalizePhone(match) ? '[redacted-phone]' : match))
+    )
+    .join('')
+}
+
+/** `redactPii` over every string value in a JSON-shaped value. */
+export function redactPiiDeep(value: unknown): unknown {
+  if (typeof value === 'string') return redactPii(value)
+  if (Array.isArray(value)) return value.map(redactPiiDeep)
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, redactPiiDeep(item)]))
+  }
+  return value
 }

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { TOOLS_BY_NAME, type ToolContext } from './tools.ts'
+import { redactPii, redactPiiDeep } from '../domain/phone.ts'
 
 export type RiskTier = 'R0' | 'R1' | 'R2' | 'R3'
 
@@ -91,7 +92,10 @@ export async function callThroughGate(
 ): Promise<GateOutcome> {
   const startedAt = Date.now()
   const tool = TOOLS_BY_NAME.get(toolName)
-  const outcome = await evaluate()
+  const evaluated = await evaluate()
+  // A result can carry text another member typed, and it goes to Anthropic and into
+  // the audit row. Both get the redacted copy (issue #200).
+  const outcome: GateOutcome = { ...evaluated, payload: redactPiiDeep(evaluated.payload) }
 
   // Log every decision, allow or deny, before returning. A gate decision that
   // isn't recorded may as well not have been made — and per the #8 fix above,
@@ -181,8 +185,8 @@ export async function callThroughGate(
 }
 
 function sanitizeArgs(raw: unknown): Record<string, unknown> {
-  if (raw === null || typeof raw !== 'object') return { _raw: String(raw).slice(0, 500) }
-  return JSON.parse(JSON.stringify(raw, (_k, v) => (typeof v === 'string' ? v.slice(0, 500) : v)))
+  if (raw === null || typeof raw !== 'object') return { _raw: redactPii(String(raw)).slice(0, 500) }
+  return JSON.parse(JSON.stringify(raw, (_k, v) => (typeof v === 'string' ? redactPii(v).slice(0, 500) : v)))
 }
 
 function summarize(payload: unknown): string {

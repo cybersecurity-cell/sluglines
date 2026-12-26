@@ -418,6 +418,73 @@ for (const key of seededKeys) {
 }
 
 // -----------------------------------------------------------------------------
+// issue #200 — a phone number or email never reaches Anthropic or a trace row,
+// whether the member typed it, the model repeated it, or a tool returned it.
+// -----------------------------------------------------------------------------
+{
+  const PRIVATE = /555-0199|rider@example\.com/
+  const supabase = makeSupabaseMock({
+    rpc: {
+      ai_skill_enabled: OK_KILL_SWITCH_RPC,
+      ai_member_turn_count_today: { data: 0, error: null },
+      ai_global_turn_count_today: { data: 0, error: null },
+    },
+  })
+  const { client: audit, calls } = makeAuditMock()
+  const usage = { input_tokens: 1, output_tokens: 1 }
+  const replies = [
+    // The draft tool returns its argument, so this covers a tool result too.
+    {
+      stop_reason: 'tool_use',
+      usage,
+      content: [{ type: 'tool_use', id: 'call-1', name: 'community.draft_response', input: { draft: 'Text 703-555-0199 2 seats left' } }],
+    },
+    { stop_reason: 'end_turn', usage, content: [{ type: 'text', text: 'Leave out 703-555-0199.' }] },
+  ]
+  const userTurns = []
+  await runAgentTurn({
+    userMessage: 'Post: call 703-555-0199 2 seats left, or rider@example.com',
+    env: { memberId: 'member-1', locationId: 'loc-1', role: 'member', channel: 'web_text' },
+    supabase,
+    audit,
+    createAnthropicClient: () => ({
+      messages: {
+        create: async ({ messages }) => {
+          userTurns.push(JSON.stringify(messages.filter((m) => m.role === 'user')))
+          return replies[userTurns.length - 1]
+        },
+      },
+    }),
+  })
+
+  assert.equal(userTurns.length, 2)
+  assert.match(userTurns[0], /call \[redacted-phone\] 2 seats left, or \[redacted-email\]/, 'the rest of the message must survive')
+  assert.match(userTurns[1], /"tool_result"[\s\S]*Text \[redacted-phone\] 2 seats left/)
+  assert.doesNotMatch(userTurns.join(), PRIVATE, 'nothing sent to Anthropic may carry it')
+  assert.equal(calls.toolCallInserts.length, 1)
+  assert.doesNotMatch(JSON.stringify(calls), PRIVATE, 'and nothing stored may either')
+}
+
+// A member over the daily cap still gets a trace row, redacted the same way.
+{
+  const supabase = makeSupabaseMock({
+    rpc: {
+      ai_skill_enabled: OK_KILL_SWITCH_RPC,
+      ai_member_turn_count_today: { data: 1_000_000, error: null },
+      ai_global_turn_count_today: { data: 0, error: null },
+    },
+  })
+  const { client: audit, calls } = makeAuditMock()
+  await runAgentTurn({
+    userMessage: 'call 703-555-0199 2 seats left',
+    env: { memberId: 'member-1', locationId: 'loc-1', role: 'member', channel: 'web_text' },
+    supabase,
+    audit,
+  })
+  assert.equal(calls.traceInserts[0].user_message, 'call [redacted-phone] 2 seats left')
+}
+
+// -----------------------------------------------------------------------------
 // Tool catalog / Option A scope, stated directly.
 // -----------------------------------------------------------------------------
 
