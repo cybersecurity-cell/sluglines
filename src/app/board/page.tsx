@@ -40,15 +40,12 @@ import type { CorridorBoardOffer } from '@/lib/domain/board.ts'
  *
  * LIGHT SHELL, AND EASTERN TIME (issue #134)
  * ---------------------------------------------------------------------------
- * `globals.css` still paints the legacy dark shell on `:root` (`--bg: #080d17`,
- * `body { background: var(--bg) }`), and this page set `text-slate-950` with no
- * ground of its own — axe measured the H1 at 1.04:1 in every state. Every
- * branch below now renders inside the same light wrapper `/login` uses
- * (`bg-white text-slate-950`), the pattern the authenticated surfaces share
- * until the deferred `:root` flip (D-62, `Docs/2026-09-01-handoff-public-
- * surface-rest.md` §2) lands for every shell at once. `/board` is also an
- * axe-gated route now (`tests/e2e/accessibility.spec.ts`), which is what would
- * have caught this.
+ * Every branch below renders inside `BoardShell`, the same §10 wrapper `/login`
+ * uses (`bg-white text-[#17202A]`). The page once set near-black text with no
+ * ground of its own and axe measured the H1 at 1.04:1 on the old dark `:root`
+ * shell; `:root` now holds the §10 light tokens too, so nothing dark is left
+ * underneath. `/board` is an axe-gated route (`tests/e2e/accessibility.spec.ts`)
+ * and its palette is pinned by `tests/authenticated-surface-tokens.test.mjs`.
  *
  * `windowLabel` formats in `America/New_York`, explicitly. Vercel's runtime
  * clock is UTC, and `toLocaleString` with no `timeZone` prints the server's
@@ -96,18 +93,18 @@ function windowLabel(windowStart: string, windowEnd: string): string {
 
 /** The light shell every branch renders in — the same wrapper `/login` uses. */
 function BoardShell({ children }: { children: React.ReactNode }) {
-  return <div className="bg-white text-slate-950">{children}</div>
+  return <div className="bg-white text-[#17202A]">{children}</div>
 }
 
 function OfferMeta({ offer }: { offer: CorridorBoardOffer }) {
   return (
     <div>
-      <p className="flex flex-wrap items-center gap-2 font-bold text-slate-950">
+      <p className="flex flex-wrap items-center gap-2 font-bold text-[#17202A]">
         {offer.directionLabel}
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-slate-700">
+        <span className="rounded-full border border-stone-200 bg-[#FAFAF8] px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-slate-700">
           {offer.posterRole}
         </span>
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-slate-700">
+        <span className="rounded-full border border-stone-200 bg-[#FAFAF8] px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-slate-700">
           {offer.state === 'OPEN' ? 'Open' : 'Partially reserved'}
         </span>
       </p>
@@ -126,14 +123,14 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
     return (
       <BoardShell>
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <h1 className="text-3xl font-bold text-slate-950">Sign in to see the board</h1>
+        <h1 className="text-3xl font-bold text-[#17202A]">Sign in to see the board</h1>
         <p className="mt-4 text-slate-700">
           The board is for signed-in members only — other sluggers&apos; offers are never shown to a
           signed-out visitor.
         </p>
         <Link
           href="/login?next=/board"
-          className="mt-6 inline-block rounded-lg bg-sky-700 px-5 py-3 text-base font-bold text-white transition-colors hover:bg-sky-800"
+          className="mt-6 inline-flex min-h-[44px] items-center rounded-lg bg-[#2E7D46] px-5 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37]"
         >
           Sign in
         </Link>
@@ -146,7 +143,7 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
     return (
       <BoardShell>
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <h1 className="text-3xl font-bold text-slate-950">Board unavailable</h1>
+        <h1 className="text-3xl font-bold text-[#17202A]">Board unavailable</h1>
         <p className="mt-4 text-slate-700">
           The board could not be read just now. Reload in a moment — nothing you posted or reserved was
           lost.
@@ -178,14 +175,14 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
     <BoardShell>
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-10">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">
+        <h1 className="text-3xl font-bold tracking-tight text-[#17202A] md:text-4xl">
           Horner Rd <span aria-hidden>&harr;</span> L&apos;Enfant Plaza
         </h1>
         <p className="mt-2 text-slate-700">The one corridor this board covers today.</p>
       </div>
 
       {done && (
-        <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">
+        <p role="status" className="rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#1F5C33]">
           {done}
         </p>
       )}
@@ -197,12 +194,12 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
 
       {board.yours.length > 0 && (
         <section aria-labelledby="yours-heading">
-          <h2 id="yours-heading" className="text-sm font-bold uppercase tracking-wide text-sky-700">
+          <h2 id="yours-heading" className="text-sm font-bold uppercase tracking-wide text-[#2E7D46]">
             Yours
           </h2>
           <ul className="mt-4 space-y-4">
             {board.yours.map((offer) => (
-              <li key={offer.id} className="rounded-lg border border-sky-200 bg-sky-50/40 p-5">
+              <li key={offer.id} className="rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <OfferMeta offer={offer} />
@@ -257,23 +254,23 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
 
       <section aria-labelledby="open-offers-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="open-offers-heading" className="text-sm font-bold uppercase tracking-wide text-sky-700">
+          <h2 id="open-offers-heading" className="text-sm font-bold uppercase tracking-wide text-[#2E7D46]">
             Open offers
           </h2>
           <LiveUpdated renderedLabel={renderedLabel} />
         </div>
 
         {board.others.length === 0 ? (
-          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-6 text-center" aria-live="polite">
-            <p className="font-semibold text-slate-950">
+          <div className="mt-4 rounded-lg border border-stone-200 bg-[#FAFAF8] p-6 text-center" aria-live="polite">
+            <p className="font-semibold text-[#17202A]">
               {board.empty ? 'No offers for this window yet.' : 'No other offers for this window yet.'}
             </p>
             <p className="mt-2 text-slate-700">
-              <Link href="/spots" className="font-bold text-sky-700 underline-offset-2 hover:underline">
+              <Link href="/spots" className="font-bold text-[#2E7D46] underline-offset-2 hover:underline">
                 Check in at your spot
               </Link>{' '}
               so drivers can see you, or{' '}
-              <a href="#post-seat-form" className="font-bold text-sky-700 underline-offset-2 hover:underline">
+              <a href="#post-seat-form" className="font-bold text-[#2E7D46] underline-offset-2 hover:underline">
                 post a request
               </a>{' '}
               below.
@@ -282,7 +279,7 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
         ) : (
           <ul className="mt-4 space-y-4" aria-live="polite">
             {board.others.map((offer) => (
-              <li key={offer.id} className="rounded-lg border border-slate-200 bg-white p-5">
+              <li key={offer.id} className="rounded-lg border border-stone-200 bg-white p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <OfferMeta offer={offer} />
                   <ReserveSeatButton offerId={offer.id} expectedRevision={offer.revision} disabled={offer.isMine} />
@@ -293,8 +290,8 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
         )}
       </section>
 
-      <section aria-labelledby="post-seat-heading" id="post-seat-form" className="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 id="post-seat-heading" className="text-sm font-bold uppercase tracking-wide text-sky-700">
+      <section aria-labelledby="post-seat-heading" id="post-seat-form" className="rounded-lg border border-stone-200 bg-white p-5">
+        <h2 id="post-seat-heading" className="text-sm font-bold uppercase tracking-wide text-[#2E7D46]">
           Post a seat
         </h2>
         <div className="mt-4">

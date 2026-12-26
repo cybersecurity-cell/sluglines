@@ -132,7 +132,7 @@ export default function PostSeatForm() {
 
   if (posted) {
     return (
-      <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">
+      <p role="status" className="rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#1F5C33]">
         Posted. Your seat is now on the board below.
       </p>
     )
@@ -157,7 +157,7 @@ export default function PostSeatForm() {
       )}
 
       <fieldset>
-        <legend className="block text-sm font-bold text-slate-950">Leaving in</legend>
+        <legend className="block text-sm font-bold text-[#17202A]">Leaving in</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {LEAVING_IN_PRESETS_MINUTES.map((minutes) => (
             <button
@@ -167,8 +167,8 @@ export default function PostSeatForm() {
               aria-pressed={leavingIn === minutes}
               className={`min-h-[44px] rounded-lg border px-4 text-sm font-bold transition-colors ${
                 leavingIn === minutes
-                  ? 'border-sky-700 bg-sky-700 text-white'
-                  : 'border-slate-500 bg-white text-slate-950 hover:bg-slate-50'
+                  ? 'border-[#2E7D46] bg-[#2E7D46] text-white'
+                  : 'border-stone-500 bg-white text-[#17202A] hover:bg-[#FAFAF8]'
               }`}
             >
               {minutes} min
@@ -182,14 +182,14 @@ export default function PostSeatForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="poster_role" className="block text-sm font-bold text-slate-950">
+          <label htmlFor="poster_role" className="block text-sm font-bold text-[#17202A]">
             I am
           </label>
           <select
             id="poster_role"
             value={posterRole}
             onChange={(event) => setPosterRole(event.target.value as 'driver' | 'rider')}
-            className="mt-2 w-full rounded-lg border border-slate-500 px-3 py-2 text-base text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
           >
             <option value="driver">Driving — offering seats</option>
             <option value="rider">Riding — requesting a seat</option>
@@ -197,14 +197,14 @@ export default function PostSeatForm() {
         </div>
 
         <div>
-          <label htmlFor="direction" className="block text-sm font-bold text-slate-950">
+          <label htmlFor="direction" className="block text-sm font-bold text-[#17202A]">
             Direction
           </label>
           <select
             id="direction"
             value={direction}
             onChange={(event) => setDirection(event.target.value as CorridorDirection)}
-            className="mt-2 w-full rounded-lg border border-slate-500 px-3 py-2 text-base text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
           >
             {directions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -215,7 +215,7 @@ export default function PostSeatForm() {
         </div>
 
         <div>
-          <label htmlFor="window_start" className="block text-sm font-bold text-slate-950">
+          <label htmlFor="window_start" className="block text-sm font-bold text-[#17202A]">
             Window start
           </label>
           <input
@@ -228,12 +228,12 @@ export default function PostSeatForm() {
               setLeavingIn(null)
               setWindowStart(event.target.value)
             }}
-            className="mt-2 w-full rounded-lg border border-slate-500 px-3 py-2 text-base text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
           />
         </div>
 
         <div>
-          <label htmlFor="window_end" className="block text-sm font-bold text-slate-950">
+          <label htmlFor="window_end" className="block text-sm font-bold text-[#17202A]">
             Window end
           </label>
           <input
@@ -248,7 +248,7 @@ export default function PostSeatForm() {
               setLeavingIn(null)
               setWindowEnd(event.target.value)
             }}
-            className="mt-2 w-full rounded-lg border border-slate-500 px-3 py-2 text-base text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
           />
           {windowInvalid && (
             <p id="window_end_error" className="mt-1 text-sm font-semibold text-red-900">
@@ -258,7 +258,7 @@ export default function PostSeatForm() {
         </div>
 
         <div>
-          <label htmlFor="seats_total" className="block text-sm font-bold text-slate-950">
+          <label htmlFor="seats_total" className="block text-sm font-bold text-[#17202A]">
             Seats
           </label>
           <input
@@ -269,7 +269,7 @@ export default function PostSeatForm() {
             required
             value={seatsTotal}
             onChange={(event) => setSeatsTotal(Number(event.target.value))}
-            className="mt-2 w-full rounded-lg border border-slate-500 px-3 py-2 text-base text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
           />
         </div>
       </div>
@@ -277,7 +277,7 @@ export default function PostSeatForm() {
       <button
         type="submit"
         disabled={pending || windowInvalid}
-        className="w-full rounded-lg bg-sky-700 px-4 py-3 text-base font-bold text-white transition-colors hover:bg-sky-800 disabled:opacity-60 sm:w-auto"
+        className="min-h-[44px] w-full rounded-lg bg-[#2E7D46] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37] disabled:opacity-60 sm:w-auto"
       >
         {pending ? 'Posting...' : 'Post'}
       </button>

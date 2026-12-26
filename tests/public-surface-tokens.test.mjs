@@ -16,7 +16,7 @@
 import { strict as assert } from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
-import { PAIRS } from '../scripts/contrast-check.mjs'
+import { PAIRS, contrastRatio } from '../scripts/contrast-check.mjs'
 import { RESOURCE_MODULES } from '../src/lib/site-content.ts'
 
 const root = process.cwd()
@@ -52,6 +52,9 @@ const REDESIGNED = [
   'src/components/CommunityLinksCard.tsx',
   'src/components/LegacyContentPage.tsx',
   'src/components/PostIndexPage.tsx',
+
+  // The error boundary every route falls back to (issue #134).
+  'src/app/error.tsx',
 ]
 
 const source = Object.fromEntries(REDESIGNED.map((file) => [file, read(file)]))
@@ -139,6 +142,7 @@ for (const file of [
   'src/components/CommunityLinksCard.tsx',
   'src/components/LegacyContentPage.tsx',
   'src/components/PostIndexPage.tsx',
+  'src/app/error.tsx',
 ]) {
   assert.match(source[file], /#17202A/, `${file}: missing the §10 ink`)
   assert.match(source[file], /#2E7D46|#1F5C33|#245F37/i, `${file}: missing the §10 highway-green accent`)
@@ -264,6 +268,10 @@ const classUsers = REDESIGNED.concat([
   'src/components/VerifyForm.tsx',
   'src/components/OnboardingForm.tsx',
   'src/components/CheckInStatusPanel.tsx',
+  'src/app/board/page.tsx',
+  'src/components/PostSeatForm.tsx',
+  'src/components/ReserveSeatButton.tsx',
+  'src/components/BoardActionButton.tsx',
 ]).filter((file) => fs.existsSync(path.join(root, file)))
 
 for (const file of classUsers) {
@@ -279,15 +287,14 @@ for (const file of classUsers) {
   }
 }
 
-// Those three classes carry the §10 accent rather than the retired sky brand or
-// the DARK shell's `--accent` (#63b3ed, which is 2.27:1 on the §10 ground).
+// Those three classes carry the §10 accent rather than the retired sky brand.
 for (const className of SHARED_CLASSES) {
   const block = new RegExp(`\\.${className}\\s*\\{([\\s\\S]*?)\\}`).exec(globals)
   assert.ok(block, `globals.css must still define .${className}`)
   assert.equal(
-    /sky-\d{2,3}|var\(--accent\)/.test(block[1]),
+    /sky-\d{2,3}/.test(block[1]),
     false,
-    `.${className}: still painted from the retired sky brand or the dark shell's --accent`
+    `.${className}: still painted from the retired sky brand`
   )
   assert.match(block[1], /#2E7D46/i, `.${className}: missing the §10 accent`)
 }
@@ -299,6 +306,56 @@ assert.equal(
   /#0369a1/i.test(globals),
   false,
   'globals.css: #0369a1 is sky-700 — the retired brand surviving as a raw hex in .legacy-content'
+)
+
+// --- `:root` is the §10 light set (issue #134) -------------------------------
+
+// `<main>` is `min-h-screen` and paints nothing, so on a page shorter than the
+// screen whatever `--bg` holds is what fills the rest of it. While `:root` held
+// the legacy dark shell that was 300-600px of near-black under /board, /login,
+// /lostfound and the 404, on pages that were individually fully migrated.
+const rootBlocks = [...globals.matchAll(/:root\s*\{([\s\S]*?)\}/g)]
+assert.equal(rootBlocks.length, 1, 'globals.css declares its tokens on :root exactly once')
+const rootTokens = Object.fromEntries(
+  [...rootBlocks[0][1].matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()])
+)
+
+for (const [name, value] of [
+  ['bg', '#FAFAF8'],
+  ['text', '#17202A'],
+  ['accent', '#2E7D46'],
+]) {
+  assert.equal(rootTokens[name]?.toUpperCase(), value, `:root --${name} must be §10's ${value}`)
+}
+
+// A ground is light when black on it is far clear of AA; the old three were
+// 1.1-1.3:1. Stated as a property so a new dark hex fails, not only the old one.
+for (const name of ['bg', 'surface', 'surface-2']) {
+  assert.ok(
+    contrastRatio('#000000', rootTokens[name]) > 15,
+    `:root --${name} (${rootTokens[name]}) is a dark ground, and it shows below every short page`
+  )
+}
+
+// §10's role tones, under §10's names.
+for (const name of ['driver', 'rider', 'urgent']) {
+  assert.match(rootTokens[name] ?? '', /^#[0-9a-f]{6}$/i, `:root is missing §10's --${name}`)
+}
+assert.match(globals, /body\s*\{[^}]*background:\s*var\(--bg\)/, 'the body paints its own ground from the token')
+
+// rgb(99,179,237) is #63b3ed, the dark shell's sky accent, as it was written into
+// the grid overlay, the card shadow and the scrollbar.
+assert.equal(/99,\s*179,\s*237|#63b3ed/i.test(globals), false, 'globals.css: the dark shell\'s sky accent is still painted somewhere')
+
+// The footer sits on `var(--surface)`, so it had to move with the tokens: white
+// text is only legible there on the accent button.
+const footer = /<footer[\s\S]*<\/footer>/.exec(code['src/app/layout.tsx'])?.[0] ?? ''
+assert.match(footer, /background: 'var\(--surface\)'/, 'the footer paints the shell surface')
+const whiteText = [...footer.matchAll(/className="([^"]*\btext-white\b[^"]*)"/g)].map((m) => m[1])
+assert.deepEqual(
+  whiteText.filter((classes) => !/(^| )bg-\[#2E7D46\]/.test(classes)),
+  [],
+  'layout.tsx: white text on the light footer surface is invisible'
 )
 
 // --- §10's role tones: `--driver` is blue, and specifically not sky ----------
@@ -394,6 +451,7 @@ for (const file of [
   'src/components/SpotDetailLayout.tsx',
   'src/components/SpotLiveCounts.tsx',
   'src/components/LegacyContentPage.tsx',
+  'src/app/error.tsx',
 ]) {
   assert.match(code[file], /min-h-\[44px\]/, `${file}: its controls must meet §10's 44px floor`)
 }

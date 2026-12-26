@@ -24,7 +24,7 @@ export default function BoardActionButton({
   const toneClass =
     tone === 'danger'
       ? 'border-red-200 bg-white text-red-800 hover:bg-red-50'
-      : 'border-slate-300 bg-white text-slate-950 hover:bg-slate-50'
+      : 'border-stone-300 bg-white text-[#17202A] hover:bg-[#FAFAF8]'
 
   return (
     <button

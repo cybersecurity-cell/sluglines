@@ -7033,3 +7033,27 @@ The owner set these periods. AI messages (`agent_traces`, `agent_tool_calls`) ar
 `tests/retention-sweeps.test.mjs`, which models the SQL in memory. Neither file has been applied to a database.
 
 **Status:** PENDING. Closes when `0033` has been rehearsed on preview and applied to production, the schedule has run there, and `cron.job_run_details` shows each job `succeeded`.
+
+---
+
+## D-111 — `:root` holds the §10 light tokens; `/board` and the error boundary join the §10 palette. Issue #134
+
+**Date:** 2026-12-26
+**Scope:** `src/app/globals.css`, `src/app/layout.tsx`, `src/app/board/page.tsx`, `src/app/error.tsx`, `PostSeatForm`, `ReserveSeatButton`, `BoardActionButton`, `scripts/contrast-check.mjs`, the surface token tests, `AGENTS.md`.
+
+### Decision
+
+`:root` in `globals.css` moves from the legacy dark shell to §10's light set: ground `#FAFAF8`, ink `#17202A`, accent `#2E7D46`, with `--driver`, `--rider` and `--urgent` under §10's names. This is the step D-62 and D-84 deferred. It became safe once every page painted its own light ground; it was needed because `<main>` is `min-h-screen`, so `--bg` is what shows below any short page. The footer goes light with the tokens.
+
+`/board`, `PostSeatForm`, `ReserveSeatButton`, `BoardActionButton` and `error.tsx` move to §10, so no surface is left on the retired palette. `public-surface-tokens` and `authenticated-surface-tokens` enforce the files and the light `:root`; `contrast-check` checks every `:root` text token on every `:root` ground.
+
+### Rejected
+
+- Keeping the footer dark with its own colours: it would leave a second palette outside the token set.
+- Painting `<main>` light and leaving `:root` dark: it hides the symptom and keeps two shells.
+
+### Not done
+
+§10's dark theme under `prefers-color-scheme` and its footer toggle.
+
+**Status:** PENDING. Closes when a person sees no dark area under `/board`, `/login`, `/lostfound` and the 404 at the deployed URL, and sees the signed-in board legible.
