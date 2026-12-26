@@ -166,8 +166,16 @@ async function createUser(tag) {
 }
 
 async function deleteUser(id) {
-  await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${id}`, { method: 'DELETE', headers: adminHeaders })
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${id}`, { method: 'DELETE', headers: adminHeaders })
+  return res.ok ? null : `HTTP ${res.status} ${await res.text()}`
 }
+
+// 0035 is what makes an account with offers deletable (issue #202). Its header is
+// the record of where it has run, so these checks start by themselves the day it is
+// applied to preview, and until then the run says they were not tested.
+const accountDeletionApplied = !/^-- APPLIED: no$/m.test(
+  fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/0035_account_deletion.sql'), 'utf8')
+)
 
 const clientOpts = { auth: { persistSession: false, autoRefreshToken: false } }
 const anon = createClient(SUPABASE_URL, ANON_KEY, clientOpts)
@@ -1007,14 +1015,92 @@ try {
     (d) => `revision ${d}`
   )
 
+  // ---------------------------------------------------------------------------
+  // 0035: a member who has used the site can delete their account (issue #202)
+  // ---------------------------------------------------------------------------
+  if (!accountDeletionApplied) {
+    // Not worded as the runner's skip marker, which means the whole suite asserted nothing.
+    console.log('\nNOT TESTED: account deletion, because 0035 is not applied to preview')
+  } else {
+    console.log('\n0035 account deletion')
+    const leavingPosterUser = await createUser('leaving-poster')
+    const leavingRiderUser = await createUser('leaving-rider')
+    const leavingPoster = await signIn(leavingPosterUser)
+    const leavingRider = await signIn(leavingRiderUser)
+
+    const offerId = await expectOk(
+      'the leaving poster creates an offer',
+      leavingPoster.rpc('offer_create', {
+        p_poster_role: 'driver',
+        p_origin_location_id: corridorIds.originId,
+        p_destination_location_id: corridorIds.destinationId,
+        p_window_start: windowStart,
+        p_window_end: windowEnd,
+        p_seats_total: 1,
+        p_idempotency_key: key('leaving-create'),
+      })
+    )
+    const published = await expectOk(
+      'and publishes it',
+      leavingPoster.rpc('offer_publish', { p_offer_id: offerId, p_expected_revision: 1, p_idempotency_key: key('leaving-publish') })
+    )
+    await expectOk(
+      'the leaving rider takes the only seat',
+      leavingRider.rpc('offer_reserve_seat', { p_offer_id: offerId, p_expected_revision: published, p_idempotency_key: key('leaving-reserve') })
+    )
+
+    assert.equal(await deleteUser(leavingRiderUser.id), null, 'a rider holding a seat must be deletable')
+    const reopened = await expectOk(
+      'the seat a deleted rider held is open again',
+      leavingPoster.from('offers').select('state, seats_taken').eq('id', offerId).single()
+    )
+    assert.deepEqual(reopened, { state: 'OPEN', seats_taken: 0 })
+
+    // The same with a confirmed seat, which must also stop automatic promotion.
+    const confirmedRiderUser = await createUser('leaving-confirmed')
+    const confirmedRider = await signIn(confirmedRiderUser)
+    const { revision } = await expectOk(
+      'the reopened offer has a current revision',
+      leavingPoster.from('offers').select('revision').eq('id', offerId).single()
+    )
+    const reserved = await expectOk(
+      'a second rider takes the freed seat',
+      confirmedRider.rpc('offer_reserve_seat', { p_offer_id: offerId, p_expected_revision: revision, p_idempotency_key: key('leaving-reserve-2') })
+    )
+    await expectOk(
+      'and the poster confirms them',
+      leavingPoster.rpc('offer_confirm', { p_offer_id: offerId, p_expected_revision: reserved, p_idempotency_key: key('leaving-confirm') })
+    )
+    assert.equal(await deleteUser(confirmedRiderUser.id), null, 'a confirmed rider must be deletable')
+    const reopenedAgain = await expectOk(
+      'the confirmed seat is open again, and only a person may fill it from the waitlist',
+      admin.from('offers').select('state, seats_taken, manual_waitlist_promotion_only').eq('id', offerId).single()
+    )
+    assert.deepEqual(reopenedAgain, { state: 'OPEN', seats_taken: 0, manual_waitlist_promotion_only: true })
+
+    assert.equal(await deleteUser(leavingPosterUser.id), null, 'a member who posted an offer must be deletable')
+    const left = await expectOk('and their offer goes with them', admin.from('offers').select('id').eq('id', offerId))
+    assert.deepEqual(left, [])
+
+    for (const user of [leavingPosterUser, leavingRiderUser, confirmedRiderUser]) createdUserIds.splice(createdUserIds.indexOf(user.id), 1)
+  }
+
   console.log(`\nlive-rls: ${evidence.length} assertions passed against ${targetRef}`)
 } catch (err) {
   failed = true
   console.error(`\nlive-rls: FAILED — ${err.message}`)
   console.error(err.stack)
 } finally {
-  for (const id of createdUserIds) await deleteUser(id)
-  console.log(`live-rls: cleaned up ${createdUserIds.length} test user(s)`)
+  const stuck = []
+  for (const id of createdUserIds) {
+    const problem = await deleteUser(id)
+    if (problem !== null) stuck.push(`${id}: ${problem}`)
+  }
+  console.log(`live-rls: cleaned up ${createdUserIds.length - stuck.length} of ${createdUserIds.length} test user(s)`)
+  if (stuck.length > 0) {
+    console.error(`live-rls: these test users could not be deleted${accountDeletionApplied ? '' : ' (expected until 0035 is applied)'}:\n  ${stuck.join('\n  ')}`)
+    if (accountDeletionApplied) failed = true
+  }
 }
 
 process.exit(failed ? 1 : 0)

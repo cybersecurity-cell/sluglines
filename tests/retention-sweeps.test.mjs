@@ -1,8 +1,8 @@
 // Issue #144 — the retention sweeps in 0033.
 //
 // WHAT THIS PROVES, AND WHAT IT DOES NOT. No Postgres runs here. The predicates,
-// the delete order and the ledger guard are read out of 0033's own text, the
-// foreign keys out of the whole migration sequence, and both are applied to rows
+// the delete order are read out of 0033's own text, the two delete guards out of
+// 0035's, the foreign keys out of the whole migration sequence, and both are applied to rows
 // held in memory. So a changed period, a dropped state or a missed foreign key
 // fails here. A misreading of Postgres shared by the SQL and this model does not:
 // that takes a rehearsal on the preview branch.
@@ -10,6 +10,7 @@
 import { strict as assert } from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
+import { effectiveForeignKeys } from '../scripts/foreign-keys.mjs'
 import { DEFAULT_MIGRATIONS_DIR, lintMigrations, loadMigrations } from '../scripts/sql-lint.mjs'
 
 const root = process.cwd()
@@ -81,15 +82,8 @@ const predicate = (sql) => {
   return (row) => parts.every((part) => part(row))
 }
 
-// Every foreign key between public tables, with its delete action, across the
-// sequence. 0004's constraints point at locations, which no sweep deletes.
-const foreignKeys = migrations.flatMap((m) =>
-  [...uncomment(m.sql).matchAll(/(?:create table(?: if not exists)?|alter table) public\.(\w+)([\s\S]*?);/gi)].flatMap(([, table, columns]) =>
-    [...columns.matchAll(/^\s*(?:add column if not exists\s+)?(\w+)\s+uuid\b[^,]*?references public\.(\w+) \(id\)(?: on delete (cascade|set null))?/gim)].map(
-      ([, column, parent, action]) => ({ table, column, parent, action: action ?? 'no action' })
-    )
-  )
-)
+// 0004's constraints point at locations, which no sweep deletes.
+const foreignKeys = effectiveForeignKeys(migrations)
 const childrenOf = (parent) => foreignKeys.filter((fk) => fk.parent === parent).map((fk) => `${fk.table}.${fk.column} ${fk.action}`).sort()
 
 // The rows a sweep's parents carry, pinned: a new child table has to be looked at.
@@ -97,7 +91,7 @@ assert.deepEqual(childrenOf('agent_traces'), ['agent_tool_calls.trace_id cascade
 assert.deepEqual(childrenOf('incidents'), ['incident_confirmations.incident_id cascade'])
 assert.deepEqual(childrenOf('lostfound_items'), ['lostfound_claims.item_id cascade'])
 assert.deepEqual(childrenOf('lostfound_claims'), ['lostfound_messages.claim_id cascade'])
-assert.deepEqual(childrenOf('reservations'), ['no_show_reports.reservation_id no action'])
+assert.deepEqual(childrenOf('reservations'), ['no_show_reports.reservation_id cascade'])
 assert.deepEqual(childrenOf('offers'), [
   'completed_rides.offer_id cascade',
   'eta_updates.offer_id cascade',
@@ -108,22 +102,35 @@ assert.deepEqual(childrenOf('offers'), [
   'reservations.offer_id cascade',
 ])
 
-// The ledger guard: every condition comes from 0033, and it only ever lets a
-// delete through.
-const guard = /^ begin if (.+?) then return old; end if; raise exception .+ end; $/.exec(bodyOf('offer_transitions_append_only'))?.[1]
-assert.ok(guard, 'the guard must have one exception and otherwise raise')
-const guardParts = guard.split(' and ')
-assert.equal(guardParts[0], "tg_op = 'DELETE'", 'an update of the ledger must always be refused')
-assert.equal(guardParts[2], 'not exists (select 1 from public.offers o where o.id = old.offer_id)', 'a ledger row may only follow its offer')
-assert.equal(guardParts.length, 3)
-const ledgerRowIsOld = compare(guardParts[1])
+// The two guards, from their last definition (0035). A ledger row may only follow
+// its offer; an offer may go once its poster has, or 12 months after it closed.
+const effectiveBody = (fn) =>
+  migrations
+    .flatMap((m) => [...uncomment(m.sql).matchAll(new RegExp(`create or replace function public\\.${fn}\\(\\)[\\s\\S]*?\\$fn\\$([\\s\\S]*?)\\$fn\\$`, 'g'))])
+    .at(-1)[1]
+    .replace(/\s+/g, ' ')
+
+assert.match(
+  effectiveBody('offer_transitions_append_only'),
+  /^ begin if tg_op = 'DELETE' and not exists \(select 1 from public\.offers o where o\.id = old\.offer_id\) then return old; end if; raise exception .+ end; $/,
+  'a ledger row may only follow its offer, and an update must always be refused'
+)
+const offerGuard =
+  /^ begin if not exists \(select 1 from auth\.users u where u\.id = old\.poster_id\) then return old; end if; if old\.(.+?) and old\.(.+?) then return old; end if; raise exception .+ end; $/.exec(
+    effectiveBody('offers_guard_delete')
+  )
+assert.ok(offerGuard, 'the offer guard must have its two exceptions and otherwise raise')
+const offerIsDue = predicate(`${offerGuard[1]} and ${offerGuard[2]}`)
 
 function deleteRows(db, table, matches) {
   const doomed = (db[table] ?? []).filter(matches)
   if (table === 'offer_transitions') {
     for (const row of doomed) {
-      if (!ledgerRowIsOld(row) || db.offers.some((o) => o.id === row.offer_id)) throw new Error('offer_transitions is append-only')
+      if (db.offers.some((o) => o.id === row.offer_id)) throw new Error('offer_transitions is append-only')
     }
+  }
+  if (table === 'offers') {
+    for (const row of doomed) if (!offerIsDue(row)) throw new Error('offer may not be deleted')
   }
   db[table] = (db[table] ?? []).filter((row) => !doomed.includes(row))
   for (const fk of foreignKeys.filter((key) => key.parent === table && key.action === 'cascade')) {
@@ -284,14 +291,17 @@ function rideDb(offers) {
   }
 }
 
-// The guard still refuses a direct delete of an old row, and a cascade over a
-// young one.
+// The guards still refuse a direct delete of an old ledger row, and of an offer
+// that is young or still live.
 {
   const db = rideDb([{ id: 'o', state: 'COMPLETED', updated_at: LONG_AGO }])
   assert.throws(() => deleteRows(db, 'offer_transitions', () => true), /append-only/, 'a direct ledger delete must be refused at any age')
 
-  const recent = rideDb([{ id: 'o', state: 'COMPLETED', updated_at: ago(1, 'months') }])
-  assert.throws(() => deleteRows(recent, 'offers', () => true), /append-only/, 'a ledger row inside 12 months must be refused')
+  const recent = rideDb([{ id: 'o', state: 'COMPLETED', updated_at: younger(ago(12, 'months')) }])
+  assert.throws(() => deleteRows(recent, 'offers', () => true), /may not be deleted/, 'an offer inside 12 months must be refused')
+
+  const live = rideDb([{ id: 'o', state: 'CONFIRMED', updated_at: LONG_AGO }])
+  assert.throws(() => deleteRows(live, 'offers', () => true), /may not be deleted/, 'a live offer must be refused at any age')
 }
 
 // -----------------------------------------------------------------------------

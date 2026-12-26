@@ -77,11 +77,13 @@ function Widget({ handleRef }: { handleRef?: Ref<TurnstileHandle> }) {
       tabIndex={-1}
       className="relative min-h-[65px] max-[331px]:min-h-[140px]"
     >
-      <div ref={containerRef} className={status === 'failed' ? 'invisible' : undefined} />
+      {/* `leading-[0]`: the widget is inline-level, and a normal line box adds about
+          7px under it, which would push the button down when it arrives. */}
+      <div ref={containerRef} className={status === 'failed' ? 'invisible leading-[0]' : 'leading-[0]'} />
 
       {(status === 'loading' || status === 'failed') && (
         <div className="absolute inset-0 flex items-center justify-between gap-3 rounded-lg border border-stone-300 bg-white px-3 text-sm text-slate-700">
-          <span>{status === 'loading' ? 'Loading security check…' : "The security check didn't load."}</span>
+          <span>{status === 'loading' ? 'Loading security check…' : "The security check didn't finish."}</span>
           {status === 'failed' && (
             <button
               type="button"
@@ -100,7 +102,7 @@ function Widget({ handleRef }: { handleRef?: Ref<TurnstileHandle> }) {
 
       <p role="status" className="sr-only">
         {status === 'interactive' && 'The security check needs you. Tick its checkbox to continue.'}
-        {status === 'failed' && "The security check didn't load. Use Retry check to run it again."}
+        {status === 'failed' && "The security check didn't finish. Use Retry check to run it again."}
       </p>
     </div>
   )
