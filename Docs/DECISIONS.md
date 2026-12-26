@@ -6911,3 +6911,45 @@ This uses the README's stale-comment exception: comments only, no statement chan
 D-76 records the seven functions revoked on production, probed before and after. D-77 records `0011`–`0025` applied there and 0 of 18 functions callable by `anon` or `authenticated`. This change rests on those entries; no database was contacted.
 
 **Status:** DONE.
+
+---
+
+## D-106 — Archived links to `/wp-login.php` are corrected when rendered. Issue #190
+
+**Date:** 2026-12-26
+**Scope:** `src/lib/legacy-render.ts` (new), `src/lib/legacy-html.ts`, `src/components/LegacyContentPage.tsx`, `tests/legacy-login-links.test.mjs`, `tests/e2e/dead-login-links.spec.ts`.
+
+### Decision
+
+The archive keeps WordPress sign-in links whose target is a deliberate 410. `src/lib/legacy-render.ts` sends the bare URL (LOGIN) to `/login` and unwraps every other form of it, keeping the words, because registration and social sign-in have no equivalent here. The archived data is not edited and the 410 stays.
+
+### Evidence
+
+On `main` at `e912e52`, 223 of 403 prerendered HTML files linked to `/wp-login.php`; on this change none does. The other 180 files' `<main>` is identical, and the 223 differ only by this rule.
+
+### Rejected
+
+- Sending every form to `/login`: a "Facebook" link that opens phone sign-in is untrue.
+- Changing the 410 to a redirect: it would hide the dead links.
+- Editing the archive: it is the record of the old site.
+
+**Status:** PENDING. Closes when a person clicks LOGIN on the deployed `/app` and reaches sign-in.
+
+---
+
+## D-107 — The leaderboard is cut. Closes §15 Q6. Refs #143
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0032_cut_leaderboard_client_access.sql` (new), `tests/leaderboard-dashboard-schema.test.mjs`, §15 Q6 of `Docs/consolidated-architecture.md`.
+
+### Decision
+
+The owner decided to cut the leaderboard: no page uses it, and `get_leaderboard` returns member ids and parts of member names, against `0001`'s "no member directory" invariant. `0032` revokes execute on it from `public`, `anon` and `authenticated`. The function is revoked rather than dropped because `create or replace` keeps existing grants, so a later re-creation stays closed. `completed_rides`, its policies, `record_completed_rides_sweep()`, `app_settings` and `get_dashboard_summary()` are unchanged, and the sweep stays in #109's schedule.
+
+The owner also decided that every member sees every offer while there is one corridor. No code changes for that, and #143 stays open for it.
+
+### Evidence
+
+Nothing in `src` or in the migration sequence calls `get_leaderboard`. The new test fails without `0032`. No database was contacted while writing it.
+
+**Status:** PENDING. Closes when `0032` is applied to production and the grants are read back.
