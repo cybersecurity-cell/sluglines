@@ -15,8 +15,8 @@ export const ASSISTANT_CONSENT = {
   version: '2026-12-26',
   title: 'Before you use the assistant',
   points: [
-    'The assistant runs on AI from Anthropic. Your messages go to Anthropic exactly as you type them.',
-    'We don’t remove anything first, so leave out phone numbers, addresses and anything private.',
+    'The assistant runs on AI from Anthropic. We blank out phone numbers and email addresses, then send your messages to Anthropic.',
+    'That filter can miss some and doesn’t cover names or street addresses, so leave out anything private.',
     'To answer you, it also sends Anthropic ride posts, check-in counts, incident reports and lost-and-found posts, mostly for your home spot.',
     'We keep your messages and the replies for 30 days. Moderators can read them.',
     'It can get things wrong, so check the board. It can’t post, reserve or cancel a ride for you.',

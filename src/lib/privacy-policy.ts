@@ -150,17 +150,17 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       {
         term: 'What Anthropic gets from you',
         detail:
-          'Your message, exactly as you typed it. We don’t remove anything first, so leave out phone numbers, addresses and anything private.',
+          'Your message, with phone numbers and email addresses blanked out. The filter can miss some and doesn’t cover names or street addresses, so leave out anything private.',
       },
       {
         term: 'What else Anthropic gets',
         detail:
-          'Details the assistant looks up to answer you: check-in counts, ride posts, incident reports and lost-and-found posts, mostly for your home spot. That includes descriptions other members wrote, so yours can be sent when someone else asks. We don’t add your phone number, display name or account ID.',
+          'Details the assistant looks up to answer you: check-in counts, ride posts, incident reports and lost-and-found posts, mostly for your home spot. That includes descriptions other members wrote, so yours can be sent when someone else asks. They go through the same filter. We don’t add your phone number, display name or account ID.',
       },
       {
         term: 'What we keep',
         detail:
-          'Your message, the reply and what the assistant looked up. In our copy of your message, we blank out phone numbers and email addresses. That filter can miss some, and it doesn’t cover the reply or the lookups.',
+          'Your message, the reply and a record of what the assistant looked up, all put through the same filter.',
       },
       {
         term: 'What it can’t do',

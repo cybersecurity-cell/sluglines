@@ -98,16 +98,22 @@ assert.deepEqual(
 )
 
 // --- the assistant ----------------------------------------------------------------
-// Only the stored copy is redacted. If the message sent to Anthropic is ever
-// redacted too, both texts below undersell it and need the owner's new wording.
+// One redacted copy is both sent and stored (#200). Both texts promise that, and
+// say what the filter does not catch.
 const agent = read('src/lib/ai/agent.ts')
-assert.match(agent, /content: `<member_message>\\n\$\{userMessage\}\\n<\/member_message>`/, 'the message is sent as typed')
-assert.match(agent, /user_message: redactPii\(/, 'the stored copy is redacted')
+assert.match(agent, /const message = redactPii\(userMessage\)/, 'the message is redacted once')
+assert.match(agent, /content: `<member_message>\\n\$\{message\}\\n<\/member_message>`/, 'Anthropic gets the redacted copy')
+assert.equal(stripComments(agent).match(/\buserMessage\b(?!:)/g).length, 2, 'the typed text is only received and redacted')
+assert.match(agent, /user_message: message\.slice\(/, 'and so does the stored chat')
+assert.match(agent, /agent_message: redactPii\(reply\)/, 'the stored reply is redacted')
+assert.match(read('src/lib/ai/tool-gate.ts'), /payload: redactPiiDeep\(evaluated\.payload\)/, 'lookups are redacted')
 assert.equal(redactPii('call 555-555-0100 or a@b.com'), 'call [redacted-phone] or [redacted-email]')
-assert.match(detail('assistant', 'What Anthropic gets from you'), /exactly as you typed it\. We don’t remove anything first/)
-assert.match(detail('assistant', 'What we keep'), /In our copy of your message, we blank out/)
-assert.match(ASSISTANT_CONSENT.points[0], /go to Anthropic exactly as you type them/)
-assert.match(ASSISTANT_CONSENT.points[1], /We don’t remove anything first/)
+assert.equal(redactPii('Jo Smith, 12 Main St'), 'Jo Smith, 12 Main St', 'names and street addresses get through')
+assert.match(detail('assistant', 'What Anthropic gets from you'), /phone numbers and email addresses blanked out\. The filter can miss some and doesn’t cover names/)
+assert.match(detail('assistant', 'What else Anthropic gets'), /go through the same filter/)
+assert.match(detail('assistant', 'What we keep'), /all put through the same filter/)
+assert.match(ASSISTANT_CONSENT.points[0], /We blank out phone numbers and email addresses, then send/)
+assert.match(ASSISTANT_CONSENT.points[1], /can miss some and doesn’t cover names or street addresses/)
 
 const tools = stripComments(read('src/lib/ai/tools.ts'))
 assert.equal(/display_name|poster_id|reporter_id|phone:/.test(tools), false, 'no lookup returns a name, number or account ID')
