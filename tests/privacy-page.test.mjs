@@ -16,6 +16,7 @@ import {
   PRIVACY_SECTIONS,
   PRIVACY_SUMMARY,
 } from '../src/lib/privacy-policy.ts'
+import { TURNSTILE_SCRIPT_URL } from '../src/lib/turnstile.ts'
 
 const root = process.cwd()
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8')
@@ -74,7 +75,7 @@ assert.match(read('src/lib/domain/auth-return.ts'), /OTP_PHONE_COOKIE_MAX_AGE_SE
 // --- the sign-in security check (#120) ---------------------------------------------
 assert.match(detail('services', 'Cloudflare'), /if it’s switched on\. It gets your IP address and browser details, not the phone number you type/)
 const turnstile = stripComments(read('src/lib/turnstile.ts'))
-assert.match(turnstile, /https:\/\/challenges\.cloudflare\.com\//, 'the browser loads the check from Cloudflare')
+assert.equal(new URL(TURNSTILE_SCRIPT_URL).origin, 'https://challenges.cloudflare.com', 'the browser loads the check from Cloudflare')
 assert.doesNotMatch(turnstile, /phone/i, 'the phone number is never handed to the check')
 assert.match(read('src/components/TurnstileWidget.tsx'), /if \(TURNSTILE_SITE_KEY === ''\) return null/, 'no key, no check')
 
