@@ -61,6 +61,21 @@ function supabaseOrigins() {
 }
 
 /**
+ * Cloudflare Turnstile (issue #120) needs exactly two directives: its script and
+ * the iframe that script opens. Named only when a site key is configured, so a
+ * build without the widget keeps the stricter policy. Like the Supabase origin
+ * above this is read at BUILD time — the same moment Next inlines the key into
+ * the browser bundle, so the two cannot disagree.
+ *
+ * Sent on every path rather than only on `/login` and `/verify`: a client-side
+ * navigation keeps the policy of the document it started from, so scoping it
+ * would block the widget for anyone who arrived through a link.
+ */
+function turnstileOrigins() {
+  return process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ? ['https://challenges.cloudflare.com'] : []
+}
+
+/**
  * The Content-Security-Policy, as directive → source list.
  *
  * SHIPPED REPORT-ONLY, DELIBERATELY. #33 sequences it that way and is right to:
@@ -77,6 +92,7 @@ function supabaseOrigins() {
  * thousands of Next-bootstrap reports nobody will read.
  */
 export function contentSecurityPolicy() {
+  const turnstile = turnstileOrigins()
   const directives = {
     'default-src': ["'self'"],
     // Blocks `<base href>` injection from redirecting every relative URL on the
@@ -86,7 +102,7 @@ export function contentSecurityPolicy() {
     // The CSP-native counterpart of X-Frame-Options: DENY, and the one modern
     // browsers actually honour. X-Frame-Options is still sent for old ones.
     'frame-ancestors': ["'none'"],
-    'frame-src': ["'none'"],
+    'frame-src': turnstile.length > 0 ? turnstile : ["'none'"],
     'form-action': ["'self'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'", 'data:'],
@@ -94,7 +110,7 @@ export function contentSecurityPolicy() {
     // path for these today and the risk from inline style is markedly lower than
     // from inline script.
     'style-src': ["'self'", "'unsafe-inline'"],
-    'script-src': ["'self'", "'unsafe-inline'"],
+    'script-src': ["'self'", "'unsafe-inline'", ...turnstile],
     'connect-src': ["'self'", ...supabaseOrigins()],
     'manifest-src': ["'self'"],
     'worker-src': ["'self'", 'blob:'],

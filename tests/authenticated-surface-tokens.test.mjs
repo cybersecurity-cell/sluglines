@@ -44,6 +44,7 @@ const AUTHENTICATED = [
   'src/components/FastBoard.tsx',
   'src/components/CheckOutButton.tsx',
   'src/components/SignInUnavailable.tsx',
+  'src/components/TurnstileWidget.tsx',
   'src/app/board/page.tsx',
   'src/components/PostSeatForm.tsx',
   'src/components/ReserveSeatButton.tsx',
@@ -114,10 +115,11 @@ for (const [file, text] of Object.entries(code)) {
 // Ink and accent, in every file that carries text or a control of its own.
 // `CheckOutButton` is a dark-ground button and `SignInUnavailable` is the red
 // failure state; neither paints ink or accent. `ReserveSeatButton` is an accent
-// button with no ink, `BoardActionButton` an ink one with no accent. All are
-// excluded by name rather than by a loop that quietly skips them.
+// button with no ink, `TurnstileWidget` an accent link on slate text with no ink,
+// and `BoardActionButton` an ink one with no accent. All are excluded
+// by name rather than by a loop that quietly skips them.
 const NEITHER = ['src/components/CheckOutButton.tsx', 'src/components/SignInUnavailable.tsx']
-const NO_INK = [...NEITHER, 'src/components/ReserveSeatButton.tsx']
+const NO_INK = [...NEITHER, 'src/components/ReserveSeatButton.tsx', 'src/components/TurnstileWidget.tsx']
 const NO_ACCENT = [...NEITHER, 'src/components/BoardActionButton.tsx']
 for (const file of AUTHENTICATED.filter((name) => !NO_INK.includes(name))) {
   assert.match(code[file], /#17202A/, `${file}: missing the §10 ink`)

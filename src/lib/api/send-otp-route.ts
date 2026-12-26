@@ -9,9 +9,12 @@
  * is the whole of this route's anti-enumeration posture (D-8, threat T10).
  *
  * Abuse controls, and what actually enforces each:
- *   - Resend cooldown (60s, D-8) and CAPTCHA are Supabase Auth dashboard
- *     config — this route surfaces whatever GoTrue answers, never invents its
- *     own cooldown clock.
+ *   - Resend cooldown (60s, D-8) is Supabase Auth dashboard config — this route
+ *     surfaces whatever GoTrue answers, never invents its own cooldown clock.
+ *   - CAPTCHA (issue #120) is verified by Supabase Auth, once it is switched on
+ *     there. This route only forwards the Turnstile token the form sent; it holds
+ *     no secret and does not judge the token, because a second verification
+ *     would spend a single-use token before GoTrue saw it.
  *   - The in-memory limiters are a zero-round-trip pre-check, not the source
  *     of truth — see `rate-limit.ts`.
  *   - The durable limiters (issue #55, `durable-rate-limit.ts`) ARE the source
@@ -29,6 +32,7 @@ import { createServiceClient } from '@/lib/supabase/service.ts'
 import { createDurableRateLimiter } from './durable-rate-limit.ts'
 import { classifySendError, otpError, otpStatus } from './otp-http.ts'
 import { createFixedWindowLimiter } from './rate-limit.ts'
+import { parseCaptchaToken } from './captcha-token.ts'
 import { clientIp, readJson } from './request.ts'
 
 const HOUR_MS = 60 * 60 * 1000
@@ -65,7 +69,8 @@ function parsePhoneInput(raw: unknown): string | null {
 }
 
 export async function sendOtpHandler(request: NextRequest): Promise<NextResponse> {
-  const phone = parsePhoneInput(await readJson(request))
+  const body = await readJson(request)
+  const phone = parsePhoneInput(body)
   if (phone === null) {
     return NextResponse.json(otpError('invalid_argument'), { status: otpStatus('invalid_argument') })
   }
@@ -102,8 +107,11 @@ export async function sendOtpHandler(request: NextRequest): Promise<NextResponse
     return NextResponse.json(otpError('rate_limited'), { status: otpStatus('rate_limited') })
   }
 
+  const captchaToken = parseCaptchaToken(body)
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInWithOtp({ phone })
+  const { error } = await supabase.auth.signInWithOtp(
+    captchaToken === undefined ? { phone } : { phone, options: { captchaToken } }
+  )
 
   if (error !== null) {
     const kind = classifySendError(error)

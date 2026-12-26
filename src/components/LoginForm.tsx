@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import TurnstileWidget, { type TurnstileHandle } from '@/components/TurnstileWidget'
 import { otpError } from '@/lib/api/otp-http.ts'
 import { withNext } from '@/lib/domain/auth-return.ts'
 
@@ -33,28 +34,42 @@ const FALLBACK_MESSAGE = otpError('unavailable').error.message
  * success and `/verify` reads it server-side, so the number stays out of
  * browser history, referrers and request logs. Only `next` is carried in the
  * URL, and it is a path, not a person.
+ *
+ * With a Turnstile site key configured (issue #120) the form also sends the
+ * widget's token. A submit made while the check is still running waits for it, so
+ * a normal visitor never presses the button twice. Without a key, `captcha.current`
+ * is null and the request is unchanged.
  */
 export default function LoginForm({ next }: { next?: string }) {
   const router = useRouter()
   const [phone, setPhone] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const captcha = useRef<TurnstileHandle>(null)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setPending(true)
     setError(null)
 
+    const check = await captcha.current?.takeToken()
+    if (check?.ok === false) {
+      setError(check.message)
+      setPending(false)
+      return
+    }
+
     try {
       const response = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone, captchaToken: check?.token }),
       })
 
       if (!response.ok) {
         const body = await response.json().catch(() => null)
         setError(body?.error?.message ?? FALLBACK_MESSAGE)
+        captcha.current?.reset()
         setPending(false)
         return
       }
@@ -62,6 +77,7 @@ export default function LoginForm({ next }: { next?: string }) {
       router.push(withNext('/verify', next))
     } catch {
       setError(FALLBACK_MESSAGE)
+      captcha.current?.reset()
       setPending(false)
     }
   }
@@ -85,6 +101,8 @@ export default function LoginForm({ next }: { next?: string }) {
           className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
         />
       </div>
+
+      <TurnstileWidget ref={captcha} />
 
       {error && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900">

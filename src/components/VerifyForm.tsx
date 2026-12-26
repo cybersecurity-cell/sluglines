@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import TurnstileWidget, { type TurnstileHandle } from '@/components/TurnstileWidget'
 import { otpError } from '@/lib/api/otp-http.ts'
 import { OTP_RESEND_COOLDOWN_SECONDS, withNext } from '@/lib/domain/auth-return.ts'
 
@@ -32,6 +33,10 @@ const FALLBACK_MESSAGE = otpError('unavailable').error.message
  * states exist: `rate_limited` on verify locks the code field (Supabase Auth
  * has stopped accepting guesses for this number for a while), and "Start
  * over" is always offered, back to `/login` with `next` intact.
+ *
+ * A resend is a send, so it carries its own Turnstile token when a site key is
+ * configured (issue #120); verifying a code does not need one. The widget is
+ * mounted from the start so its token is ready when the cooldown ends.
  */
 export default function VerifyForm({ phone, next }: VerifyFormProps) {
   const router = useRouter()
@@ -41,6 +46,7 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
   const [resent, setResent] = useState(false)
   const [resending, setResending] = useState(false)
   const [lockedOut, setLockedOut] = useState(false)
+  const captcha = useRef<TurnstileHandle>(null)
   // Seconds left before "Resend code" is offered again. Starts at the full
   // cooldown: the code was sent the moment `/login` handed off to this page.
   const [cooldown, setCooldown] = useState(OTP_RESEND_COOLDOWN_SECONDS)
@@ -86,11 +92,19 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
     setResending(true)
     setError(null)
     setResent(false)
+
+    const check = await captcha.current?.takeToken()
+    if (check?.ok === false) {
+      setError(check.message)
+      setResending(false)
+      return
+    }
+
     try {
       const response = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone, captchaToken: check?.token }),
       })
       if (response.ok) {
         setResent(true)
@@ -104,6 +118,7 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
     } catch {
       setError(FALLBACK_MESSAGE)
     } finally {
+      captcha.current?.reset()
       setResending(false)
     }
   }
@@ -160,6 +175,8 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
       >
         {pending ? 'Verifying…' : 'Verify'}
       </button>
+
+      <TurnstileWidget ref={captcha} />
 
       <button
         type="button"
