@@ -7192,3 +7192,16 @@ Before: preview was at `0031`, with none of the new functions. After: the bodies
 The live account-deletion test runs in CI on this entry's own pull request, and must pass before it merges. Neither schedule file has run: preview has no `pg_cron`. Production was not contacted and remains at `0025`.
 
 **Status:** DONE for preview. #191 and #202 stay open until production.
+
+---
+
+## D-117 — The D-74 security write-up is published in this repo. Closes #108
+
+**Date:** 2026-12-26
+**Scope:** `Docs/2026-09-02-security-finding-definer-anon-grants.md` (new), the header comment of `0025`.
+
+### Decision
+
+The owner chose to publish the write-up that D-75 and the `0025` header point at, which existed on one machine only. The text is unchanged apart from a note at the top saying how it ended. It was checked for credentials: it has none, and both project refs in it were already in this repo. The exposure it describes was closed on production on 2026-09-03 (D-76, D-77).
+
+**Status:** DONE.

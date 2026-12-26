@@ -8,7 +8,7 @@
 -- preview (`xqonrogwwytkmqfinszp`) by applying 0011-0024 and running the live
 -- suite: `tests/live-rate-limit.test.mjs` failed with "anon must be refused;
 -- the call unexpectedly succeeded". Full writeup of the finding as reported:
--- SECURITY-FINDING-definer-anon-grants.md (session-local, not committed).
+-- Docs/2026-09-02-security-finding-definer-anon-grants.md.
 --
 -- ROOT CAUSE
 -- -----------------------------------------------------------------------------
