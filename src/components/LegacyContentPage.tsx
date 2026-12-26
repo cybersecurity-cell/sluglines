@@ -2,7 +2,7 @@ import Link from 'next/link'
 import CommunityLinksCard from '@/components/CommunityLinksCard'
 import type { LegacyRoute } from '@/lib/legacy-content'
 import { findSpotBySlug } from '@/lib/spot-directory'
-import { sanitizeLegacyHtml } from '@/lib/legacy-html'
+import { getLegacyPrimaryCtas, renderLegacyContentHtml } from '@/lib/legacy-render'
 
 interface LegacyContentPageProps {
   page: LegacyRoute
@@ -16,14 +16,12 @@ interface LegacyContentPageProps {
 }
 
 export default function LegacyContentPage({ page, notice }: LegacyContentPageProps) {
-  const primaryCtas = page.ctas
-    .filter((cta) => cta.href.startsWith('/') && cta.href !== page.path && !cta.href.startsWith('/forum'))
-    .slice(0, 4)
+  const primaryCtas = getLegacyPrimaryCtas(page)
   const legacySpot = findLegacySpot(page.path)
   // Sanitized at the sink, not trusted from the data file: legacy-site-content.json
   // is a committed artifact generated before the sanitizer existed, and
   // legacy-content.ts synthesizes contentHtml for index pages at runtime.
-  const safeContentHtml = sanitizeLegacyHtml(page.contentHtml)
+  const safeContentHtml = renderLegacyContentHtml(page)
 
   return (
     <div className="bg-white text-[#17202A]">

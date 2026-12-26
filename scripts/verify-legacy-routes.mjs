@@ -3,17 +3,17 @@
 // Issue #23 — check all 165 legacy routes against a deployed origin.
 //
 // tests/legacy-redirects.test.mjs already proves the *policy* is right. This
-// proves the *edge* agrees with it: the middleware matcher, Vercel's routing
+// proves the *edge* agrees with it: the proxy matcher, Vercel's routing
 // layer and the deployed build, which are three things a unit test cannot see.
 // "A redirect map that is correct in a unit test and wrong at the edge is the
 // failure this catches" — the issue's own words.
 //
 // The expectation for every path comes from classifyLegacyPath(), the same
-// function the middleware calls. That is deliberate: this script is not a second
+// function the proxy calls. That is deliberate: this script is not a second
 // copy of the policy that could drift from it, it is the policy checked against
 // reality. What it can catch is exactly what the unit test cannot — a matcher
 // that excludes a path, a rewrite that loses its status, an origin that answers
-// before the middleware runs.
+// before the proxy runs.
 //
 // Usage:
 //   node scripts/verify-legacy-routes.mjs <origin> [--token=<vercel share token>]

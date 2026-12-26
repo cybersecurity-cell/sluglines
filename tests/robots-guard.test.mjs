@@ -3,11 +3,11 @@
 // the old WordPress site (owner directive, 2026-09-05). See
 // `src/lib/robots-guard.ts` for the full rationale.
 //
-// `shouldNoIndex` is pure and is what `src/middleware.ts` calls, so the policy
+// `shouldNoIndex` is pure and is what `src/proxy.ts` calls, so the policy
 // is asserted here without a server — the same split `tests/legacy-redirects.test.mjs`
 // uses for `classifyLegacyPath`. The transport (that the header is actually
 // set on every response kind, redirects and the 410 rewrite included) is
-// asserted structurally against the middleware source below, because
+// asserted structurally against the proxy source below, because
 // `next/server`'s extensionless import cannot be resolved by plain Node.
 
 import { strict as assert } from 'node:assert'
@@ -50,16 +50,16 @@ assert.equal(shouldNoIndex('sluglines.org:3000'), true)
 
 // --- transport --------------------------------------------------------------
 
-const middleware = fs.readFileSync(path.join(root, 'src/middleware.ts'), 'utf8')
+const proxy = fs.readFileSync(path.join(root, 'src/proxy.ts'), 'utf8')
 
-assert.match(middleware, /shouldNoIndex/, 'the middleware must apply the robots guard')
-assert.match(middleware, /X-Robots-Tag/)
-assert.match(middleware, /noindex,\s*nofollow/)
+assert.match(proxy, /shouldNoIndex/, 'the proxy must apply the robots guard')
+assert.match(proxy, /X-Robots-Tag/)
+assert.match(proxy, /noindex,\s*nofollow/)
 
-// The guard has to reach all three response kinds this middleware returns —
+// The guard has to reach all three response kinds the proxy returns —
 // a header applied to only the render path would leave the redirect and the
 // 410 rewrite indexable on a test host.
-const guardCallSites = middleware.match(/return withRobotsGuard\(/g) ?? []
+const guardCallSites = proxy.match(/return withRobotsGuard\(/g) ?? []
 assert.equal(guardCallSites.length, 3, 'the robots guard must wrap the redirect, the gone rewrite, and next()')
 
 console.log('robots-guard: ok')

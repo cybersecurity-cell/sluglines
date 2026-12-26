@@ -90,7 +90,7 @@ let imagesScanned = 0
 for (const { legacyPath } of getLegacyStaticParams()) {
   const routePath = `/${legacyPath.join('/')}/`
 
-  // Only the routes the app actually renders. A path the middleware answers with
+  // Only the routes the app actually renders. A path the proxy answers with
   // a 301 or the 410 page never renders its archived body, so its images are not
   // part of what enforcement would break.
   if (classifyLegacyPath(routePath).kind !== 'render') continue

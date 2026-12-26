@@ -121,9 +121,9 @@
 -- `service_role` grant (`0012`) is untouched, and this migration does not
 -- reference it at all -- `0025` already covers it.
 --
--- ==> APPLIED: no. THIS MIGRATION IS NOT APPLIED TO ANY TARGET -- NOT PREVIEW,
---     NOT PRODUCTION. Writing it is the whole job of this change; applying it
---     is a separate, explicitly authorised act (`Docs/DECISIONS.md` D-79).
+-- ==> The header above records where this file has run. Applying it anywhere
+--     else is a separate, explicitly authorised act (README, "Applying a
+--     migration").
 -- =============================================================================
 
 

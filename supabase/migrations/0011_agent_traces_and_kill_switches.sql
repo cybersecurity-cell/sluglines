@@ -60,11 +60,11 @@
 -- tests/ai-agent-runtime.test.mjs asserts the seed and the catalog agree on
 -- this set exactly, in both directions.
 --
--- This file is `APPLIED: preview` (see the header above); the incidents/
--- lostfound/transit seed rows were folded in before any database applied it, so
--- 0014/0015, is not the supabase/migrations/README.md "never edit an applied
--- migration" case. That rule protects a file that is a record of what a real
--- database ran; this one is not that yet.
+-- The incidents/lostfound/transit seed rows were folded in before any database
+-- had run this file, so that edit was not the supabase/migrations/README.md
+-- "never edit an applied migration" case. That rule protects a file that is a
+-- record of what a real database ran, which this one now is: the header above
+-- says where, and any further change to its SQL is a new ordinal.
 --
 -- THE #3 FIX
 -- -----------------------------------------------------------------------------
