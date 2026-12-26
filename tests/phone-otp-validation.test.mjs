@@ -7,7 +7,7 @@
 import { strict as assert } from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
-import { isE164Phone, isOtpCode, normalizePhone, redactPii } from '../src/lib/domain/phone.ts'
+import { isE164Phone, isOtpCode, normalizePhone, redactPii, redactPiiDeep } from '../src/lib/domain/phone.ts'
 import {
   OTP_ERROR_KINDS,
   classifySendError,
@@ -80,6 +80,32 @@ assert.equal(
   'a date and a lot number are not 10/11-digit numbers and must survive untouched'
 )
 assert.equal(redactPii('nothing to redact here'), 'nothing to redact here')
+
+// Issue #200: digits after the number used to hide it.
+for (const [typed, redacted] of [
+  ['call 703-555-0199 2 seats left', 'call [redacted-phone] 2 seats left'],
+  ['7035550199 7:15 pickup', '[redacted-phone] 7:15 pickup'],
+  ['text 703\u2013555\u20130199', 'text [redacted-phone]'],
+  ['+1 (703) 555-0199 or 703.555.0142', '[redacted-phone] or [redacted-phone]'],
+  ['7035550199@example.com', '[redacted-email]'],
+  ['+44 7911 123456 or +447911123457', '[redacted-phone] or [redacted-phone]'],
+  ['+447911123456 703-555-0199', '[redacted-phone]'],
+  ['+447911123456 +447911123457', '[redacted-phone] [redacted-phone]'],
+]) {
+  assert.equal(redactPii(typed), redacted)
+}
+// A date straight after an international number may lose digits; the number must go.
+assert.doesNotMatch(redactPii('+44 7911 123456 2026-12-26'), /7911|123456/)
+// An id or a timestamp is not a phone number, even when its digits line up like one.
+for (const kept of ['89012345-6789-4012-8345-678901234567', '2026-12-26T07:15:00.123456+00:00', '2026-12-26T07:15:00.000Z']) {
+  assert.equal(redactPii(kept), kept)
+}
+assert.deepEqual(redactPiiDeep({ seats: 2, open: true, gone: null, notes: ['call 703-555-0199', { by: 'a@b.com' }] }), {
+  seats: 2,
+  open: true,
+  gone: null,
+  notes: ['call [redacted-phone]', { by: '[redacted-email]' }],
+})
 
 // -----------------------------------------------------------------------------
 // otp-http.ts — every kind has a message and a status, no kind unmapped

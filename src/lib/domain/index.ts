@@ -161,7 +161,7 @@ export {
 
 export type { SpotSearchFilters, SpotStatusFilter } from './spot-search.ts'
 
-export { isE164Phone, isOtpCode, normalizePhone, redactPii } from './phone.ts'
+export { isE164Phone, isOtpCode, normalizePhone, redactPii, redactPiiDeep } from './phone.ts'
 
 export {
   DEFAULT_SIGNED_IN_PATH,

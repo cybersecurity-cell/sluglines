@@ -83,6 +83,9 @@ export async function runAgentTurn({
 }: RunArgs): Promise<AgentTurnResult> {
   const route = resolveModel(MODEL_CLASS)
   const startedAt = Date.now()
+  // The only form of the member's text used below: what is stored and what
+  // Anthropic receives are the same redacted copy (issue #200).
+  const message = redactPii(userMessage)
 
   // Global kill switch first: if the assistant is off, no trace, no model call,
   // and a deterministic fallback the UI can render as-is.
@@ -130,7 +133,7 @@ export async function runAgentTurn({
       model_class: 'none',
       model: 'none',
       effort: 'none',
-      user_message: redactPii(userMessage.slice(0, 4000)),
+      user_message: message.slice(0, 4000),
       agent_message: reply,
       capacity_denied: true,
       latency_ms: Date.now() - startedAt,
@@ -152,7 +155,7 @@ export async function runAgentTurn({
       model_class: MODEL_CLASS,
       model: route.model,
       effort: route.effort,
-      user_message: redactPii(userMessage.slice(0, 4000)),
+      user_message: message.slice(0, 4000),
     })
     .select('id')
     .single()
@@ -199,7 +202,7 @@ export async function runAgentTurn({
     const messages: Anthropic.MessageParam[] = [
       {
         role: 'user',
-        content: `<member_message>\n${userMessage}\n</member_message>`,
+        content: `<member_message>\n${message}\n</member_message>`,
       },
     ]
 
@@ -297,7 +300,7 @@ export async function runAgentTurn({
   const { error: updateError } = await audit
     .from('agent_traces')
     .update({
-      agent_message: reply.slice(0, 8000),
+      agent_message: redactPii(reply).slice(0, 8000),
       stop_reason: stopReason,
       stop_details_category: stopDetailsCategory,
       input_tokens: inputTokens,
@@ -305,7 +308,7 @@ export async function runAgentTurn({
       estimated_cost_usd: estimatedCostUsd > 0 ? estimatedCostUsd : null,
       cost_capped: costCapped,
       latency_ms: Date.now() - startedAt,
-      error: runError,
+      error: runError && redactPii(runError),
     })
     .eq('id', traceId)
   if (updateError) {
