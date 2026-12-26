@@ -24,8 +24,11 @@ const FAKE_TURNSTILE = `
       window.__options = options
       const frame = document.createElement('div')
       frame.dataset.testid = 'widget'
-      frame.style.height = options.size === 'compact' ? '140px' : '65px'
-      el.append(frame)
+      // Inline-level inside a block wrapper, like the real widget: that is what
+      // lets a line box add height below it.
+      frame.style.cssText = 'display:inline-block;width:150px;height:' + (options.size === 'compact' ? '140px' : '65px')
+      el.append(document.createElement('div'))
+      el.lastElementChild.append(frame)
       if (!window.__hold) setTimeout(() => options.callback('token-' + ++issued), 50)
       return 'w'
     },
