@@ -100,7 +100,9 @@ security definer
 set search_path = public, pg_temp
 as $fn$
 begin
-  if not exists (select 1 from public.members m where m.id = old.poster_id) then
+  -- auth.users, not members: removing only the members row is not an account
+  -- deletion, and must not become a way to erase a recent ledger.
+  if not exists (select 1 from auth.users u where u.id = old.poster_id) then
     return old;
   end if;
 
@@ -145,8 +147,12 @@ declare
   v_reservation record;
   v_revision    integer;
 begin
-  -- Offers are locked before reservations, the order every other writer uses, and
-  -- by id, so two deletions cannot deadlock.
+  -- Offers are locked before reservations, the order every other writer uses.
+  --
+  -- Two members who share a ride and delete at the same moment can still deadlock:
+  -- each deletion already holds its own members row, and the second hop below
+  -- rechecks poster_id against the other's. Postgres cancels one (40P01) with
+  -- nothing changed, so whatever calls the deletion must retry it.
   for v_offer in
     select o.id, o.revision, o.seats_taken
       from public.offers o

@@ -70,6 +70,16 @@ assert.deepEqual(
 assert.match(release, /'RELEASED', v_offer\.revision, old\.id, 'account_deleted', null, -v_reservation\.seats, 0/, 'the seats must come off the count')
 assert.match(release, /then 'OPEN' else 'PARTIALLY_RESERVED' end/, 'and the offer must reopen')
 assert.doesNotMatch(release, /set state = '|seats_taken =(?! v_reservation)/, 'offer state and seats change only through apply_offer_transition()')
+assert.match(
+  release,
+  /when v_reservation\.state = 'CONFIRMED' then 'CANCELLED' else 'RELEASED' end/,
+  'a confirmed seat is CANCELLED and a held one RELEASED, as offer_release_seat() records them'
+)
+assert.match(
+  release,
+  /if v_reservation\.state = 'CONFIRMED' then update public\.offers set manual_waitlist_promotion_only = true where id = v_offer\.id; end if;/,
+  'a confirmed seat must not be handed to the waitlist automatically (0031)'
+)
 assert.match(release, /delete from public\.offer_idempotency_keys where actor_id = old\.id or offer_id in/, 'the keys have no foreign key to carry them')
 assert.doesNotMatch(uncomment(migrations.find((m) => m.ordinal === 35).sql), /audit_events/, 'audit rows outlive the account (architecture §8 M7)')
 

@@ -1055,11 +1055,33 @@ try {
     )
     assert.deepEqual(reopened, { state: 'OPEN', seats_taken: 0 })
 
+    // The same with a confirmed seat, which must also stop automatic promotion.
+    const confirmedRiderUser = await createUser('leaving-confirmed')
+    const confirmedRider = await signIn(confirmedRiderUser)
+    const { revision } = await expectOk(
+      'the reopened offer has a current revision',
+      leavingPoster.from('offers').select('revision').eq('id', offerId).single()
+    )
+    const reserved = await expectOk(
+      'a second rider takes the freed seat',
+      confirmedRider.rpc('offer_reserve_seat', { p_offer_id: offerId, p_expected_revision: revision, p_idempotency_key: key('leaving-reserve-2') })
+    )
+    await expectOk(
+      'and the poster confirms them',
+      leavingPoster.rpc('offer_confirm', { p_offer_id: offerId, p_expected_revision: reserved, p_idempotency_key: key('leaving-confirm') })
+    )
+    assert.equal(await deleteUser(confirmedRiderUser.id), null, 'a confirmed rider must be deletable')
+    const reopenedAgain = await expectOk(
+      'the confirmed seat is open again, and only a person may fill it from the waitlist',
+      admin.from('offers').select('state, seats_taken, manual_waitlist_promotion_only').eq('id', offerId).single()
+    )
+    assert.deepEqual(reopenedAgain, { state: 'OPEN', seats_taken: 0, manual_waitlist_promotion_only: true })
+
     assert.equal(await deleteUser(leavingPosterUser.id), null, 'a member who posted an offer must be deletable')
     const left = await expectOk('and their offer goes with them', admin.from('offers').select('id').eq('id', offerId))
     assert.deepEqual(left, [])
 
-    for (const user of [leavingPosterUser, leavingRiderUser]) createdUserIds.splice(createdUserIds.indexOf(user.id), 1)
+    for (const user of [leavingPosterUser, leavingRiderUser, confirmedRiderUser]) createdUserIds.splice(createdUserIds.indexOf(user.id), 1)
   }
 
   console.log(`\nlive-rls: ${evidence.length} assertions passed against ${targetRef}`)

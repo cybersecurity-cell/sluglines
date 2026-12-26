@@ -7147,6 +7147,8 @@ All 35 migrations were run in order on a throwaway in-process Postgres 19 (PGlit
 
 ### Consequence
 
-A rider loses the ride without being told when its poster deletes their account. Notifications do not exist yet.
+- A rider loses the ride without being told when its poster deletes their account. Notifications do not exist yet.
+- Two members who share a ride and delete at the same moment can deadlock. Postgres cancels one with nothing changed, so whatever calls the deletion must retry on `40P01`. No screen offers deletion yet.
+- The service role can still backdate a closed offer and then delete it. No client role can.
 
 **Status:** PENDING. Closes when `0035` is applied to preview, `tests/live-rls.test.mjs` passes its account-deletion section there, and it is applied to production.

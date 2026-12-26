@@ -116,7 +116,7 @@ assert.match(
   'a ledger row may only follow its offer, and an update must always be refused'
 )
 const offerGuard =
-  /^ begin if not exists \(select 1 from public\.members m where m\.id = old\.poster_id\) then return old; end if; if old\.(.+?) and old\.(.+?) then return old; end if; raise exception .+ end; $/.exec(
+  /^ begin if not exists \(select 1 from auth\.users u where u\.id = old\.poster_id\) then return old; end if; if old\.(.+?) and old\.(.+?) then return old; end if; raise exception .+ end; $/.exec(
     effectiveBody('offers_guard_delete')
   )
 assert.ok(offerGuard, 'the offer guard must have its two exceptions and otherwise raise')
