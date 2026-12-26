@@ -25,19 +25,16 @@ import AxeBuilder from '@axe-core/playwright'
 // looking, and the default 404 fell through to the same shell before
 // `app/not-found.tsx` existed.
 //
-// `/app` is NOT in this list, and the reason is recorded rather than the route
-// quietly skipped. #134 asked for it; when it was first gated, axe reported
-// `image-alt` (critical) on nine press thumbnails and two app-store badges and
-// `link-name` (serious) on the eleven links that wrap them — all inside the
-// migrated WordPress body `LegacyContentPage` renders, which has no alt text
-// to give. That is authored content the legacy site never had, tracked under
-// the accessibility issue (#141), not something a wait or a wrapper fixes.
-// (The same page also hotlinks those images from `sluglines.com`, so it never
-// reaches `networkidle` on a runner with no route to that host.)
-const ROUTES = ['/', '/spots', '/spots/Horner-Rd', '/how-it-works', '/login', '/board', '/this-page-does-not-exist']
+// `/app` joined with issue #141, which gave its images and links names. Its
+// pictures still come from the old host, so the test does not fetch them: axe
+// reads the markup, and `networkidle` must not depend on another server.
+const LEGACY_IMAGES = 'https://sluglines.com/**'
+
+const ROUTES = ['/', '/spots', '/spots/Horner-Rd', '/how-it-works', '/login', '/board', '/app', '/this-page-does-not-exist']
 
 for (const route of ROUTES) {
   test(`${route} has no WCAG A/AA violations`, async ({ page }) => {
+    await page.route(LEGACY_IMAGES, (request) => request.abort())
     await page.goto(route, { waitUntil: 'networkidle' })
 
     const results = await new AxeBuilder({ page })
@@ -52,5 +49,12 @@ for (const route of ROUTES) {
       .join('\n')
 
     expect(results.violations, `${route} has accessibility violations:\n${summary}`).toEqual([])
+  })
+}
+
+for (const route of ['/app', '/about-us']) {
+  test(`${route} has exactly one H1`, async ({ page }) => {
+    await page.goto(route, { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('h1')).toHaveCount(1)
   })
 }

@@ -374,11 +374,9 @@ assert.match(notFoundPage, /href="\/lostfound"/, 'the 404 links to /lostfound (Â
 assert.match(notFoundPage, /robots: \{ index: false/, 'a 404 is not indexed')
 
 const axeSpec = fs.readFileSync(path.join(root, 'tests/e2e/accessibility.spec.ts'), 'utf8')
-for (const route of ['/board', '/this-page-does-not-exist']) {
-  assert.ok(axeSpec.includes(`'${route}'`), `${route} must be an axe-gated route (issue #134)`)
+// `/app` joined the list when its images and links were given names (#141).
+for (const route of ['/board', '/app', '/this-page-does-not-exist']) {
+  assert.ok(axeSpec.includes(`'${route}'`), `${route} must be an axe-gated route (issues #134, #141)`)
 }
-// `/app` is deliberately not gated (its migrated body has no alt text; see the
-// spec's own comment and #141), and the spec must keep saying why.
-assert.match(axeSpec, /`\/app` is NOT in this list/, 'the axe spec must record why /app is not gated')
 
 console.log('corridor-board: ok')
