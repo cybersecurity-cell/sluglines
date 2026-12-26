@@ -95,14 +95,18 @@ export async function callThroughGate(
   const evaluated = await evaluate()
   // A result can carry text another member typed, and it goes to Anthropic and into
   // the audit row. Both get the redacted copy (issue #200).
-  const outcome: GateOutcome = { ...evaluated, payload: redactPiiDeep(evaluated.payload) }
+  const outcome: GateOutcome = {
+    ...evaluated,
+    payload: redactPiiDeep(evaluated.payload),
+    denyReason: evaluated.denyReason && redactPii(evaluated.denyReason),
+  }
 
   // Log every decision, allow or deny, before returning. A gate decision that
   // isn't recorded may as well not have been made — and per the #8 fix above,
   // one that fails to record is no longer treated as the decision it was.
   const downgraded = await recordToolCall(audit, {
     trace_id: env.traceId,
-    tool_name: toolName,
+    tool_name: tool ? toolName : redactPii(toolName),
     risk_tier: tool?.riskTier ?? 'R3',
     arguments: sanitizeArgs(rawArgs),
     decision: outcome.decision,
@@ -186,7 +190,15 @@ export async function callThroughGate(
 
 function sanitizeArgs(raw: unknown): Record<string, unknown> {
   if (raw === null || typeof raw !== 'object') return { _raw: redactPii(String(raw)).slice(0, 500) }
-  return JSON.parse(JSON.stringify(raw, (_k, v) => (typeof v === 'string' ? redactPii(v).slice(0, 500) : v)))
+  // Rejected arguments are logged too, so a number can arrive as a JSON number or a key.
+  return JSON.parse(
+    JSON.stringify(raw, (_k, v) => {
+      if (typeof v === 'string') return redactPii(v).slice(0, 500)
+      if (Number.isInteger(v)) return redactPii(String(v)) === String(v) ? v : '[redacted-phone]'
+      if (v === null || typeof v !== 'object' || Array.isArray(v)) return v
+      return Object.fromEntries(Object.entries(v).map(([key, item]) => [redactPii(key), item]))
+    })
+  )
 }
 
 function summarize(payload: unknown): string {

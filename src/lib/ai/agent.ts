@@ -308,7 +308,7 @@ export async function runAgentTurn({
       estimated_cost_usd: estimatedCostUsd > 0 ? estimatedCostUsd : null,
       cost_capped: costCapped,
       latency_ms: Date.now() - startedAt,
-      error: runError,
+      error: runError && redactPii(runError),
     })
     .eq('id', traceId)
   if (updateError) {

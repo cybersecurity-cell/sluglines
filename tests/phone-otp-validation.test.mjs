@@ -88,9 +88,13 @@ for (const [typed, redacted] of [
   ['text 703\u2013555\u20130199', 'text [redacted-phone]'],
   ['+1 (703) 555-0199 or 703.555.0142', '[redacted-phone] or [redacted-phone]'],
   ['7035550199@example.com', '[redacted-email]'],
+  ['+44 7911 123456 or +447911123457', '[redacted-phone] or [redacted-phone]'],
+  ['+447911123456 +447911123457', '[redacted-phone] [redacted-phone]'],
 ]) {
   assert.equal(redactPii(typed), redacted)
 }
+// A date straight after an international number may lose digits; the number must go.
+assert.doesNotMatch(redactPii('+44 7911 123456 2026-12-26'), /7911|123456/)
 // An id or a timestamp is not a phone number, even when its digits line up like one.
 for (const kept of ['89012345-6789-4012-8345-678901234567', '2026-12-26T07:15:00.123456+00:00', '2026-12-26T07:15:00.000Z']) {
   assert.equal(redactPii(kept), kept)

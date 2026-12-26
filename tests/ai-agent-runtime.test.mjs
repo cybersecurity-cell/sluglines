@@ -465,6 +465,21 @@ for (const key of seededKeys) {
   assert.doesNotMatch(JSON.stringify(calls), PRIVATE, 'and nothing stored may either')
 }
 
+// A refused call is logged as well, whatever part of it holds the number.
+{
+  const supabase = makeSupabaseMock({ rpc: { ai_skill_enabled: OK_KILL_SWITCH_RPC } })
+  const { client: audit, calls } = makeAuditMock()
+  const rejected = { draft: 7035550199, '703-555-0199': { list: ['703-555-0199', 7035550199, 3] } }
+  const refused = await callThroughGate('community.draft_response', rejected, ENVELOPE, BUDGET(), supabase, audit)
+  const unknown = await callThroughGate('call 703-555-0199', '703-555-0199', ENVELOPE, BUDGET(), supabase, audit)
+  assert.deepEqual([refused.decision, unknown.decision], ['DENY', 'DENY'])
+  assert.deepEqual(calls.toolCallInserts[0].arguments, {
+    draft: '[redacted-phone]',
+    '[redacted-phone]': { list: ['[redacted-phone]', '[redacted-phone]', 3] },
+  })
+  assert.doesNotMatch(JSON.stringify([calls, refused, unknown]), /703-?555-?0199/)
+}
+
 // A member over the daily cap still gets a trace row, redacted the same way.
 {
   const supabase = makeSupabaseMock({
