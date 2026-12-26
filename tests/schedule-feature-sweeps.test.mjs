@@ -72,13 +72,16 @@ function problemsIn(sql) {
 
   if (/cron\.unschedule/i.test(code)) problems.push('an undo line is live SQL')
 
-  // The two prerequisites are checked by the file itself, before it schedules.
+  // The three prerequisites are checked by the file itself, before it schedules.
   const beforeFirstJob = code.slice(0, code.search(/cron\.schedule\s*\(/i))
   if (!/recurring_offer\.instantiate_failed[\s\S]*?raise exception/i.test(beforeFirstJob)) {
     problems.push('no guard for migration 0030')
   }
   if (!/has_function_privilege\('anon', 'public\.get_leaderboard\(uuid\)', 'execute'\)[\s\S]*?raise exception/i.test(beforeFirstJob)) {
     problems.push('no guard for migration 0026')
+  }
+  if (!/record_completed_ride\(uuid\)[\s\S]*?v_offer\.updated_at[\s\S]*?raise exception/i.test(beforeFirstJob)) {
+    problems.push('no guard for migration 0034')
   }
   if (!/^\s*begin;/i.test(code) || !/commit;\s*$/i.test(code)) problems.push('not a single transaction')
 
@@ -94,6 +97,9 @@ assert.deepEqual(problemsIn(sql), [], `${FILE} does not schedule the five sweeps
 // moves, the guard would refuse every database.
 const lastSweepBody = migrations.slice(migrations.lastIndexOf('create or replace function public.instantiate_recurring_offers()'))
 assert.match(lastSweepBody.split('$fn$')[1], /recurring_offer\.instantiate_failed/, 'the 0030 guard marker has moved')
+
+const lastRecordBody = migrations.slice(migrations.lastIndexOf('create or replace function public.record_completed_ride('))
+assert.match(lastRecordBody.split('$fn$')[1], /v_offer\.updated_at/, 'the 0034 guard marker has moved')
 
 // Header: `no` until it runs, then a named target and date, as for a migration.
 const state = /^-- APPLIED: (no|preview|production)$/m.exec(sql)?.[1]
@@ -124,4 +130,4 @@ for (const sweep of SWEEPS) {
   }
 }
 
-console.log(`schedule-feature-sweeps: ${SWEEPS.length} sweeps scheduled once each, with undo lines and both guards`)
+console.log(`schedule-feature-sweeps: ${SWEEPS.length} sweeps scheduled once each, with undo lines and all three guards`)
