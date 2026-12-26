@@ -7171,3 +7171,63 @@ The owner chose redacting over disclosing. A turn redacts the member's message o
 It matches shapes. A number spelled out in words, a name or an address still reaches Anthropic. The privacy page and AI consent drafts (PR 208) say messages are sent exactly as typed, which is no longer true; their wording has to change before they are approved.
 
 **Status:** DONE for the code. No screen calls `/api/agent` yet, so there is nothing to see on the site.
+
+---
+
+## D-120 — `0032`–`0035` are applied to the preview branch. Issues #143, #144, #191, #202
+
+**Date:** 2026-12-26
+**Scope:** preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`); the headers of `0032`–`0035`; `README.md`; `supabase/migrations/README.md`.
+
+### Decision
+
+The owner authorised applying `0032`–`0035` to preview. Each ran as its own apply, in order. The headers now say `APPLIED: preview`; no statement changes. The `0035` header also switches on the account-deletion section of `tests/live-rls.test.mjs`.
+
+### Evidence
+
+Before: preview was at `0031`, with none of the new functions. After: the bodies of all eight functions hash the same as the files, neither `anon` nor `authenticated` can execute them or `get_leaderboard(uuid)`, the six foreign keys carry their new delete actions, and both triggers are enabled. The counts of members, offers, ledger rows and recorded rides did not change. D-117 to D-119 were reserved by another session when this was written.
+
+### Consequence
+
+The live account-deletion test runs in CI on this entry's own pull request, and must pass before it merges. Neither schedule file has run: preview has no `pg_cron`. Production was not contacted and remains at `0025`.
+
+**Status:** DONE for preview. #191 and #202 stay open until production.
+
+---
+
+## D-117 — The D-74 security write-up is published in this repo. Closes #108
+
+**Date:** 2026-12-26
+**Scope:** `Docs/2026-09-02-security-finding-definer-anon-grants.md` (new), the header comment of `0025`.
+
+### Decision
+
+The owner chose to publish the write-up that D-75 and the `0025` header point at, which existed on one machine only. The text is unchanged apart from a note at the top saying how it ended. It was checked for credentials: it has none, and both project refs in it were already in this repo. The exposure it describes was closed on production on 2026-09-03 (D-76, D-77).
+
+**Status:** DONE.
+
+---
+
+## D-118 — Audit records and cancelled recurring rides are deleted after 12 months. Closes D-110's open point. Issue #144
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0036_audit_and_recurring_retention.sql`, `supabase/operations/2026-12-26-schedule-retention-sweeps.sql`, `tests/retention-sweeps.test.mjs`.
+
+### Decision
+
+The owner decided on 2026-12-26:
+
+- `audit_events` rows are deleted 12 months after `created_at`. Actor ids stay on the row until then; nothing is anonymised earlier. This replaces "12 months with identities removed".
+- A recurring ride is deleted, with its skipped dates, 12 months after it was cancelled. Active and paused ones are never deleted, whatever their age. That includes an active one whose end date has passed, because nothing cancels it.
+
+`0036` implements both as sweeps no client role can call, and the retention schedule file runs them daily.
+
+**The audit exception.** `audit_events` stays append-only for 12 months. After that a row may be deleted, never updated.
+
+**Offers outlive the recurring ride that made them.** Deleting it only clears their link, and each offer keeps its own 12 months under D-110.
+
+### Evidence
+
+All 36 migrations were run in order on a throwaway in-process Postgres 19 (PGlite), and both sweeps were exercised on rows either side of the limit. `tests/retention-sweeps.test.mjs` holds the periods, states and guard. No shared database was contacted.
+
+**Status:** PENDING. Closes when `0036` has been rehearsed on preview and applied to production, the schedule has run there, and `cron.job_run_details` shows each job `succeeded`.
