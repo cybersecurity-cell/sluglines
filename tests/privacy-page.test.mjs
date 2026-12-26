@@ -74,8 +74,6 @@ assert.match(read('src/lib/domain/auth-return.ts'), /OTP_PHONE_COOKIE_MAX_AGE_SE
 // --- who sees a ride --------------------------------------------------------------
 assert.match(detail('who-sees', 'Any signed-in member'), /Open ride posts/)
 assert.match(migrations, /or state in \('OPEN', 'PARTIALLY_RESERVED'\)/, 'open posts are visible to every signed-in member')
-assert.match(migrations, /returns table \(\s*member_id\s+uuid,\s*masked_name\s+text/, 'the leaderboard returns a shortened name')
-assert.match(migrations, /p_location_id is distinct from v_home_location/, 'and only for the caller’s own home spot')
 
 // --- no trackers, no device location ----------------------------------------------
 const { dependencies } = JSON.parse(read('package.json'))
@@ -119,9 +117,13 @@ assert.ok(PRIVACY_SECTIONS.some((section) => section.id === 'assistant'), 'and t
 // --- retention, as the owner set it -----------------------------------------------
 assert.match(detail('retention', 'Assistant chats'), /^30 days/)
 assert.match(ASSISTANT_CONSENT.points[3], /for 30 days/)
-assert.match(detail('retention', 'Incident reports and lost-and-found posts'), /^90 days/)
-assert.match(detail('retention', 'Rides'), /^12 months/)
-assert.match(detail('retention', 'Activity log'), /^12 months, with names removed/)
+assert.match(detail('retention', 'Incident reports and lost-and-found posts'), /^90 days after they close/)
+assert.match(detail('retention', 'Rides'), /^12 months after the ride is completed, cancelled or expired/)
+// Nothing removes identity from `audit_events`, and account deletion may fail
+// (#202), so the page promises neither.
+assert.match(detail('retention', 'Activity log'), /^\[Owner to decide/)
+assert.match(migrations, /before update or delete on public\.audit_events/, 'the activity log refuses every edit and delete')
+assert.match(detail('choices', 'Delete it'), /This isn’t automatic/)
 assert.match(detail('retention', 'Check-ins'), /20 minutes/)
 assert.match(migrations, /p_ttl_minutes integer default 20/, 'a check-in lasts 20 minutes')
 

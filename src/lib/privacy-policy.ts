@@ -106,7 +106,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       {
         term: 'Members with the same home spot',
         detail:
-          'Incident reports and lost-and-found posts for that spot, with the account ID of whoever wrote them. Lost-and-found messages go only to the two people in the conversation. A ride leaderboard is built but has no page. It gives these members a shortened name, such as “Sam R.”, with a ride count and estimated savings.',
+          'Incident reports and lost-and-found posts for that spot, with the account ID of whoever wrote them. Lost-and-found messages go only to the two people in the conversation.',
       },
       {
         term: 'Moderators',
@@ -167,7 +167,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
     id: 'retention',
     title: 'How long we keep it',
     entries: [
-      { term: 'Phone number, display name and home spot', detail: 'Until you ask us to delete your account.' },
+      { term: 'Phone number, display name and home spot', detail: 'As long as you have an account.' },
       {
         term: 'Check-ins',
         detail: 'A check-in stops counting after 20 minutes. We delete it within a few minutes of that.',
@@ -176,12 +176,24 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
         term: 'Assistant chats',
         detail: '30 days. Anthropic handles its own copy under its own terms, not our 30 days.',
       },
-      { term: 'Incident reports and lost-and-found posts', detail: '90 days, including lost-and-found messages.' },
+      {
+        term: 'Incident reports and lost-and-found posts',
+        detail:
+          '90 days after they close, including lost-and-found messages. A lost-and-found post nobody closes expires after 30 days, so it goes about 120 days after you post it.',
+      },
       {
         term: 'Rides',
-        detail: '12 months, including seats, waitlists, arrival notes, no-show reports and completed rides.',
+        detail:
+          '12 months after the ride is completed, cancelled or expired. That includes its seats, waitlist, arrival notes, no-show reports and completed-ride record.',
       },
-      { term: 'Activity log', detail: '12 months, with names removed.' },
+      {
+        term: 'Anything still open',
+        detail: 'We don’t delete a ride, report or lost-and-found post until it closes, however old it is.',
+      },
+      {
+        term: 'Activity log',
+        detail: '[Owner to decide: how long we keep this, and when an entry stops being tied to your account.]',
+      },
       { term: 'Repeating rides', detail: '[Owner to decide: no period is set. Repeating rides have no page yet.]' },
       {
         term: 'Scrambled sign-in records',
@@ -200,7 +212,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       {
         term: 'Delete it',
         detail:
-          'Ask us to delete your account. That removes your phone number, name, rides, check-ins, reports and assistant chats. Activity log entries stay for up to 12 months under an account ID that no longer leads to you.',
+          'Ask us to delete your account. This isn’t automatic. We handle each request by hand, and we’ll tell you if there’s anything we can’t remove.',
       },
       {
         term: 'How to ask',
