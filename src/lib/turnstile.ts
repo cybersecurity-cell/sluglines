@@ -41,7 +41,7 @@ export type TokenResult =
 export const TOKEN_MESSAGES = {
   interactive: 'Complete the security check, then try again.',
   slow: 'The security check is still running. Wait a moment, then try again.',
-  failed: "The security check didn't load. Check your connection or pause any content blocker, then retry the check.",
+  failed: "The security check didn't finish. Check your connection or pause any content blocker, then retry the check.",
 } as const
 
 export interface TurnstileApi {
