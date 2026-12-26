@@ -9,7 +9,7 @@
 -- left unscheduled (issue #109). Nothing else calls them, so until this runs
 -- they never fire. The pattern is 2026-08-22-schedule-sweeps.sql (D-46).
 --
--- ORDER: APPLY MIGRATIONS 0026-0031 TO THE TARGET FIRST
+-- ORDER: APPLY MIGRATIONS 0026-0034 TO THE TARGET FIRST
 -- -----------------------------------------------------------------------------
 -- Production has 0001-0025 only. Two of the five jobs are unsafe there:
 --
@@ -26,7 +26,11 @@
 --     member ids, masked names and ride counts per lot to anyone holding the
 --     public key.
 --
--- The other three do not need 0026-0031:
+--   record_completed_rides_sweep  also needs 0034.
+--     Before it, every ride is dated when this job recorded it, so the first run
+--     would date all earlier rides today, and no later run corrects them (#191).
+--
+-- The other three do not need 0026-0034:
 --
 --   promote_waitlist_sweep  `0031` re-creates it to skip offers a confirmed rider
 --     withdrew from (D-98), in the same file that first allows such a
@@ -38,7 +42,7 @@
 -- `0028` also adds idx_offers_state_window_end, whose leading `state` column
 -- serves the two jobs that filter offers by state. That is speed, not safety.
 --
--- The guard below checks both requirements and raises before anything is
+-- The guard below checks all three requirements and raises before anything is
 -- scheduled. The file is one transaction: all five jobs, or none.
 --
 -- CADENCES
@@ -61,10 +65,8 @@
 --     TTL, and each run scans the table (no index leads with state).
 --
 --   record_completed_rides_sweep   every 5 minutes
---     Slower: `completed_at` is stamped when the row is RECORDED, not when the
---     ride ended, and is never corrected. The delay is a permanent error in ride
---     history, and a ride finishing just before midnight UTC (evening commute
---     time in Virginia) is counted on the next day's dashboard. Faster: each run
+--     Slower: a finished ride is missing from the member's history and the
+--     dashboard until this runs. Its date is right either way (`0034`). Faster: each run
 --     checks every COMPLETED offer ever made against `completed_rides`, so the
 --     cost grows with history rather than with new work.
 --
@@ -112,6 +114,16 @@ begin
   -- 0026: anon must not be able to read what record_completed_rides_sweep fills.
   if has_function_privilege('anon', 'public.get_leaderboard(uuid)', 'execute') then
     raise exception 'nothing scheduled: apply migration 0026 to this database first (D-79)';
+  end if;
+
+  -- 0034: a ride must carry the time it finished, not the time this job ran.
+  if not exists (
+    select 1
+      from pg_catalog.pg_proc
+     where oid = to_regprocedure('public.record_completed_ride(uuid)')
+       and prosrc like '%v_offer.updated_at%'
+  ) then
+    raise exception 'nothing scheduled: apply migration 0034 to this database first (issue #191)';
   end if;
 end;
 $guard$;

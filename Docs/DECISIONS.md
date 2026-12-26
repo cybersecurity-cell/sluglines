@@ -7097,3 +7097,25 @@ The owner chose Turnstile. `/login` and the resend on `/verify` run the widget a
 CAPTCHA must not be enabled in Supabase before a build carrying the site key is live, and must be disabled there before the key is removed. Production `/login` shows no form while phone sign-in is off, so the widget is first seen on production when #52 closes.
 
 **Status:** PENDING. The code is done. D-8's CAPTCHA sub-item closes when the owner steps are done and a send without a token is refused.
+
+---
+
+## D-114 — A recorded ride carries the time it finished, not the time the sweep ran. Issue #191
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0034_ride_completion_time.sql`, `supabase/operations/2026-12-26-schedule-feature-sweeps.sql`, `tests/leaderboard-dashboard-schema.test.mjs`, `tests/schedule-feature-sweeps.test.mjs`.
+
+### Decision
+
+`0034` re-creates `record_completed_ride(uuid)` to insert `offers.updated_at` as `completed_at`. COMPLETED is terminal and `apply_offer_transition()` is the only writer of that column, so it is the time of the last hop. The feature-sweep schedule now refuses to run until `0034` is applied, because `on conflict do nothing` would keep a wrongly dated row for good.
+
+### Rejected
+
+- Reading the time from `offer_transitions`: the same transaction writes both, so it is a second lookup for the same value.
+- Correcting existing rows: production has never scheduled the sweep, so there are none there to correct.
+
+### Evidence
+
+All 34 migrations were run in order on a throwaway in-process Postgres 19 (PGlite). A ride finished three days earlier was recorded 72 hours late under `0033` and on time under `0034`. No shared database was contacted.
+
+**Status:** PENDING. Closes when `0034` is applied to production before the feature sweeps are scheduled there.

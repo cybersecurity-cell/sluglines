@@ -195,6 +195,29 @@ assert.equal(
 assert.match(recordBody, /on conflict \(offer_id, member_id\) do nothing/i, 'record_completed_ride must be idempotent per offer/member')
 assert.match(recordBody, /state = 'CONFIRMED'/i, 'record_completed_ride must credit only riders whose reservation is still CONFIRMED')
 
+// Issue #191: 0034 re-creates it to date the ride when it finished. Every other
+// line is 0023's, so the assertions above still describe the effective body.
+const effectiveRecordSql = migrations
+  .flatMap((m) => [...m.sql.matchAll(/create or replace function public\.record_completed_ride\([\s\S]*?\$fn\$;/g)])
+  .at(-1)[0]
+const recordInserts = [...effectiveRecordSql.matchAll(/insert into public\.completed_rides \(([^)]*)\)\s+values \((.*)\)\n/g)]
+assert.equal(recordInserts.length, 2, 'record_completed_ride must insert the driver and each rider')
+for (const [, columns, values] of recordInserts) {
+  assert.match(columns, /, completed_at$/, 'every insert must set completed_at, or the default dates the ride when the sweep ran')
+  assert.match(values, /, v_offer\.updated_at$/, 'completed_at must be the offer\'s last hop')
+}
+const originalRecordSql = /create or replace function public\.record_completed_ride\([\s\S]*?\$fn\$;/.exec(leaderboard.sql)[0]
+assert.equal(
+  effectiveRecordSql.replaceAll(', completed_at)', ')').replaceAll(', v_offer.updated_at)', ')'),
+  originalRecordSql,
+  '0034 must change nothing but completed_at'
+)
+// updated_at is the finish time only while the state machine is its one writer.
+const updatedAtWriters = migrations.flatMap((m) =>
+  [...m.sql.replace(/--.*$/gm, '').matchAll(/update public\.offers\b[^;]*;/g)].filter(([sql]) => /updated_at\s*=/.test(sql)).map(() => m.ordinal)
+)
+assert.deepEqual(updatedAtWriters, [2, 3], 'only apply_offer_transition() (0002, corrected by 0003) may write offers.updated_at')
+
 const sweepBody = /record_completed_rides_sweep[\s\S]*?\$fn\$([\s\S]*?)\$fn\$/i.exec(leaderboardCode)[1]
 assert.match(sweepBody, /record_completed_ride\(/, 'record_completed_rides_sweep must call record_completed_ride()')
 assert.match(sweepBody, /state = 'COMPLETED'/i, 'record_completed_rides_sweep must scan COMPLETED offers')
