@@ -39,6 +39,10 @@ const migrations = fs
   .map((name) => read(`supabase/migrations/${name}`).replace(/--.*$/gm, ''))
   .join('\n')
 
+// Not written yet when the owner set these two periods. Its checks start when it lands.
+const retention0036File = fs.readdirSync(path.join(root, 'supabase/migrations')).find((name) => /^0036_.*\.sql$/.test(name))
+const retention0036 = retention0036File ? read(`supabase/migrations/${retention0036File}`).replace(/--.*$/gm, '') : ''
+
 // --- the route is new, and reachable ---------------------------------------------
 assert.equal(classifyLegacyPath('/privacy').kind, 'render', 'no redirect or 410 rule claims /privacy')
 assert.equal(getLegacyRouteForPath('/privacy/'), undefined, 'no archived page is shadowed by /privacy')
@@ -50,8 +54,8 @@ assert.ok(layout.includes(`mailto:${PRIVACY_CONTACT_EMAIL}`), 'the contact addre
 const page = read('src/app/privacy/page.tsx')
 assert.match(page, /PRIVACY_EFFECTIVE_DATE === null \?[\s\S]*?Draft\./, 'an unapproved page says it is a draft')
 assert.ok(
-  PRIVACY_EFFECTIVE_DATE === null || !JSON.stringify(PRIVACY_SECTIONS).includes('[Owner to decide'),
-  'the page cannot take effect while a gap is still marked for the owner'
+  PRIVACY_EFFECTIVE_DATE === null || retention0036 !== '',
+  'the page cannot take effect before 0036, which deletes activity log entries and repeating rides'
 )
 
 // --- phone numbers ----------------------------------------------------------------
@@ -73,7 +77,8 @@ assert.match(detail('collect', 'Cookies'), /up to 10 minutes/)
 assert.match(read('src/lib/domain/auth-return.ts'), /OTP_PHONE_COOKIE_MAX_AGE_SECONDS = 10 \* 60/, 'the sign-in cookie lasts 10 minutes')
 
 // --- the sign-in security check (#120) ---------------------------------------------
-assert.match(detail('services', 'Cloudflare'), /if it’s switched on\. It gets your IP address and browser details, not the phone number you type/)
+assert.match(detail('services', 'Cloudflare'), /if it’s switched on\..*gets your IP address and browser details, not the phone number you type\. Supabase then checks the result/)
+assert.match(read('src/lib/api/send-otp-route.ts'), /options: \{ captchaToken \}/, 'the result goes to Supabase, which verifies it')
 const turnstile = stripComments(read('src/lib/turnstile.ts'))
 assert.equal(new URL(TURNSTILE_SCRIPT_URL).origin, 'https://challenges.cloudflare.com', 'the browser loads the check from Cloudflare')
 assert.doesNotMatch(turnstile, /phone/i, 'the phone number is never handed to the check')
@@ -139,10 +144,16 @@ assert.equal(
   3,
   'a ride, an incident report and a lost-and-found post go with the account that wrote them'
 )
-// Nothing removes identity from `audit_events`, and deleting an account is a
-// manual job (#202), so the page promises neither.
-assert.match(detail('retention', 'Activity log'), /^\[Owner to decide/)
-assert.match(migrations, /before update or delete on public\.audit_events/, 'the activity log refuses every edit and delete')
+assert.match(detail('retention', 'Activity log'), /after 12 months\. Until then it keeps your account ID, even after your account is deleted/)
+assert.match(migrations, /create table if not exists public\.audit_events \(\s+id [^\n]+\n\s+actor_id\s+uuid,/, 'an entry outlives its account: no foreign key')
+assert.match(detail('retention', 'Repeating rides'), /^12 months after you cancel them\..*we keep active and paused ones/)
+assert.match(migrations, /recurring_offer_state as enum \('ACTIVE', 'PAUSED', 'CANCELLED'\)/)
+if (retention0036 !== '') {
+  assert.match(retention0036, /audit_events/, '0036 deletes activity log entries')
+  assert.match(retention0036, /recurring_offer_templates[\s\S]*?CANCELLED/, '0036 deletes cancelled repeating rides')
+  assert.match(retention0036, /12 months/, '0036 uses the period the page states')
+}
+// Deleting an account is a manual job (#202), so the page doesn't call it automatic.
 assert.match(detail('choices', 'Delete it'), /This isn’t automatic/)
 assert.match(detail('retention', 'Check-ins'), /20 minutes/)
 assert.match(migrations, /p_ttl_minutes integer default 20/, 'a check-in lasts 20 minutes')

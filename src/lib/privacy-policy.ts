@@ -128,7 +128,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       {
         term: 'Cloudflare',
         detail:
-          'Runs the security check when you sign in, if it’s switched on. It gets your IP address and browser details, not the phone number you type.',
+          'Runs the security check on the sign-in pages, if it’s switched on. Your browser loads the check from Cloudflare, which gets your IP address and browser details, not the phone number you type. Supabase then checks the result with Cloudflare.',
       },
       {
         term: 'Vercel',
@@ -197,9 +197,9 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       },
       {
         term: 'Activity log',
-        detail: '[Owner to decide: how long we keep this, and when an entry stops being tied to your account.]',
+        detail: 'We delete each entry after 12 months. Until then it keeps your account ID, even after your account is deleted.',
       },
-      { term: 'Repeating rides', detail: '[Owner to decide: no period is set. Repeating rides have no page yet.]' },
+      { term: 'Repeating rides', detail: '12 months after you cancel them. Unless your account is deleted, we keep active and paused ones. They have no page yet.' },
       {
         term: 'Scrambled sign-in records',
         detail: 'About two days. We clear old ones as new sign-in attempts come in.',
