@@ -57,7 +57,7 @@ interface Attr {
   value: string
 }
 
-interface SanitizedNode {
+export interface SanitizedNode {
   nodeName: string
   tagName?: string
   value?: string
@@ -199,10 +199,18 @@ function sanitizeNodes(nodes: ParsedNode[]): SanitizedNode[] {
   return out
 }
 
-export function sanitizeLegacyHtml(html: string | null | undefined): string {
+/**
+ * `transform` rewrites the sanitized tree before it is serialized. It exists for
+ * src/lib/legacy-render.ts: scripts/migrate-sluglines-content.mjs calls this
+ * function too, and must keep writing the archive as it was authored.
+ */
+export function sanitizeLegacyHtml(
+  html: string | null | undefined,
+  transform: (nodes: SanitizedNode[]) => SanitizedNode[] = (nodes) => nodes,
+): string {
   if (!html) return ''
   const fragment = parseFragment(String(html)) as unknown as ParsedNode
-  const sanitized = sanitizeNodes(fragment.childNodes ?? [])
+  const sanitized = transform(sanitizeNodes(fragment.childNodes ?? []))
   // parse5's serializer reads only childNodes/tagName/attrs/value, all of which
   // SanitizedNode supplies. The full tree-adapter node type also carries parentNode
   // and namespace fields that a rebuilt tree has no meaningful values for, so the

@@ -1,0 +1,64 @@
+// No archived page may link to /wp-login.php (issue #190).
+//
+// WordPress's sign-in page is a deliberate 410 here, but the archive still holds
+// its links: a LOGIN button, REGISTER, and three "Connect with" links under the
+// comment form of most posts. LegacyContentPage renders them all, so this checks
+// what it renders, for every route it can serve. tests/e2e/dead-login-links.spec.ts
+// follows the real links from the home page.
+
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { LEGACY_SITE_INVENTORY, getLegacyRouteForPath, getLegacyStaticParams } from '../src/lib/legacy-content.ts'
+import { classifyLegacyPath } from '../src/lib/legacy-redirects.ts'
+import { sanitizeLegacyHtml } from '../src/lib/legacy-html.ts'
+import { getLegacyPrimaryCtas, renderLegacyContentHtml, resolveLegacyHref } from '../src/lib/legacy-render.ts'
+
+const pages = new Map(LEGACY_SITE_INVENTORY.routes.map((route) => [route.path, route]))
+for (const { legacyPath } of getLegacyStaticParams()) {
+  const path = `/${legacyPath.join('/')}/`
+  const page = getLegacyRouteForPath(path)
+  if (page) pages.set(path, page) // otherwise the catch-all answers 404
+}
+
+const textOf = (html) => html.replace(/<[^>]*>/g, '')
+
+test('no archived page renders a link to /wp-login.php', () => {
+  const offenders = []
+  for (const [path, page] of pages) {
+    const hrefs = [
+      ...getLegacyPrimaryCtas(page).map((cta) => cta.href),
+      ...[...renderLegacyContentHtml(page).matchAll(/href="([^"]*)"/g)].map((match) => match[1]),
+    ]
+    if (hrefs.some((href) => /wp-login/i.test(href))) offenders.push(path)
+  }
+  assert.deepEqual(offenders, [])
+})
+
+test('LOGIN on /app opens /login', () => {
+  assert.deepEqual(
+    getLegacyPrimaryCtas(pages.get('/app/')).map(({ text, href }) => [text, href]),
+    [['SLUG PICKUP', '/slug_pickup/'], ['BLOG', '/blog/'], ['NEWS', '/news/'], ['LOGIN', '/login']]
+  )
+})
+
+test('only WordPress sign-in links are retargeted', () => {
+  assert.equal(resolveLegacyHref('/wp-login.php'), '/login')
+  assert.equal(resolveLegacyHref('https://sluglines.com/wp-login.php'), '/login')
+  assert.equal(resolveLegacyHref('/wp-login.php?action=register'), null)
+  for (const href of ['/', '/app/', '#respond', 'mailto:a@b.com', 'https://example.com/wp-login.php']) {
+    assert.equal(resolveLegacyHref(href), href)
+  }
+})
+
+test('the archive keeps its words, and pages without such a link are untouched', () => {
+  for (const [path, page] of pages) {
+    const before = sanitizeLegacyHtml(page.contentHtml)
+    const after = renderLegacyContentHtml(page)
+    assert.equal(textOf(after), textOf(before), `${path} lost or gained text`)
+    if (!/wp-login/i.test(before)) assert.equal(after, before, `${path} changed`)
+  }
+})
+
+test('/wp-login.php itself is still gone', () => {
+  assert.equal(classifyLegacyPath('/wp-login.php').kind, 'gone')
+})

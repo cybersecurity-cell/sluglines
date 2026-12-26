@@ -1,0 +1,36 @@
+-- =============================================================================
+-- 0032_cut_leaderboard_client_access.sql
+--
+-- APPLIED: no
+--
+-- Issue #143, architecture sec.15 Q6: the owner decided to cut the leaderboard.
+-- No page reads it, and public.get_leaderboard(uuid) returns member_id plus the
+-- first three letters of the display name of every member with a completed ride
+-- at a location -- contrary to 0001's "no member directory" invariant. 0026
+-- narrowed that to the caller's own home spot; this removes client access.
+--
+-- WHY REVOKE AND NOT DROP
+-- -----------------------------------------------------------------------------
+-- Nothing depends on the function: no other function, view, policy or trigger
+-- in this sequence calls it, and nothing in src/ does. Either would work.
+-- Revoke is chosen because:
+--   * `create or replace function` keeps an existing function's grants. If a
+--     later file re-creates get_leaderboard, it stays closed. After a drop, the
+--     same statement would make a new function, and Supabase's default
+--     privileges would hand `authenticated` EXECUTE on it again.
+--   * It touches grants only, so undoing it is one statement, in a new ordinal:
+--       grant execute on function public.get_leaderboard(uuid) to authenticated;
+--     That restores 0026's behaviour (own home spot only), never 0023's.
+--
+-- PUBLIC and anon were already revoked by 0023 and 0026. They are repeated so
+-- this one statement states the whole result.
+--
+-- WHAT STAYS
+-- -----------------------------------------------------------------------------
+-- completed_rides and its policies (a member's own ride history),
+-- record_completed_ride(), record_completed_rides_sweep(), app_settings and
+-- set_app_setting() are untouched. get_dashboard_summary() (0024) counts
+-- completed_rides directly and never called get_leaderboard().
+-- =============================================================================
+
+revoke all on function public.get_leaderboard(uuid) from public, anon, authenticated;
