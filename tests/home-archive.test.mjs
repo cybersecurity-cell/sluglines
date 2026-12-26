@@ -2,7 +2,7 @@
 // start. It used to import the whole 6.4 MB WordPress archive for one page's
 // metadata and three post titles (issue #144). It now reads a small extract, and
 // this file holds the two halves of that: the extract says exactly what the
-// archive says, and nothing rendered on demand can reach the archive again.
+// archive says, and only the prerendered archive pages can reach the archive.
 
 import { strict as assert } from 'node:assert'
 import fs from 'node:fs'
@@ -55,21 +55,27 @@ function runtimeGraph(entry) {
   return seen
 }
 
-const appFiles = fs
+// The pages that ARE the archive, built once and served as files. Everything else
+// is checked, so a new route is covered without anyone remembering to add it.
+const ARCHIVE_PAGES = ['[...legacyPath]', 'about-slugging', 'about-us', 'app', 'blog', 'news'].map(
+  (route) => `src/app/${route}/page.tsx`
+)
+
+const entries = fs
   .readdirSync(path.join(root, 'src/app'), { recursive: true })
   .map((file) => `src/app/${file.split(path.sep).join('/')}`)
-const onDemand = appFiles.filter(
-  (file) =>
-    /\/(page|route)\.tsx?$/.test(file) &&
-    /export const dynamic = 'force-dynamic'/.test(fs.readFileSync(path.join(root, file), 'utf8'))
-)
-assert.ok(onDemand.includes('src/app/page.tsx'), 'the home page is rendered on demand')
+  .filter((file) => /\/(page|route|layout|error|not-found)\.tsx?$/.test(file))
+  .concat('src/middleware.ts')
 
 // The walker has to be able to find the archive, or "not found" means nothing.
-assert.ok(runtimeGraph('src/app/blog/page.tsx').has(ARCHIVE), '/blog is prerendered from the archive')
+for (const page of ARCHIVE_PAGES) {
+  assert.ok(runtimeGraph(page).has(ARCHIVE), `${page} no longer reads the archive: take it off the list`)
+}
 
-for (const entry of [...onDemand, 'src/app/layout.tsx']) {
-  assert.equal(runtimeGraph(entry).has(ARCHIVE), false, `${entry} loads the whole legacy archive on every cold start`)
+const checked = entries.filter((file) => !ARCHIVE_PAGES.includes(file))
+assert.ok(checked.includes('src/app/page.tsx') && checked.includes('src/app/login/page.tsx'), 'the scan found the app')
+for (const entry of checked) {
+  assert.equal(runtimeGraph(entry).has(ARCHIVE), false, `${entry} loads the whole legacy archive when it starts`)
 }
 
 // --- the extract says what the archive says ---------------------------------
@@ -88,4 +94,4 @@ assert.deepEqual(
   stale
 )
 
-console.log(`home-archive: PASS (${onDemand.length} on-demand entries checked)`)
+console.log(`home-archive: PASS (${checked.length} entries checked)`)

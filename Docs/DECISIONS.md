@@ -6818,7 +6818,7 @@ The home page stops importing `src/data/legacy-site-content.json` (6.4 MB). It u
 
 Loading each built route's server entry in a fresh process: `/` was the only `force-dynamic` page measured that evaluated the 6,029,734-byte archive chunk (`/spots/[slug]`, `/board`, `/dashboard` and `/onboarding` did not). It cost about 23 MB more memory than those pages. That is a local measurement, not a Vercel cold start.
 
-`tests/home-archive.test.mjs` failed on the previous code. It walks the runtime imports of the root layout and every `force-dynamic` page and route, and compares the extract with the archive, so a content migration that forgets to regenerate it is a red test.
+`tests/home-archive.test.mjs` failed on the previous code. It walks the runtime imports of every page, route, layout and the middleware, except a named list of prerendered archive pages, and compares the extract with the archive, so a content migration that forgets to regenerate it is a red test.
 
 ### Rejected
 
