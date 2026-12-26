@@ -137,6 +137,25 @@ test('img without a usable src is dropped, and lazy loading is added', () => {
   assert.equal(normalizeContentHtml('<img src="/a.png">').includes('loading="lazy"'), true)
 })
 
+test('a void element is serialized without an end tag', () => {
+  // `<br></br>` is two line breaks to a browser, which doubled every one of them
+  // on an archived page (issue #211). `</img>` and `</hr>` came from the same
+  // missing namespace and are checked here so a regression cannot hide in a tag
+  // whose stray end tag a browser happens to ignore.
+  const out = normalizeContentHtml('<p>a<br>b</p><hr><img src="/a.png">')
+  assert.equal(/<\/(?:br|hr|img)>/.test(out), false, out)
+  assert.equal(out.includes('<br>'), true, out)
+})
+
+test('a line break survives a transform exactly once', () => {
+  // The namespace is stamped after `transform` runs, so an element a transform
+  // synthesizes serializes correctly too.
+  const out = normalizeContentHtml('<p>x</p>', () => [
+    { nodeName: 'p', tagName: 'p', attrs: [], childNodes: [{ nodeName: 'br', tagName: 'br', attrs: [] }] },
+  ])
+  assert.equal(out, '<p><br></p>')
+})
+
 test('sanitizing away every element yields empty output, not a placeholder', () => {
   // The library sanitizes; choosing a fallback is the caller's decision.
   assert.equal(normalizeContentHtml('<script>x</script>'), '')
