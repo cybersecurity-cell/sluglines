@@ -75,10 +75,9 @@
 -- `anon`, so this file is safe to apply before or after `0026`. The body reads
 -- `auth.uid()` (R12's guard branch) as it always did.
 --
--- ==> APPLIED: no. Writing this file is the job of the change that adds it;
---     applying it is a separate, explicitly authorised act, rehearsed on a
---     preview branch first (README, "Applying a migration"). Until it is
---     applied, the defect is live on every database that runs `0002`.
+-- ==> The header above records where this file has run. Applying it anywhere
+--     else is a separate, explicitly authorised act (README, "Applying a
+--     migration"). On a database without it, `0002`'s defect is still live.
 -- =============================================================================
 
 create or replace function public.offer_cancel(

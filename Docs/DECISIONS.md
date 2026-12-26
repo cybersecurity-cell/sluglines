@@ -6852,3 +6852,22 @@ Latency on Vercel. The proxy runs before every page, so its response times are c
 Staying on `middleware`: it works today, but the convention is deprecated and nothing here needs Edge.
 
 **Status:** PENDING. Closes when the redirects and the 410 page have been seen working at the deployed URL.
+
+---
+
+## D-103 — The stale `APPLIED: no` comments in `0026`–`0030` are corrected. Issue #181
+
+**Date:** 2026-12-25
+**Scope:** one comment block in each of `0026`–`0030`; `tests/sql-migration-harness.test.mjs`.
+
+### Decision
+
+D-100 restored those files' `APPLIED: preview` headers but left a second block further down each file saying `APPLIED: no`. That block now points at the header instead of stating a status of its own. The harness fails if any migration carries more than one `APPLIED:` status line. It does not catch a status restated inside a sentence: `0011` line 63 still says `APPLIED: preview` under a `production` header, and is outside #181.
+
+This uses the README's stale-comment exception: comments only, no statement changed, statement count unmoved.
+
+### Evidence
+
+The preview status rests on D-100 and commit `e9230a0`, not on this change. No database was contacted. Production has not run `0026`–`0031`; `0025` remains its highest migration.
+
+**Status:** DONE.
