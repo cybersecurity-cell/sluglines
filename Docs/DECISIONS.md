@@ -6953,3 +6953,28 @@ The owner also decided that every member sees every offer while there is one cor
 Nothing in `src` or in the migration sequence calls `get_leaderboard`. The new test fails without `0032`. No database was contacted while writing it.
 
 **Status:** PENDING. Closes when `0032` is applied to production and the grants are read back.
+
+---
+
+## D-108 — The five feature sweeps get a schedule file, which refuses to run before `0026` and `0030`. Issue #109
+
+**Date:** 2026-12-26
+**Scope:** `supabase/operations/2026-12-26-schedule-feature-sweeps.sql`, `tests/schedule-feature-sweeps.test.mjs`.
+
+### Decision
+
+`promote_waitlist_sweep` runs every minute, `expire_stale_incidents` and `record_completed_rides_sweep` every 5 minutes, `instantiate_recurring_offers` every 15 minutes, and `expire_stale_lostfound_items` hourly at minute 17. The reasons are in the file.
+
+Migrations `0026`–`0031` go to the target first. The file enforces the two that matter: `0030`, because one bad template otherwise stops every member's recurring offers (D-89), and `0026`, because recording rides would otherwise fill a leaderboard that anonymous callers can read (D-79).
+
+### Evidence
+
+Read from each function's latest definition in `0014`–`0031`. No database was contacted, and the file has not been run anywhere.
+
+### Rejected
+
+- Scheduling the three independent jobs first: it needs a second file and a second production change for features nobody can yet use end to end.
+- One cadence for all five: they protect different things.
+- Adding the jobs to `/api/health` here: its single stale limit would misreport them (#194).
+
+**Status:** PENDING. Closes when the jobs have been read back from production's `cron.job`, each has a `succeeded` run, and the evidence is on #109.
