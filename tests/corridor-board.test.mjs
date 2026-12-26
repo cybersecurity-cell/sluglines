@@ -355,9 +355,8 @@ assert.match(liveUpdated, /router\.refresh\(\)/, 'it re-renders the server board
 assert.equal(/useState\(/.test(liveUpdated), false, 'no client state to hydrate; the label arrives formatted')
 
 // Issue #134: every branch renders inside the light shell `/login` uses, the
-// window label is pinned to Eastern time, and the default 404 no longer falls
-// through to the dark shell.
-assert.match(boardPage, /bg-white text-slate-950/, '/board must paint its own light ground; the :root shell is still dark')
+// window label is pinned to Eastern time, and the 404 is branded.
+assert.match(boardPage, /bg-white text-\[#17202A\]/, '/board must paint its own §10 ground and ink')
 assert.equal(
   (boardPage.match(/<BoardShell>/g) ?? []).length,
   3,

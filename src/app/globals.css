@@ -1,17 +1,28 @@
 @import 'tailwindcss';
 @config '../../tailwind.config.ts';
 
+/*
+ * The §10 light tokens (issue #134). This block held the legacy dark shell until
+ * every page had a light ground of its own; `<main>` is `min-h-screen`, so on a
+ * short page whatever `--bg` is fills the rest of the first screen.
+ *
+ * The three role tones carry §10's own names. §10's dark theme (these same names
+ * redefined under `prefers-color-scheme`, plus the footer toggle) is not built.
+ *
+ * Every text token is checked against every ground token by
+ * scripts/contrast-check.mjs, which parses this block at run time.
+ */
 :root {
-  --bg:        #080d17;
-  --surface:   #0f1a2e;
-  --surface-2: #162035;
-  --border:    rgba(99,179,237,0.12);
-  --text:      #e2eaf8;
-  --muted:     #7b92b5;
-  --accent:    #63b3ed;
-  --accent-2:  #f6ad55;
-  --green:     #68d391;
-  --red:       #fc8181;
+  --bg:        #FAFAF8;
+  --surface:   #FFFFFF;
+  --surface-2: #F5F5F4;
+  --border:    #E7E5E4;
+  --text:      #17202A;
+  --muted:     #475569;
+  --accent:    #2E7D46;
+  --driver:    #1E40AF;
+  --rider:     #92400E;
+  --urgent:    #991B1B;
 }
 
 * { box-sizing: border-box; }
@@ -36,19 +47,6 @@ body {
   font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-}
-
-/* Subtle grid pattern */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(99,179,237,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99,179,237,0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
-  pointer-events: none;
-  z-index: 0;
 }
 
 /* Gradient orbs */
@@ -93,7 +91,7 @@ body::after {
   }
   .card-hover {
     @apply transition-all duration-200 hover:-translate-y-0.5;
-    &:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(99,179,237,0.15); }
+    &:hover { box-shadow: 0 8px 32px rgba(23,32,42,0.12), 0 0 0 1px rgba(46,125,70,0.15); }
   }
   .badge {
     @apply text-xs font-semibold px-2.5 py-1 rounded-full;
@@ -103,10 +101,8 @@ body::after {
     animation: pulse-dot 2s ease-in-out infinite;
   }
   /*
-   * `var(--accent)` is the DARK shell's #63b3ed, which is 2.27:1 on the §10
-   * ground. This label only ever renders on `/how-it-works`, which is now a
-   * light page, so it takes the §10 accent and the mono face every other
-   * eyebrow on the public surface uses.
+   * The §10 accent and the mono face every other eyebrow on the public surface
+   * uses. This label only ever renders on `/how-it-works`.
    */
   .section-label {
     @apply font-mono text-xs font-semibold tracking-widest uppercase;
@@ -137,8 +133,8 @@ body::after {
 /* Scrollbar */
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: rgba(99,179,237,0.3); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(99,179,237,0.5); }
+::-webkit-scrollbar-thumb { background: #78716C; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #57534E; }
 
 .legacy-content {
   color: #334155;

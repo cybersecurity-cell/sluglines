@@ -231,7 +231,7 @@ for (const pair of GONE_CONTRAST_PAIRS) {
 // deprecated, and having both fails the build.
 assert.equal(fs.existsSync(path.join(root, 'src/middleware.ts')), false, 'the deprecated middleware file is gone')
 const proxy = fs.readFileSync(path.join(root, 'src/proxy.ts'), 'utf8')
-assert.match(proxy, /^export function proxy\(request: NextRequest\)/m, 'Next looks the handler up by this name')
+assert.match(proxy, /^export (?:async )?function proxy\(request: NextRequest\)/m, 'Next looks the handler up by this name')
 
 // §8 is explicit that this must not be a `next.config` redirect, and the reason
 // is that config redirects cannot emit a 410.

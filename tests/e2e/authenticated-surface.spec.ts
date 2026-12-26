@@ -65,9 +65,7 @@ async function styles(target: Locator, properties: string[]): Promise<Record<str
 }
 
 /**
- * No element anywhere on the page paints a retired colour. Scoped to the two
- * properties the migration touched — a `<body>` the dark shell still owns, or a
- * third-party embed, would otherwise make this unfalsifiable.
+ * No element anywhere on the page paints a retired colour, `<body>` included.
  */
 async function expectNoRetiredPalette(page: Page, route: string) {
   const found = await page.evaluate(() => {
@@ -159,3 +157,23 @@ test('/dashboard paints the §10 board in its signed-out state', async ({ page }
 
   await expectNoRetiredPalette(page, '/dashboard')
 })
+
+/**
+ * Issue #134: what shows below a page shorter than the screen. `<main>` is
+ * `min-h-screen` and paints nothing, so that area is the body's own ground, and
+ * the legacy dark shell filled it on all four of these.
+ */
+for (const route of ['/board', '/login', '/lostfound', '/this-page-does-not-exist']) {
+  test(`${route} has the §10 ground below its content, and a light footer`, async ({ page }) => {
+    await page.goto(route, { waitUntil: 'networkidle' })
+
+    expect((await styles(page.locator('body'), ['background-color']))['background-color']).toBe(GROUND)
+    expect((await styles(page.locator('main'), ['background-color']))['background-color'], '<main> lets it through').toBe('rgba(0, 0, 0, 0)')
+
+    const footer = page.locator('footer')
+    expect((await styles(footer, ['background-color']))['background-color']).toBe('rgb(255, 255, 255)')
+    expect((await styles(footer.getByRole('heading').first(), ['color'])).color, 'footer headings are ink').toBe(INK)
+
+    await expectNoRetiredPalette(page, route)
+  })
+}
