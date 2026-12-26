@@ -7205,3 +7205,29 @@ The live account-deletion test runs in CI on this entry's own pull request, and 
 The owner chose to publish the write-up that D-75 and the `0025` header point at, which existed on one machine only. The text is unchanged apart from a note at the top saying how it ended. It was checked for credentials: it has none, and both project refs in it were already in this repo. The exposure it describes was closed on production on 2026-09-03 (D-76, D-77).
 
 **Status:** DONE.
+
+---
+
+## D-118 — Audit records and cancelled recurring rides are deleted after 12 months. Closes D-110's open point. Issue #144
+
+**Date:** 2026-12-26
+**Scope:** `supabase/migrations/0036_audit_and_recurring_retention.sql`, `supabase/operations/2026-12-26-schedule-retention-sweeps.sql`, `tests/retention-sweeps.test.mjs`.
+
+### Decision
+
+The owner decided on 2026-12-26:
+
+- `audit_events` rows are deleted 12 months after `created_at`. Actor ids stay on the row until then; nothing is anonymised earlier. This replaces "12 months with identities removed".
+- A recurring ride is deleted, with its skipped dates, 12 months after it was cancelled. Active and paused ones are never deleted, whatever their age. That includes an active one whose end date has passed, because nothing cancels it.
+
+`0036` implements both as sweeps no client role can call, and the retention schedule file runs them daily.
+
+**The audit exception.** `audit_events` stays append-only for 12 months. After that a row may be deleted, never updated.
+
+**Offers outlive the recurring ride that made them.** Deleting it only clears their link, and each offer keeps its own 12 months under D-110.
+
+### Evidence
+
+All 36 migrations were run in order on a throwaway in-process Postgres 19 (PGlite), and both sweeps were exercised on rows either side of the limit. `tests/retention-sweeps.test.mjs` holds the periods, states and guard. No shared database was contacted.
+
+**Status:** PENDING. Closes when `0036` has been rehearsed on preview and applied to production, the schedule has run there, and `cron.job_run_details` shows each job `succeeded`.
