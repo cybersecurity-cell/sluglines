@@ -126,6 +126,11 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       { term: 'Supabase', detail: 'Runs our database and sign-in. It holds what we store about you, including your phone number.' },
       { term: 'Twilio', detail: 'Sends the sign-in text. It gets your phone number and the code.' },
       {
+        term: 'Cloudflare',
+        detail:
+          'Runs the security check when you sign in, if it’s switched on. It gets your IP address and browser details, not the phone number you type.',
+      },
+      {
         term: 'Vercel',
         detail: 'Hosts the site. Everything you send us passes through it, and it keeps technical logs.',
       },

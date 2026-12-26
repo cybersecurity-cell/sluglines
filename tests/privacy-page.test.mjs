@@ -71,6 +71,13 @@ assert.match(read('src/lib/api/durable-rate-limit.ts'), /p_key: hashKey\(key\)/,
 assert.match(detail('collect', 'Cookies'), /up to 10 minutes/)
 assert.match(read('src/lib/domain/auth-return.ts'), /OTP_PHONE_COOKIE_MAX_AGE_SECONDS = 10 \* 60/, 'the sign-in cookie lasts 10 minutes')
 
+// --- the sign-in security check (#120) ---------------------------------------------
+assert.match(detail('services', 'Cloudflare'), /if it’s switched on\. It gets your IP address and browser details, not the phone number you type/)
+const turnstile = stripComments(read('src/lib/turnstile.ts'))
+assert.match(turnstile, /https:\/\/challenges\.cloudflare\.com\//, 'the browser loads the check from Cloudflare')
+assert.doesNotMatch(turnstile, /phone/i, 'the phone number is never handed to the check')
+assert.match(read('src/components/TurnstileWidget.tsx'), /if \(TURNSTILE_SITE_KEY === ''\) return null/, 'no key, no check')
+
 // --- who sees a ride --------------------------------------------------------------
 assert.match(detail('who-sees', 'Any signed-in member'), /Open ride posts/)
 assert.match(migrations, /or state in \('OPEN', 'PARTIALLY_RESERVED'\)/, 'open posts are visible to every signed-in member')
