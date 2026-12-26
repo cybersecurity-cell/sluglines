@@ -46,6 +46,7 @@ const AUTHENTICATED = [
   'src/components/FastBoard.tsx',
   'src/components/CheckOutButton.tsx',
   'src/components/SignInUnavailable.tsx',
+  'src/components/TurnstileWidget.tsx',
 ]
 
 const source = Object.fromEntries(AUTHENTICATED.map((file) => [file, read(file)]))
@@ -111,9 +112,14 @@ for (const [file, text] of Object.entries(code)) {
 
 // Ink and accent, in every file that carries text or a control of its own.
 // `CheckOutButton` is a dark-ground button and `SignInUnavailable` is the red
-// failure state; neither paints ink or accent, which is why they are excluded
+// failure state; neither paints ink or accent. `TurnstileWidget` is an accent
+// link on slate text with no ink of its own. That is why they are excluded
 // by name rather than by a loop that quietly skips them.
-const NO_INK_OR_ACCENT = ['src/components/CheckOutButton.tsx', 'src/components/SignInUnavailable.tsx']
+const NO_INK_OR_ACCENT = [
+  'src/components/CheckOutButton.tsx',
+  'src/components/SignInUnavailable.tsx',
+  'src/components/TurnstileWidget.tsx',
+]
 for (const file of AUTHENTICATED.filter((name) => !NO_INK_OR_ACCENT.includes(name))) {
   assert.match(source[file], /#17202A/, `${file}: missing the §10 ink`)
   assert.match(source[file], /#2E7D46|#1F5C33|#245F37/i, `${file}: missing the §10 highway-green accent`)
