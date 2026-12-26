@@ -6892,3 +6892,22 @@ This uses the README's stale-comment exception: comments only, no statement chan
 D-68, D-69 and D-70 each record that no database had run `0011` when its seed rows were added. Those rows were committed on 2026-09-02 (`769906c`, `6d22fab`, `00baa44`), before the preview apply was recorded (`09c0d4e`, D-75). No database was contacted.
 
 **Status:** DONE.
+
+---
+
+## D-105 — The stale production-exposure comment in `0025` is corrected. Follows D-104
+
+**Date:** 2026-12-25
+**Scope:** one header comment in `0025_lock_down_definer_functions.sql`.
+
+### Decision
+
+The SCOPE comment still said seven functions from `0001`–`0003` "are a live production exposure today" and treated `0011`–`0024` as not yet shipped. Neither has been true since 2026-09-03. The comment now says that was the position when the file was written, and names the entries that closed it.
+
+This uses the README's stale-comment exception: comments only, no statement changed, statement count unmoved. No test is added: the harness cannot tell a dated claim in prose from a current one.
+
+### Evidence
+
+D-76 records the seven functions revoked on production, probed before and after. D-77 records `0011`–`0025` applied there and 0 of 18 functions callable by `anon` or `authenticated`. This change rests on those entries; no database was contacted.
+
+**Status:** DONE.
