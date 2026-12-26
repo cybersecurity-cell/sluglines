@@ -6871,3 +6871,24 @@ This uses the README's stale-comment exception: comments only, no statement chan
 The preview status rests on D-100 and commit `e9230a0`, not on this change. No database was contacted. Production has not run `0026`–`0031`; `0025` remains its highest migration.
 
 **Status:** DONE.
+
+---
+
+## D-104 — The stale status sentence in `0011` is corrected. Follows D-103
+
+**Date:** 2026-12-25
+**Scope:** one header comment in `0011_agent_traces_and_kill_switches.sql`; `tests/sql-migration-harness.test.mjs`.
+
+### Decision
+
+`0011` has been `APPLIED: production` since D-77, but a sentence in its header comment still said `APPLIED: preview` and that the file was not yet a record of what a real database ran. The sentence keeps its reason for the seed rows and leaves the status to the header. This closes the gap D-103 left open.
+
+The harness also fails if a migration says "this file is APPLIED" or "this migration is APPLIED" in a sentence. Other wordings are not caught.
+
+This uses the README's stale-comment exception: comments only, no statement changed, statement count unmoved.
+
+### Evidence
+
+D-68, D-69 and D-70 each record that no database had run `0011` when its seed rows were added. Those rows were committed on 2026-09-02 (`769906c`, `6d22fab`, `00baa44`), before the preview apply was recorded (`09c0d4e`, D-75). No database was contacted.
+
+**Status:** DONE.
