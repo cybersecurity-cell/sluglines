@@ -181,7 +181,7 @@ try {
   const directivesNaming = () =>
     contentSecurityPolicy()
       .split('; ')
-      .filter((directive) => directive.includes('challenges.cloudflare.com'))
+      .filter((directive) => directive.split(' ').some((source) => source === 'https://challenges.cloudflare.com'))
 
   delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   assert.deepEqual(directivesNaming(), [], 'no key: the policy is unchanged')
