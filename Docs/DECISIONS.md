@@ -6825,3 +6825,30 @@ Loading each built route's server entry in a fresh process: `/` was the only `fo
 Prerendering `/` instead: its counts are read per request on purpose (§8 M1).
 
 **Status:** PENDING. Closes when the home page has been seen working at the deployed URL.
+
+---
+
+## D-102 — `src/middleware.ts` becomes `src/proxy.ts`, which moves it from the Edge runtime to Node.js. Issue #144
+
+**Date:** 2026-12-25
+**Scope:** `src/proxy.ts` (renamed from `src/middleware.ts`), its tests, and comments that name it. One bullet of #144.
+
+### Decision
+
+Next 16 deprecates the `middleware` file convention and warns on every build. The file and its export are renamed to `proxy`; the matcher, the redirect policy and the robots guard are unchanged.
+
+This is not only a rename. `middleware` built for the Edge runtime; `proxy` always runs on Node.js and Next does not allow configuring it. Nothing in this file uses an Edge-only API. Next's guide says to keep `middleware` only where Edge is required.
+
+### Evidence
+
+1,033 paths (the legacy inventory, its internal links, and edge cases) were requested under three `Host` values against a local production build before and after: 3,099 responses compared on status, `Location`, `X-Robots-Tag`, content type and page title, with no differences. `tests/legacy-redirects.test.mjs` now runs the matcher against sample paths, and the browser suite checks the 301 status and the robots header on served responses.
+
+### What this does not show
+
+Latency on Vercel. The proxy runs before every page, so its response times are compared on the production deployment after merge.
+
+### Rejected
+
+Staying on `middleware`: it works today, but the convention is deprecated and nothing here needs Edge.
+
+**Status:** PENDING. Closes when the redirects and the 410 page have been seen working at the deployed URL.

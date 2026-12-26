@@ -1,7 +1,7 @@
 /**
  * The 410 endpoint behind the §8 M1 branded gone-page.
  *
- * `src/middleware.ts` rewrites dead legacy paths here, so the visitor keeps the
+ * `src/proxy.ts` rewrites dead legacy paths here, so the visitor keeps the
  * URL they typed and the response carries the status that URL deserves. A Route
  * Handler is used because it is the only App Router primitive that can set an
  * arbitrary status; see `src/lib/gone-page.ts` for why the document is a string.

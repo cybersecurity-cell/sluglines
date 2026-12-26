@@ -13,18 +13,18 @@
  *     rewrite rather than a redirect so the dead URL stays in the address bar
  *     and in the crawler's log — a 302-to-a-410 would be two lies in a row.
  *
- * The matcher excludes `_next`, `/api` and static asset extensions: middleware
+ * The matcher excludes `_next`, `/api` and static asset extensions: a proxy
  * that runs on every asset request is a latency tax on the public LCP budget
  * (§10: <2.0s throttled 4G) for no decision it could make. `.php` is
  * deliberately **not** excluded — `/wp-login.php` is one of the dead WordPress
  * endpoints the policy answers.
  *
  * It also carries the `X-Robots-Tag` guard from `@/lib/robots-guard` — see
- * that file for why. It rides along on every response this middleware
+ * that file for why. It rides along on every response this proxy
  * produces, redirects and the 410 rewrite included. One hop it cannot reach:
  * a legacy path with WordPress's trailing slash gets Next's own 308
  * slash-canonicalisation first (`trailingSlash: false`, see
- * `scripts/verify-legacy-routes.mjs`), which answers before this middleware
+ * `scripts/verify-legacy-routes.mjs`), which answers before this proxy
  * runs. The second hop, the one this policy actually targets, still carries
  * the header.
  */
@@ -42,7 +42,7 @@ function withRobotsGuard(response: NextResponse, rawHost: string | null) {
   return response
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const rawHost = request.headers.get('host')
   const disposition = classifyLegacyPath(request.nextUrl.pathname)
 
