@@ -119,7 +119,9 @@ assert.match(leaderboardCode, /unique \(offer_id, member_id\)/i, 'completed_ride
 console.log('leaderboard-dashboard-schema (0023 tables): all assertions passed')
 
 // -----------------------------------------------------------------------------
-// 0023 -- the six functions: two client-callable, four internal.
+// 0023 -- the five functions: two granted to clients, three internal. This is
+// what 0023 itself says; 0032 later takes get_leaderboard's grant away, which
+// the last section of this file checks.
 // -----------------------------------------------------------------------------
 const LEADERBOARD_CLIENT_ENTRY_POINTS = ['public.get_leaderboard', 'public.set_app_setting']
 const LEADERBOARD_INTERNAL_FUNCTIONS = [
@@ -281,3 +283,48 @@ assert.equal(/moderation_reports/i.test(dashboardCode), false, '0024 must not re
 assert.equal(/is_moderator\s*\(\s*\)/i.test(dashboardCode.replace(/caller_is_moderator/gi, '')), false)
 
 console.log('leaderboard-dashboard-schema (0024): all assertions passed')
+
+// -----------------------------------------------------------------------------
+// 0032 -- the leaderboard is cut (#143, sec.15 Q6). Judged on the grants left
+// after the WHOLE sequence, not on 0032's text alone, so a later migration that
+// re-grants get_leaderboard fails here too.
+// -----------------------------------------------------------------------------
+function clientRolesWithExecute(fn) {
+  let roles = null
+  for (const s of migrations.flatMap((m) => m.statements)) {
+    if (s.fn !== fn) continue
+    // A new function starts executable by PUBLIC (Postgres) and by anon and
+    // authenticated (Supabase default privileges, D-74). `create or replace` on
+    // an existing one keeps its grants.
+    if (s.kind === 'create_function') roles ??= new Set(['public', 'anon', 'authenticated'])
+    if (s.kind === 'revoke_function') for (const role of s.roles) roles.delete(role)
+    if (s.kind === 'grant_function') for (const role of s.roles) roles.add(role)
+  }
+  assert.ok(roles, `${fn} must be created somewhere in the sequence`)
+  return [...roles].filter((role) => ['public', 'anon', 'authenticated'].includes(role)).sort()
+}
+
+assert.deepEqual(
+  clientRolesWithExecute('public.get_leaderboard'),
+  [],
+  'the leaderboard is cut: no client role may execute get_leaderboard'
+)
+
+// Ride history and the dashboard keep exactly the access they had.
+assert.deepEqual(clientRolesWithExecute('public.get_dashboard_summary'), ['authenticated'])
+assert.deepEqual(clientRolesWithExecute('public.set_app_setting'), ['authenticated'])
+for (const internal of ['public.record_completed_ride', 'public.record_completed_rides_sweep']) {
+  assert.deepEqual(clientRolesWithExecute(internal), [], `${internal} must stay internal`)
+}
+assert.equal(/get_leaderboard/i.test(dashboardBody), false, 'get_dashboard_summary must not depend on get_leaderboard')
+
+// The exact signature matters: sql-lint ignores argument lists, and Postgres
+// errors on a revoke naming an overload that does not exist.
+const cut = migrations.find((m) => m.file === '0032_cut_leaderboard_client_access.sql')
+assert.deepEqual(
+  cut?.statements.map((s) => s.flat),
+  ['revoke all on function public.get_leaderboard(uuid) from public, anon, authenticated'],
+  '0032 must be that one revoke and nothing else'
+)
+
+console.log('leaderboard-dashboard-schema (0032): all assertions passed')
