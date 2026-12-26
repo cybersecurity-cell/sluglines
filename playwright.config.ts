@@ -16,7 +16,7 @@ import { defineConfig, devices } from '@playwright/test'
  * WHY IT RUNS AGAINST A BUILT APP
  * ---------------------------------------------------------------------------
  * `next start`, not `next dev`. Hydration errors, the `dynamic`/`revalidate`
- * settings on the API routes, and the middleware matcher all behave differently
+ * settings on the API routes, and the proxy matcher all behave differently
  * in dev, and the whole point of a browser test here is to see what a commuter
  * sees. The `webServer` block builds first unless a server is already listening.
  *

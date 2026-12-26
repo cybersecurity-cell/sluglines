@@ -3,7 +3,7 @@
 // exactly the mapped status and target".
 //
 // This asserts the *decision*, not the transport: `classifyLegacyPath` is what
-// `src/middleware.ts` applies, and it is pure, so every inventory route can be
+// `src/proxy.ts` applies, and it is pure, so every inventory route can be
 // classified here without a server. The transport is one `NextResponse` call
 // per branch and is asserted structurally at the bottom.
 
@@ -227,17 +227,32 @@ for (const pair of GONE_CONTRAST_PAIRS) {
 
 // --- transport --------------------------------------------------------------
 
-const middleware = fs.readFileSync(path.join(root, 'src/middleware.ts'), 'utf8')
+// Next runs exactly one of these files, by name. The old name still works but is
+// deprecated, and having both fails the build.
+assert.equal(fs.existsSync(path.join(root, 'src/middleware.ts')), false, 'the deprecated middleware file is gone')
+const proxy = fs.readFileSync(path.join(root, 'src/proxy.ts'), 'utf8')
+assert.match(proxy, /^export function proxy\(request: NextRequest\)/m, 'Next looks the handler up by this name')
 
 // §8 is explicit that this must not be a `next.config` redirect, and the reason
 // is that config redirects cannot emit a 410.
 const nextConfig = fs.readFileSync(path.join(root, 'next.config.js'), 'utf8')
 assert.equal(/redirects\s*[(:]/.test(nextConfig), false, '§8 M1: no next.config redirects')
 
-assert.match(middleware, /NextResponse\.redirect\(/)
-assert.match(middleware, /NextResponse\.rewrite\(/, 'the 410 keeps the requested URL')
-assert.match(middleware, /classifyLegacyPath/)
-assert.equal(/matcher/.test(middleware), true)
+assert.match(proxy, /NextResponse\.redirect\(/)
+assert.match(proxy, /NextResponse\.rewrite\(/, 'the 410 keeps the requested URL')
+assert.match(proxy, /classifyLegacyPath/)
+// The matcher decides which paths the policy ever sees, so it is run, not just
+// found: a path it wrongly excludes would keep its old 200.
+const matcherLiteral = /^\s*matcher: \[\s*'(.+)',\s*\],/m.exec(proxy)
+assert.ok(matcherLiteral, 'src/proxy.ts must export one literal matcher')
+const matcher = new RegExp(`^${JSON.parse(`"${matcherLiteral[1]}"`)}$`)
+
+for (const pathname of ['/', '/wp-login.php', '/forum', '/slug_pickup/x', '/blog/x', '/spots/Horner-Rd']) {
+  assert.equal(matcher.test(pathname), true, `the proxy must run on ${pathname}`)
+}
+for (const pathname of ['/_next/static/a.js', '/api/health', '/gone', '/favicon.ico', '/images/a.png', '/robots.txt']) {
+  assert.equal(matcher.test(pathname), false, `the proxy must not run on ${pathname}`)
+}
 
 const goneRoute = fs.readFileSync(path.join(root, 'src/app/gone/route.ts'), 'utf8')
 assert.match(goneRoute, /status:\s*GONE/)
