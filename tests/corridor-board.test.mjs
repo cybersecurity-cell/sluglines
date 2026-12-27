@@ -343,6 +343,15 @@ assert.match(postForm, /const windowInvalid =/, 'end-after-start is checked clie
 assert.match(postForm, /disabled=\{pending \|\| windowInvalid\}/, 'and blocks the submit')
 assert.match(postForm, /min=\{toLocalInputValue\(new Date\(\)\)\}/, 'the start cannot be in the past')
 
+// #203: the confirmation said "on the board below" — true when the form sat
+// above the offers, false from #140 onward, which moved the open list above it.
+// Nothing is below that message but the footer. The direction it now names is
+// only correct because of the page order asserted above ("Yours" above the open
+// list, both above the post form), so the two belong in the same file: a future
+// reordering fails there, and this says what the copy then owes.
+assert.match(postForm, /now on the board above, under Yours\./, 'the confirmation points up the page, at the board')
+assert.equal(/board below/.test(postForm), false, 'and never down it, at the footer (#203)')
+
 // After "Reserved." the rider is told what happens next.
 const reserveButton = fs.readFileSync(path.join(root, 'src/components/ReserveSeatButton.tsx'), 'utf8')
 assert.match(reserveButton, /Reserved\. The driver confirms before the window/, 'the rider learns what happens next')

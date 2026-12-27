@@ -10,14 +10,103 @@ import { sanitizeLegacyHtml, type SanitizedNode } from './legacy-html.ts'
 const SIGN_IN_PATH = '/login'
 
 /**
- * Images on `/app` (and its copy, `/mobile-app`) that the archive marked as
- * decorative with `alt=""` and are not. Written from looking at each picture.
+ * `alt` for archived images, keyed by the `src` the archive records.
+ *
+ * **Every entry was written from looking at the picture.** Nothing here is
+ * inferred from a filename, a headline or the surrounding prose — an image this
+ * session could not see is absent from this table on purpose, and the images
+ * that remain undescribed are listed in `Docs/DECISIONS.md` D-122 as owner-gated
+ * work rather than filled with a plausible guess.
+ *
+ * The first three are `/app` and its copy `/mobile-app` (issue #141): images the
+ * archive marked decorative with `alt=""` that are not. The rest are issue #210:
+ * images on the other served archived pages that carry no `alt` at all.
+ *
+ * WHERE THE PICTURES CAME FROM
+ * ---------------------------------------------------------------------------
+ * `Docs/asset-register.md` names a read-only research archive at
+ * `C:\Users\kalai\OneDrive\Sluglines`; its `Migration/wp-content/.../uploads`
+ * tree is the WordPress media library of the old site, so an image the archive
+ * serves from `/wp-content/uploads/<year>/<month>/` is in it under the same
+ * name. That is how most of these were read. Nothing is copied out of it — the
+ * register's rule is "never ship an image directly from the OneDrive archive
+ * path", and these are `alt` strings, not assets.
+ *
+ * `/images/flyer-map.png` is the one identification that is not a filename
+ * match: the uploads tree holds `2019/05/flyer_map.png`, and it is the same
+ * picture — uploaded the month the shutdown it diagrams began, and naming the
+ * same six pickup points, in the same order, that `/metro-shutdown-2019`'s own
+ * prose lists. The page corroborates the image.
  */
 const DESCRIBED_IMAGES: Record<string, string> = {
   'https://sluglines.com/images/android-605x1024.png':
     'Home screen of the Sluglines app on an Android phone: a search box and a “Tap to check in” button',
   'https://sluglines.com/images/android-link-300x122.png': 'Get it on Google Play',
   'https://sluglines.com/images/iphone-link-300x122.png': 'Available on the App Store',
+
+  'https://sluglines.com/wp-content/uploads/2014/09/Regular-2BLanes.jpg':
+    'Rush-hour traffic at dusk, stopped bumper to bumper in the regular lanes while the barrier-separated lanes alongside carry only a few cars',
+  'https://sluglines.com/wp-content/uploads/2013/06/Sluglines-2Bdot-2Bcom-300x154.jpg':
+    'Screenshot of the sluglines.com map: a From and To search panel beside a map of the Washington, D.C. region covered in red pins, with a legend for slug lines and parking lots',
+  'https://sluglines.com/wp-content/uploads/2015/10/Pope-300x218.png':
+    '“Following the Papal Visit, September 22-24, 2015” information sheet: a photograph of Pope Francis waving beside two maps of central Washington marked with event locations and street closures',
+  'https://sluglines.com/wp-content/uploads/2018/09/I-66-Tolls-09052018-0830-600x400.jpg':
+    'Overhead toll sign on I-66 east showing $15.25 to Washington Boulevard and $46.75 to Washington, with “HOV 2+ NO TOLL” beneath',
+  'https://sluglines.com/wp-content/uploads/2014/09/I-95-2BHOT-2BLanes.jpg':
+    'Overhead highway sign at sunset reading “Express lanes open in December”, under an E-ZPass Express Only panel and above a half-mile marker',
+  'https://sluglines.com/wp-content/uploads/2014/09/Clean-2BFuel-2Bplate-2B2006.gif':
+    'A Virginia “Clean Special Fuel” licence plate, reading 9999CF',
+  'https://sluglines.com/wp-content/uploads/2019/12/Vienna-Metro-Station-scaled.jpeg':
+    'The Metro pylon at Vienna/Fairfax-GMU station, with the covered walkway to the platform behind it',
+  'https://sluglines.com/wp-content/uploads/2020/03/DC-Metro.jpg':
+    'Close-up of a Metro station pylon: a large white “M” above an orange stripe, against an overcast sky',
+  'https://sluglines.com/wp-content/uploads/2014/11/Staffordboro_Boulevard_Park_Ride_Map-232x300.jpg':
+    'VDOT plan titled “Staffordboro Boulevard (Route 684) Commuter Lot Expansion”: an aerial view of the lot with the expansion areas outlined in colour, and a legend',
+  'https://sluglines.com/wp-content/uploads/2015/11/PRTC-262x300.jpg':
+    'PRTC diagram “Routes Serving Mark Center”: the Dale City and Lake Ridge OmniRide routes running up the I-95 express lanes past their commuter-lot stops, with one-way fares of $8.30 cash or $6.20 SmarTrip',
+  'https://sluglines.com/wp-content/uploads/2016/01/IMG_1255-300x225.jpg':
+    'The sun low behind a stack of highway overpasses, photographed from a car in traffic',
+  'https://sluglines.com/wp-content/uploads/2018/01/Vienna-2BSlug-2BLInes-300x225.jpg':
+    'A small group of commuters waiting beside a sign post on the sidewalk at the Vienna slug line',
+  'https://sluglines.com/wp-content/uploads/2019/11/Potomac-Neabsco-Mills-Commuter-Garage.jpg':
+    'Map marking the site of the Potomac/Neabsco Mills commuter garage beside the I-95 express lanes, off Opitz Boulevard near the Sentara Northern Virginia Medical Center',
+  'https://sluglines.com/wp-content/uploads/2019/12/National-Christmas-Tree-Lighting-scaled.jpg':
+    'The National Christmas Tree lit at night, ringed by smaller lit trees',
+  'https://sluglines.com/images/petition/New-PRTC-OmniRide-Double-Deck-Bus-600x400.jpg':
+    'A blue OmniRide double-decker bus seen from the side, lettered omniride.com and (703) 730-6664',
+  'https://sluglines.com/wp-content/uploads/2016/05/3.-2Bwheels-2Bstripped-2B-2BMar-2B3-2B2016-300x225.jpg':
+    'A white sedan in a commuter lot, propped on blocks with all four wheels stolen',
+  'https://sluglines.com/wp-content/uploads/2016/05/Telegraph-2BRd.-2BCommuter-2BLot-2B-2BMay-2B18-252C-2B2016-300x235.jpg':
+    'A dark sports coupe in a commuter lot, resting on blocks with its wheels stolen',
+  'https://sluglines.com/wp-content/uploads/2015/10/parking-2Blot-2Bsurveillance-2Bcamera-196x300.jpg':
+    'A trailer-mounted surveillance camera raised on a tall mast at the Horner Road parking lot',
+  'https://sluglines.com/wp-content/uploads/2019/12/I-95-Southbound-Auxiliary-Lane-Project--scaled.jpg':
+    'Traffic on I-95 approaching Exit 160 for Route 123 north to Occoquan and Lake Ridge, under a “Lane ends 1500 feet” warning sign',
+  'https://sluglines.com/images/flyer-map.png':
+    'Diagram of the shutdown sluglines: morning and afternoon pickup points at Franconia-Springfield Metro Kiss & Ride, Van Dorn Street Kiss & Ride and Landmark Mall, running up the I-95 and I-395 HOV lanes to L’Enfant Plaza, 14th and Madison Avenue, and 19th and F Street',
+
+  // Read from the live WordPress site, which still serves its own `/images/`.
+  'https://sluglines.com/images/media-news-image/Metro_safe_image.jpg':
+    'SafeTrack notices on a closed Metro station gate, in English and Spanish: “Station closed. Free shuttle buses available.”',
+  'https://sluglines.com/images/Franconia-Springfield.jpg':
+    'Inside a parking garage, with a label marking where slug lines to DC form',
+  'https://sluglines.com/images/Landmark-Mall.jpg':
+    'A DASH bus at the Landmark Mall bus shelter, with a label marking the curb across from it where slug lines to DC form',
+  'https://sluglines.com/images/Van-Dorn-St.jpg':
+    'A roadside sidewalk with a label reading “Sluglines to DC (riders line up next to the fire hydrant)”',
+  'https://sluglines.com/images/petition/New-Traffic-Pattern-at-the-Pentagon-South-Parking-Lot-600x400.png':
+    'Two maps of the new traffic pattern at Pentagon South Parking from January 22nd, morning and afternoon rush hour, captioned “Expect traffic congestion. No impact on slug pickup locations.”',
+
+  // The archive marked these four decorative with `alt=""`. Each is the only
+  // content of a link, so the link had no name.
+  'https://sluglines.com/wp-content/uploads/2019/05/Pentagon-Sluglines.jpg':
+    'Table of vehicles and slugs leaving the Pentagon from 3 to 6 PM on eight slug lines, totalling 1,240 vehicles and 2,455 slugs. Horner Road/Potomac Mills is the busiest, with 315 vehicles and 600 slugs.',
+  'https://sluglines.com/wp-content/uploads/2018/07/Rosslyn-Slug-Pickup-Sign.jpg':
+    'Slug pickup signs for Fredericksburg Route 3 and Stafford on North Moore Street in Rosslyn, with one person waiting',
+  'https://sluglines.com/wp-content/uploads/2018/07/Mark-Center-Slug-Pickup-Sign.jpg':
+    'A white post with a sign reading “Slug line here”, circled, beside a building at Mark Center',
+  'https://sluglines.com/wp-content/uploads/2018/07/Stafford-Slug-Pickup-Sign.jpg':
+    'A green sign reading “Pentagon - NOVA” in a commuter parking lot',
 }
 
 /**

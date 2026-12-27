@@ -1,7 +1,9 @@
 -- =============================================================================
 -- 0036_audit_and_recurring_retention.sql
 --
--- APPLIED: no
+-- APPLIED: preview
+-- TARGET:  Preview branch phase-3-4-staging (project ref xqonrogwwytkmqfinszp), applied
+--          2026-12-27 (D-123). Not applied to production.
 --
 -- Two more retention periods the owner decided for issue #144, as two sweeps in
 -- the shape of 0033's. Once a scheduler calls them THEY DELETE DATA PERMANENTLY.
