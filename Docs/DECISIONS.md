@@ -7325,3 +7325,29 @@ The issue's three steps were run on a throwaway Postgres 16 with every migration
 
 **Status:** PENDING. Closes when `0037` is applied to preview and production.
 
+---
+
+## D-125 — `/api/health` reads every scheduled job, and run history is kept 14 days. Issues #194, #195
+
+**Date:** 2026-12-27
+**Scope:** `supabase/migrations/0038_scheduled_job_health_all_jobs.sql`, `supabase/operations/2026-12-27-schedule-job-history-purge.sql`, `src/lib/domain/scheduled-jobs.ts`, `tests/scheduled-jobs.test.mjs`.
+
+### Decision
+
+- The reader names all fourteen jobs and returns each one's latest finished run, found through the primary key instead of by sorting the job's history.
+- Each job has its own stale limit.
+- A job counts as missing only once its schedule file says `APPLIED: production`. Until then it is reported if present. This keeps `scheduledJobs.healthy` true between this merge and the schedules being run.
+- A daily job deletes run history older than 14 days.
+
+### Evidence
+
+- On 2026-12-27 the production health endpoint reported a statement timeout reading the jobs on one request in four.
+- On a throwaway Postgres 16 with `pg_cron` and 260,000 history rows, the reader took 65 ms at `0008` and 1 ms at `0038`. All three schedule files ran, the reader returned fourteen jobs, and the purge left 14 days.
+
+Production's own table size is not known, because no session reads that database.
+
+### Consequence
+
+A daily job reads as `never-run`, and so unhealthy, from the moment it is scheduled until its first run, up to a day later. The 200/503 status does not depend on it.
+
+**Status:** PENDING. Closes when `0038` and the purge schedule are on production and `/api/health` shows the purge `succeeded`.

@@ -1,13 +1,13 @@
 /**
- * `lib/domain/scheduled-jobs.ts` — reading the state of the two sweeps that
- * rev. 5.3 §6 specifies, for `/api/health` (issues #21 and #46).
+ * `lib/domain/scheduled-jobs.ts` — reading the state of the scheduled
+ * jobs, for `/api/health` (issues #21, #46 and #194).
  *
  * `0001` created `sweep_expired_presence()` and `0002` created
  * `offer_expire_sweep()`, and both files said, correctly, that scheduling them
  * was not a migration's job. Nothing then scheduled them, so until 2026-08-22
  * neither had ever run — and because neither is granted to any client role, the
  * absence was invisible from the application. `0008` adds the reader this module
- * calls; `supabase/operations/2026-08-22-schedule-sweeps.sql` adds the schedule.
+ * calls (`0038` widens it); `supabase/operations/2026-08-22-schedule-sweeps.sql` adds the schedule.
  *
  * WHAT THIS MODULE IS FOR
  * ---------------------------------------------------------------------------
@@ -26,26 +26,45 @@
 /** The `0008` reader. The name is the contract with that migration. */
 export const SCHEDULED_JOB_HEALTH_FUNCTION = 'get_scheduled_job_health'
 
-/**
- * The jobs that are supposed to exist. Named here rather than inferred from
- * whatever the database happens to return, so that a sweep silently
- * *disappearing* from the schedule is detectable — an inferred list would just
- * get shorter and still look healthy.
- */
-export const EXPECTED_SWEEP_JOBS = ['offer_expire_sweep', 'sweep_expired_presence'] as const
+const MINUTE = 60 * 1000
+const DAY = 24 * 60 * MINUTE
 
 /**
- * How long after its last run a sweep is called stale.
+ * Every job the reader reports, and how long after its last run it is stale.
  *
- * The schedules are 1 minute (`offer_expire_sweep`) and 5 minutes
- * (`sweep_expired_presence`), so 15 minutes is several missed runs of the slower
- * one rather than a single blip — this flag should mean "the scheduler has
- * stopped", not "a run was skipped while the database was busy". Parsing the
- * cron expression to derive a per-job threshold was considered and rejected: a
- * cron parser is a lot of surface for a monitor, and the failure it would catch
- * sooner is one this flag still catches.
+ * One limit for all of them would misreport: 15 minutes calls an hourly job stale
+ * for most of every hour (issue #194). Each limit is several missed runs, so it
+ * means "the scheduler has stopped", not "a run was skipped". The frequent jobs
+ * keep the original 15 minutes. The limits are written out because deriving them
+ * would need a cron parser; the test checks them against the schedule files.
  */
-export const SWEEP_STALE_AFTER_MS = 15 * 60 * 1000
+export const SWEEP_STALE_AFTER_MS: Readonly<Record<string, number>> = {
+  offer_expire_sweep: 15 * MINUTE,
+  promote_waitlist_sweep: 15 * MINUTE,
+  sweep_expired_presence: 15 * MINUTE,
+  expire_stale_incidents: 15 * MINUTE,
+  record_completed_rides_sweep: 15 * MINUTE,
+  instantiate_recurring_offers: 45 * MINUTE,
+  expire_stale_lostfound_items: 180 * MINUTE,
+  purge_job_run_history: 2 * DAY,
+  sweep_agent_trace_retention: 2 * DAY,
+  sweep_incident_retention: 2 * DAY,
+  sweep_lostfound_retention: 2 * DAY,
+  sweep_ride_retention: 2 * DAY,
+  sweep_recurring_offer_retention: 2 * DAY,
+  sweep_audit_event_retention: 2 * DAY,
+}
+
+/**
+ * The jobs that are supposed to exist: the ones an applied file in
+ * `supabase/operations/` schedules. Named here rather than inferred from whatever
+ * the database returns, so that a sweep silently *disappearing* is detectable.
+ *
+ * The others in the table above are reported once scheduled, but not missed until
+ * then. Add them here in the change that marks their file `APPLIED: production`;
+ * the test fails if this list and those headers disagree.
+ */
+export const EXPECTED_SWEEP_JOBS = ['offer_expire_sweep', 'sweep_expired_presence'] as const
 
 /** One row of `public.get_scheduled_job_health()`. */
 export interface ScheduledJobRow {
@@ -90,7 +109,8 @@ function classify(row: ScheduledJobRow, nowMs: number): ScheduledJobState {
   if (Number.isNaN(ranAtMs)) return 'never-run'
 
   if (row.last_status !== null && row.last_status !== 'succeeded') return 'failing'
-  if (nowMs - ranAtMs > SWEEP_STALE_AFTER_MS) return 'stale'
+  // A job this table does not know has no limit to be judged by, so it is not `ok`.
+  if (!(nowMs - ranAtMs <= SWEEP_STALE_AFTER_MS[row.job_name])) return 'stale'
   return 'ok'
 }
 
