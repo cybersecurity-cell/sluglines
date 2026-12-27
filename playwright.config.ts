@@ -40,9 +40,22 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${PORT}`
  *
  * Resolved by globbing rather than hard-coding a build number, so a rebuilt image
  * with a different one keeps working.
+ *
+ * The directory *inside* a build is not stable either, which is issue #192: older
+ * images lay the binary down at `chrome-linux/chrome`, current cloud session
+ * images at `chrome-linux64/chrome`. Looking for only the first meant the lookup
+ * came back empty on a machine that did have a usable Chromium, Playwright fell
+ * back to its own pinned build, and every spec failed with "Executable doesn't
+ * exist". So both layouts are tried, newest build first.
+ *
+ * CI is unaffected either way: it never sets PLAYWRIGHT_BROWSERS_PATH, so this
+ * returns undefined there and `npx playwright install` keeps owning the binary.
  */
-function preinstalledChromium(): string | undefined {
-  const root = process.env.PLAYWRIGHT_BROWSERS_PATH
+const CHROMIUM_LAYOUTS = ['chrome-linux', 'chrome-linux64']
+
+export function preinstalledChromium(
+  root: string | undefined = process.env.PLAYWRIGHT_BROWSERS_PATH
+): string | undefined {
   if (!root || !fs.existsSync(root)) return undefined
 
   const candidate = fs
@@ -50,7 +63,7 @@ function preinstalledChromium(): string | undefined {
     .filter((name) => /^chromium-\d+$/.test(name))
     .sort()
     .reverse()
-    .map((name) => `${root}/${name}/chrome-linux/chrome`)
+    .flatMap((name) => CHROMIUM_LAYOUTS.map((layout) => `${root}/${name}/${layout}/chrome`))
     .find((binary) => fs.existsSync(binary))
 
   return candidate

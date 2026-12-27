@@ -7253,3 +7253,101 @@ The owner applied `0026`–`0035` to production in order, one file at a time, wi
 The anonymous-execute gap in D-79 and the rider-cancels-the-ride defect in D-83 are closed on production, and members who have used the site can have their accounts deleted. `0036` is not applied anywhere. Neither `2026-12-26` schedule file is part of this apply.
 
 **Status:** DONE for the apply. The issues these migrations serve close when someone sees each one working on the deployed site.
+
+---
+
+## D-122 — 29 of the 43 undescribed archived images now have `alt`; the other 14 are third-party. Issue #210
+
+**Date:** 2026-12-27
+**Scope:** `src/lib/legacy-render.ts` (`DESCRIBED_IMAGES`), `tests/legacy-image-alt.test.mjs`.
+
+### Decision
+
+Issue #210 counted 43 images with no `alt` on 34 served archived pages. 29 now have one, each written from looking at the picture. The other 14 are left without, not guessed at. `alt=""` was rejected for them: it claims a picture is decorative, and these are lead photographs, maps and logos.
+
+Four more images, which the archive marked `alt=""`, also get text, because each is the only content of a link.
+
+### Evidence
+
+- 19 were read from the old site's WordPress uploads in the research archive that `Docs/asset-register.md` names.
+- `/images/flyer-map.png`, used on two pages, was read there as `2019/05/flyer_map.png` and checked against the live file.
+- 8, on 4 pages, are under the old site's `/images/`, and the four `alt=""` pictures are in its uploads. They were read from the live `sluglines.com`.
+
+Nothing was copied into this repo.
+
+### Consequence
+
+The 14 are hot-linked from news sites and other third parties, one per page. `BLOCKED` in the test lists them exactly, so it fails if another image loses its `alt`, or if one of these gains one and stays listed. Ten of them are the only content of a link, which still has no name.
+
+**Status:** DONE for the 29. PENDING for the 14, until someone who can see them writes a line each in `DESCRIBED_IMAGES`.
+
+---
+
+## D-123 — `0036` is applied to the preview branch, and both retention migrations are rehearsed there. Issue #144
+
+**Date:** 2026-12-27
+**Scope:** preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`); the header of `0036`; `supabase/migrations/README.md`.
+
+### Decision
+
+The owner authorised applying `0036` to preview. The header now says `APPLIED: preview`; no statement changes.
+
+### Evidence
+
+- **`0033`, before `0036` was applied:** rows a minute past each limit were deleted and rows a minute inside it were kept, for offers, incidents, lost-and-found items and AI messages. A four-year-old confirmed offer was kept, and a direct delete of recent ride history was refused.
+- **`0036`, after it was applied:** the same held for audit records and cancelled recurring rides. A five-year-old active recurring ride was kept. Deleting a recent audit record and updating any audit record were refused.
+- Neither `anon` nor `authenticated` can run any of the six sweeps.
+- Each rehearsal ran in one transaction on made-up rows and rolled back; none were left. The three function bodies on preview match the file.
+
+Preview has no `pg_cron`, so the schedule file has not run there. Production was not contacted.
+
+**Status:** DONE for preview. #144 stays open until production.
+
+---
+
+## D-124 — A waiting rider who already has a seat leaves the queue. Issue #196
+
+**Date:** 2026-12-27
+**Scope:** `supabase/migrations/0037_waitlist_skip_seated_riders.sql`, `tests/waitlist-eta-noshow-schema.test.mjs`.
+
+### Decision
+
+Before promoting anyone, `promote_from_waitlist` cancels the waitlist entries of riders who already hold a live seat on that offer. The sweep records a failed offer in `audit_events`, at most once an hour per offer.
+
+### Rejected
+
+- **Skipping the entry but keeping it active:** the rider would keep a place in a queue they no longer need, and be seated again ahead of others if they gave the seat up.
+- **Cancelling the entry inside `offer_reserve_seat`:** it has no defect of its own, and entries already stuck would stay stuck.
+
+### Evidence
+
+The issue's three steps were run on a throwaway Postgres 16 with every migration applied. At `0036` two sweeps promoted nobody and both entries stayed active. With `0037` the seated rider's entry was cancelled and the next rider got the seat. A forced failure was recorded once across two sweeps.
+
+**Status:** PENDING. Closes when `0037` is applied to preview and production.
+
+---
+
+## D-125 — `/api/health` reads every scheduled job, and run history is kept 14 days. Issues #194, #195
+
+**Date:** 2026-12-27
+**Scope:** `supabase/migrations/0038_scheduled_job_health_all_jobs.sql`, `supabase/operations/2026-12-27-schedule-job-history-purge.sql`, `src/lib/domain/scheduled-jobs.ts`, `tests/scheduled-jobs.test.mjs`.
+
+### Decision
+
+- The reader names all fourteen jobs and returns each one's latest finished run, found through the primary key instead of by sorting the job's history.
+- Each job has its own stale limit.
+- A job counts as missing only once its schedule file says `APPLIED: production`. Until then it is reported if present. This keeps `scheduledJobs.healthy` true between this merge and the schedules being run.
+- A daily job deletes run history older than 14 days.
+
+### Evidence
+
+- On 2026-12-27 the production health endpoint reported a statement timeout reading the jobs on one request in four.
+- On a throwaway Postgres 16 with `pg_cron` and 260,000 history rows, the reader took 65 ms at `0008` and 1 ms at `0038`. All three schedule files ran, the reader returned fourteen jobs, and the purge left 14 days.
+
+Production's own table size is not known, because no session reads that database.
+
+### Consequence
+
+A daily job reads as `never-run`, and so unhealthy, from the moment it is scheduled until its first run, up to a day later. The 200/503 status does not depend on it.
+
+**Status:** PENDING. Closes when `0038` and the purge schedule are on production and `/api/health` shows the purge `succeeded`.

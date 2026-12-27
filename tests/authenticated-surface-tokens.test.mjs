@@ -261,6 +261,30 @@ assert.match(code['src/components/PostSeatForm.tsx'], /min-h-\[44px\][^"']*bg-\[
 assert.match(code['src/components/ReserveSeatButton.tsx'], /min-h-\[44px\][^"']*bg-\[#2E7D46\]/, 'ReserveSeatButton: a 44px §10-accent button')
 assert.match(code['src/components/BoardActionButton.tsx'], /inline-flex min-h-\[44px\]/, 'BoardActionButton: 44px')
 
+// And `/board`'s two Retry controls, which the sweep above missed because they
+// are not submits: both were bare inline buttons inside the message they belong
+// to, so each inherited that message's line box and nothing else — 20px in
+// `PostSeatForm`'s `text-sm` alert and 16px in `ReserveSeatButton`'s `text-xs`
+// one, measured in Chromium at a 393px viewport for #203. That is the smallest
+// pair of targets on the authenticated surface, on the control a rider reaches
+// for when the signal drops at the curb, so they take §10's 44px rather than
+// WCAG 2.5.8's 24px floor.
+//
+// Anchored to `handleRetry` rather than to a class string anywhere in the file:
+// both components already carry a compliant 44px primary button, so an
+// unanchored `min-h-[44px]` match would keep passing with the retry back at
+// text height.
+for (const [file, lineBox] of [
+  ['src/components/PostSeatForm.tsx', '20px'],
+  ['src/components/ReserveSeatButton.tsx', '16px'],
+]) {
+  assert.match(
+    code[file],
+    /onClick=\{handleRetry\}[^>]*?className="[^"]*\binline-flex min-h-\[44px\] min-w-\[44px\] items-center\b/,
+    `${file}: the Retry control is a 44px target, not the ${lineBox} line of text it was (#203)`
+  )
+}
+
 // The dashboard's own controls: the checkout button and the panel's two
 // standalone links, which were `inline-block text-sm` — 20px.
 assert.match(

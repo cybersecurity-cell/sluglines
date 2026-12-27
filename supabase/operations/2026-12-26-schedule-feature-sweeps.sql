@@ -89,10 +89,10 @@
 -- that name. The name is unique PER ROLE, so run this as `postgres`, the role
 -- that owns the two D-46 jobs; another role would create a second set.
 --
--- WHAT THIS DOES NOT DO: /api/health will not show these jobs.
--- get_scheduled_job_health() (`0008`) returns only the two D-46 jobs by name, so
--- these five can neither turn it unhealthy nor be watched by it (issue #194). Use
--- the queries at the end of this file.
+-- ALSO APPLY 0037 AND 0038 FIRST, and run 2026-12-27-schedule-job-history-purge.sql.
+-- Nothing breaks without them, so the guard below does not insist. Without 0037 one
+-- rider can block an offer's waitlist (#196). Without 0038 /api/health cannot see
+-- these jobs (#194). Without the purge, run history grows by 3,864 rows a day (#195).
 -- =============================================================================
 
 begin;
