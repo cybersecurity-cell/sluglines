@@ -108,7 +108,8 @@ try {
   // would override a correct download with a wrong one.
   // ---------------------------------------------------------------------------
   {
-    assert.equal(preinstalledChromium(undefined), undefined, 'an unset browsers path must resolve to undefined')
+    // `undefined` is not passed here: it selects the default parameter, which is
+    // the environment variable. The unset case is asserted on its own below.
     assert.equal(preinstalledChromium(''), undefined, 'an empty browsers path must resolve to undefined')
     assert.equal(
       preinstalledChromium(path.join(os.tmpdir(), 'sluglines-chromium-does-not-exist')),

@@ -7253,3 +7253,30 @@ The owner applied `0026`–`0035` to production in order, one file at a time, wi
 The anonymous-execute gap in D-79 and the rider-cancels-the-ride defect in D-83 are closed on production, and members who have used the site can have their accounts deleted. `0036` is not applied anywhere. Neither `2026-12-26` schedule file is part of this apply.
 
 **Status:** DONE for the apply. The issues these migrations serve close when someone sees each one working on the deployed site.
+
+---
+
+## D-122 — 29 of the 43 undescribed archived images now have `alt`; the other 14 are third-party. Issue #210
+
+**Date:** 2026-12-27
+**Scope:** `src/lib/legacy-render.ts` (`DESCRIBED_IMAGES`), `tests/legacy-image-alt.test.mjs`.
+
+### Decision
+
+Issue #210 counted 43 images with no `alt` on 34 served archived pages. 29 now have one, each written from looking at the picture. The other 14 are left without, not guessed at. `alt=""` was rejected for them: it claims a picture is decorative, and these are lead photographs, maps and logos.
+
+Four more images, which the archive marked `alt=""`, also get text, because each is the only content of a link.
+
+### Evidence
+
+- 19 were read from the old site's WordPress uploads in the research archive that `Docs/asset-register.md` names.
+- `/images/flyer-map.png`, used on two pages, was read there as `2019/05/flyer_map.png` and checked against the live file.
+- 8, on 4 pages, are under the old site's `/images/`, and the four `alt=""` pictures are in its uploads. They were read from the live `sluglines.com`.
+
+Nothing was copied into this repo.
+
+### Consequence
+
+The 14 are hot-linked from news sites and other third parties, one per page. `BLOCKED` in the test lists them exactly, so it fails if another image loses its `alt`, or if one of these gains one and stays listed. Ten of them are the only content of a link, which still has no name.
+
+**Status:** DONE for the 29. PENDING for the 14, until someone who can see them writes a line each in `DESCRIBED_IMAGES`.
