@@ -7280,3 +7280,26 @@ Nothing was copied into this repo.
 The 14 are hot-linked from news sites and other third parties, one per page. `BLOCKED` in the test lists them exactly, so it fails if another image loses its `alt`, or if one of these gains one and stays listed. Ten of them are the only content of a link, which still has no name.
 
 **Status:** DONE for the 29. PENDING for the 14, until someone who can see them writes a line each in `DESCRIBED_IMAGES`.
+
+---
+
+## D-123 — `0036` is applied to the preview branch, and both retention migrations are rehearsed there. Issue #144
+
+**Date:** 2026-12-27
+**Scope:** preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`); the header of `0036`; `supabase/migrations/README.md`.
+
+### Decision
+
+The owner authorised applying `0036` to preview. The header now says `APPLIED: preview`; no statement changes.
+
+### Evidence
+
+- **`0033`, before `0036` was applied:** rows a minute past each limit were deleted and rows a minute inside it were kept, for offers, incidents, lost-and-found items and AI messages. A four-year-old confirmed offer was kept, and a direct delete of recent ride history was refused.
+- **`0036`, after it was applied:** the same held for audit records and cancelled recurring rides. A five-year-old active recurring ride was kept. Deleting a recent audit record and updating any audit record were refused.
+- Neither `anon` nor `authenticated` can run any of the six sweeps.
+- Each rehearsal ran in one transaction on made-up rows and rolled back; none were left. The three function bodies on preview match the file.
+
+Preview has no `pg_cron`, so the schedule file has not run there. Production was not contacted.
+
+**Status:** DONE for preview. #144 stays open until production.
+
