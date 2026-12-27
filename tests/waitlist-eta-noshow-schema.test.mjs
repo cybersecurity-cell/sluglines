@@ -11,6 +11,7 @@
 // it does make.
 
 import { strict as assert } from 'node:assert'
+import fs from 'node:fs'
 import path from 'node:path'
 import { DEFAULT_MIGRATIONS_DIR, loadMigrations } from '../scripts/sql-lint.mjs'
 
@@ -366,3 +367,24 @@ assert.match(guardCode, /grant execute on function public\.report_no_show\(uuid\
 assert.match(guardCode, /create index if not exists idx_no_show_reports_reporter\s+on public\.no_show_reports \(reported_by, created_at desc\)/i, 'the cap has an index')
 
 console.log('waitlist-eta-noshow-schema (0029): all assertions passed')
+
+// -----------------------------------------------------------------------------
+// 0037 (issue #196) — a rider who already has a seat must not block the queue
+// -----------------------------------------------------------------------------
+const seated = fs
+  .readFileSync(path.join(process.cwd(), 'supabase/migrations/0037_waitlist_skip_seated_riders.sql'), 'utf8')
+  .replace(/--.*$/gm, '')
+const bodyOf = (name) =>
+  new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$fn\\$([\\s\\S]*?)\\$fn\\$`).exec(seated)[1]
+
+const promote37 = bodyOf('promote_from_waitlist')
+const retire = promote37.search(/set state = 'CANCELLED'[\s\S]*?r\.state in \('ACTIVE', 'CONFIRMED'\)/)
+const lock = promote37.search(/from public\.offers where id = p_offer_id for update/)
+const pick = promote37.search(/order by created_at asc/)
+assert.ok(lock >= 0 && lock < retire && retire < pick, 'seated riders leave the queue after the offer is locked and before the next rider is picked')
+assert.match(promote37, /offer_reserve_seat_for_member\(/)
+assert.doesNotMatch(promote37, /insert into public\.reservations|update public\.offers/, 'promotion still goes through the state machine')
+
+const sweep37 = bodyOf('promote_waitlist_sweep')
+assert.match(sweep37, /and not o\.manual_waitlist_promotion_only/, "0031's manual-only rule survives the re-creation")
+assert.match(sweep37, /exception when others then[\s\S]*?interval '1 hour'[\s\S]*?'waitlist\.promote_failed'/, 'a failure is recorded, at most hourly per offer')

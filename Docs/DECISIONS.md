@@ -7303,3 +7303,25 @@ Preview has no `pg_cron`, so the schedule file has not run there. Production was
 
 **Status:** DONE for preview. #144 stays open until production.
 
+---
+
+## D-124 — A waiting rider who already has a seat leaves the queue. Issue #196
+
+**Date:** 2026-12-27
+**Scope:** `supabase/migrations/0037_waitlist_skip_seated_riders.sql`, `tests/waitlist-eta-noshow-schema.test.mjs`.
+
+### Decision
+
+Before promoting anyone, `promote_from_waitlist` cancels the waitlist entries of riders who already hold a live seat on that offer. The sweep records a failed offer in `audit_events`, at most once an hour per offer.
+
+### Rejected
+
+- **Skipping the entry but keeping it active:** the rider would keep a place in a queue they no longer need, and be seated again ahead of others if they gave the seat up.
+- **Cancelling the entry inside `offer_reserve_seat`:** it has no defect of its own, and entries already stuck would stay stuck.
+
+### Evidence
+
+The issue's three steps were run on a throwaway Postgres 16 with every migration applied. At `0036` two sweeps promoted nobody and both entries stayed active. With `0037` the seated rider's entry was cancelled and the next rider got the seat. A forced failure was recorded once across two sweeps.
+
+**Status:** PENDING. Closes when `0037` is applied to preview and production.
+
