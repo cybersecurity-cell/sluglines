@@ -14,6 +14,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
+import { sameWindow, windowStartMs } from './rate-limit-window.mjs'
 
 const PRODUCTION_REF = 'bwpguotjzczmieeepczf'
 const ENV_FILE = '.env.preview.local'
@@ -68,28 +69,58 @@ try {
   // service_role: a max-2 window admits two hits, then denies the third and
   // reports a positive retry-after inside the window.
   // ---------------------------------------------------------------------------
-  const now = Date.now()
+  // The base is the start of the current fixed window, not the raw clock
+  // reading — issue #212. `rate_limit_hit()` aligns windows to the epoch, so a
+  // run that began at second 58 would push the third hit below into the *next*
+  // minute's budget and see it allowed. Anchoring to the boundary gives every
+  // offset the full window to live in, which makes the outcome the same whenever
+  // the suite runs. p_now is explicit on every call, so no real clock is read
+  // past this line.
+  const WINDOW_MS = 60_000
+  const OFFSETS_MS = { first: 0, second: 1_000, third: 2_000, anon: 3_000 }
+  const now = windowStartMs(Date.now(), WINDOW_MS)
+
+  // Guards the property the assertions below depend on, so that widening an
+  // offset past the window cannot quietly reintroduce #212 as a 3%-of-runs flake.
+  for (const [name, offset] of Object.entries(OFFSETS_MS)) {
+    assert.ok(
+      sameWindow(now, now + offset, WINDOW_MS),
+      `the ${name} hit's offset (${offset}ms) must stay inside the ${WINDOW_MS}ms window under test`
+    )
+  }
+
   const args = (offsetMs) => ({
     p_key: key,
-    p_window_ms: 60_000,
+    p_window_ms: WINDOW_MS,
     p_max: 2,
     p_now: new Date(now + offsetMs).toISOString(),
   })
 
-  const first = await service.rpc('rate_limit_hit', args(0))
+  const first = await service.rpc('rate_limit_hit', args(OFFSETS_MS.first))
   assert.equal(first.error, null, `first hit failed: ${first.error?.message}`)
   assert.equal(first.data[0].allowed, true, 'first hit must be allowed')
   assert.equal(first.data[0].retry_after_ms, 0, 'an allowed hit reports zero retry-after')
 
-  const second = await service.rpc('rate_limit_hit', args(1_000))
+  const second = await service.rpc('rate_limit_hit', args(OFFSETS_MS.second))
   assert.equal(second.error, null, `second hit failed: ${second.error?.message}`)
   assert.equal(second.data[0].allowed, true, 'second hit (at the cap) must still be allowed')
 
-  const third = await service.rpc('rate_limit_hit', args(2_000))
+  const third = await service.rpc('rate_limit_hit', args(OFFSETS_MS.third))
   assert.equal(third.error, null, `third hit failed: ${third.error?.message}`)
   assert.equal(third.data[0].allowed, false, 'third hit must be denied — the window is at its cap')
   assert.ok(third.data[0].retry_after_ms > 0, 'a denied hit must report a positive retry-after')
-  assert.ok(third.data[0].retry_after_ms <= 60_000, 'retry-after must not exceed the window length')
+  assert.ok(third.data[0].retry_after_ms <= WINDOW_MS, 'retry-after must not exceed the window length')
+  // The base is a window start, so the third hit sits exactly OFFSETS_MS.third
+  // into the window and the reset is the remainder — a known figure now that the
+  // base is aligned, where before it depended on when the run started. Stated as
+  // a 1ms band because 0012 reports the remainder through `ceil(...)`, so a
+  // boundary value may round up by one.
+  const expectedRetryAfter = WINDOW_MS - OFFSETS_MS.third
+  assert.ok(
+    third.data[0].retry_after_ms >= expectedRetryAfter &&
+      third.data[0].retry_after_ms <= expectedRetryAfter + 1,
+    `retry-after must be the time left in the aligned window (~${expectedRetryAfter}ms), got ${third.data[0].retry_after_ms}`
+  )
 
   console.log(`  ok  service_role: max=2 admits two hits, denies the third, retry_after_ms=${third.data[0].retry_after_ms}`)
 
@@ -99,9 +130,9 @@ try {
   // ---------------------------------------------------------------------------
   const otherKeyHit = await service.rpc('rate_limit_hit', {
     p_key: `${key}:other`,
-    p_window_ms: 60_000,
+    p_window_ms: WINDOW_MS,
     p_max: 2,
-    p_now: new Date(now + 2_000).toISOString(),
+    p_now: new Date(now + OFFSETS_MS.third).toISOString(),
   })
   assert.equal(otherKeyHit.error, null)
   assert.equal(otherKeyHit.data[0].allowed, true, 'a distinct bucket key must have its own, unspent budget')
@@ -113,7 +144,7 @@ try {
   // why: a client that could call this directly could forge or exhaust
   // anyone's rate-limit bucket).
   // ---------------------------------------------------------------------------
-  const anonAttempt = await anon.rpc('rate_limit_hit', args(3_000))
+  const anonAttempt = await anon.rpc('rate_limit_hit', args(OFFSETS_MS.anon))
   assert.ok(anonAttempt.error, 'anon must be refused; the call unexpectedly succeeded')
   console.log(`  ok  anon refused: ${anonAttempt.error.code ?? 'no-code'}: ${anonAttempt.error.message}`)
 } finally {

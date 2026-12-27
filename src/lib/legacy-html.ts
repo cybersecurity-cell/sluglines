@@ -63,6 +63,7 @@ export interface SanitizedNode {
   value?: string
   attrs?: Attr[]
   childNodes?: SanitizedNode[]
+  namespaceURI?: string
 }
 
 // Browsers ignore C0 controls, space and DEL inside a URL, so a tab spliced into
@@ -199,6 +200,26 @@ function sanitizeNodes(nodes: ParsedNode[]): SanitizedNode[] {
   return out
 }
 
+// parse5 decides an element is void from its namespace as well as its name: the
+// serializer omits the end tag only for a known void tag that is in the HTML
+// namespace. sanitizeNodes rebuilds the tree from scratch, so none of its nodes
+// carried a namespace and every `<br>` serialized as `<br></br>` — which browsers
+// read as a second `<br>`, doubling every line break on an archived page (issue
+// #211). `<img>` and `<hr>` serialized the same way; browsers merely ignore those
+// end tags, so only `<br>` was visible.
+//
+// Stamped here, after `transform`, rather than inside sanitizeNodes: a transform
+// may synthesize elements of its own, and they have to serialize correctly too.
+const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml'
+
+function inHtmlNamespace(nodes: SanitizedNode[]): SanitizedNode[] {
+  return nodes.map((node) =>
+    node.tagName
+      ? { ...node, namespaceURI: HTML_NAMESPACE, childNodes: inHtmlNamespace(node.childNodes ?? []) }
+      : node
+  )
+}
+
 /**
  * `transform` rewrites the sanitized tree before it is serialized. It exists for
  * src/lib/legacy-render.ts: scripts/migrate-sluglines-content.mjs calls this
@@ -215,7 +236,7 @@ export function sanitizeLegacyHtml(
   // SanitizedNode supplies. The full tree-adapter node type also carries parentNode
   // and namespace fields that a rebuilt tree has no meaningful values for, so the
   // cast targets parse5's own ParentNode rather than any.
-  const root = { childNodes: sanitized } as unknown as DefaultTreeAdapterTypes.ParentNode
+  const root = { childNodes: inHtmlNamespace(sanitized) } as unknown as DefaultTreeAdapterTypes.ParentNode
   return serialize(root).replace(/\n{3,}/g, '\n\n').trim()
 }
 
