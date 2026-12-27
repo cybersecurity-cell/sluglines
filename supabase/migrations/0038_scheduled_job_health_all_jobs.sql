@@ -1,7 +1,9 @@
 -- =============================================================================
 -- 0038_scheduled_job_health_all_jobs.sql
 --
--- APPLIED: no
+-- APPLIED: preview
+-- TARGET:  Preview branch phase-3-4-staging (project ref xqonrogwwytkmqfinszp), applied
+--          2026-12-27 (D-127). Not applied to production.
 --
 -- Issues #194 and #195. get_scheduled_job_health() (0008) had three limits:
 --
