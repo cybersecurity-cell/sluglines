@@ -1,14 +1,16 @@
-// The old site's own pictures, served from this repo (issue #25, D-128).
+// The old site's own pictures and PDFs, served from this repo (issue #25, D-128,
+// D-131).
 //
 // Archived pages name them by their address on sluglines.com. When that domain
 // points here, each address resolves to `public/`, so a file missing from there
-// is a broken picture.
+// is a broken picture or a dead link.
 
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { parseFragment } from 'parse5'
+import { SPOT_LOCATIONS } from '../src/lib/domain/locations.ts'
 import { LEGACY_SITE_INVENTORY, getLegacyPageByPath, normalizeLegacyPath } from '../src/lib/legacy-content.ts'
 import { classifyLegacyPath } from '../src/lib/legacy-redirects.ts'
 import { renderLegacyContentHtml } from '../src/lib/legacy-render.ts'
@@ -17,20 +19,29 @@ const PUBLIC = path.join(process.cwd(), 'public')
 
 const elements = (node) => (node.childNodes ?? []).flatMap((child) => [child, ...elements(child)])
 
-/** Every picture a served archived page shows or links to on the old site's own host. */
-function ownPictures() {
+// These pages have their own component and show none of their archived content.
+const HAND_WRITTEN = new Set(['/', '/slugging-rules-and-etiquette/'].map(normalizeLegacyPath))
+
+const PICTURE = /^\/(?:wp-content|images)\/.*\.(?:png|jpe?g|gif)$/i
+const PDF = /\.pdf$/i
+
+/** The decoded path of a URL on the old site's own host, or null for any other host. */
+function ownPath(value) {
+  const url = new URL(value, 'https://sluglines.com')
+  return /^(?:www\.)?sluglines\.com$/.test(url.hostname) ? decodeURIComponent(url.pathname) : null
+}
+
+/** Every matching file a served archived page shows or links to on the old site's own host. */
+function ownFiles(pattern) {
   const found = new Set()
   for (const route of LEGACY_SITE_INVENTORY.routes) {
     const pagePath = normalizeLegacyPath(route.path)
-    // The home page is hand-written and shows none of the archive's pictures.
-    if (pagePath === '/' || classifyLegacyPath(pagePath).kind !== 'render') continue
+    if (HAND_WRITTEN.has(pagePath) || classifyLegacyPath(pagePath).kind !== 'render') continue
     for (const node of elements(parseFragment(renderLegacyContentHtml(route)))) {
       for (const { name, value } of node.attrs ?? []) {
         if (name !== 'src' && name !== 'href') continue
-        const url = new URL(value, 'https://sluglines.com')
-        if (!/^(?:www\.)?sluglines\.com$/.test(url.hostname)) continue
-        if (!/^\/(?:wp-content|images)\/.*\.(?:png|jpe?g|gif)$/i.test(url.pathname)) continue
-        found.add(decodeURIComponent(url.pathname))
+        const file = ownPath(value)
+        if (file && pattern.test(file)) found.add(file)
       }
     }
   }
@@ -48,9 +59,29 @@ function isServed(pathname) {
 }
 
 test('every picture of the old site on an archived page is in public/', () => {
-  const pictures = ownPictures()
+  const pictures = ownFiles(PICTURE)
   assert.ok(pictures.length > 100, `only ${pictures.length} pictures found; the scan is broken`)
   assert.deepEqual(pictures.filter((picture) => !isServed(picture)), [])
+})
+
+test('every PDF of the old site a page links to is in public/, bar two found nowhere (D-131)', () => {
+  const linkedFromSpots = SPOT_LOCATIONS.flatMap((spot) => spot.externalLinks ?? [])
+    .map((link) => ownPath(link.url))
+    .filter((file) => file && PDF.test(file))
+  assert.deepEqual(linkedFromSpots, ['/a/wp-content/uploads/2016/08/Navy-Yard1.pdf'])
+  const pdfs = [...ownFiles(PDF), ...linkedFromSpots]
+  assert.deepEqual(pdfs.filter((pdf) => !isServed(pdf)), [
+    '/a/wp-content/uploads/2018/01/I-66-Sluglines.pdf',
+    '/docs/Metro-Summer-Shutdown-Slugging-Options.pdf',
+  ])
+  assert.equal(pdfs.length, 11)
+})
+
+test('no published PDF names the person who made it', () => {
+  const pdfs = fs.readdirSync(PUBLIC, { recursive: true }).filter((name) => PDF.test(name))
+  assert.equal(pdfs.length, 9)
+  const named = pdfs.filter((name) => /\/Author\b|<dc:creator>/.test(fs.readFileSync(path.join(PUBLIC, name), 'latin1')))
+  assert.deepEqual(named, [])
 })
 
 test('no published picture carries camera metadata, which can hold a location', () => {
