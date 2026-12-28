@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { parseFragment } from 'parse5'
-import { LEGACY_SITE_INVENTORY, normalizeLegacyPath } from '../src/lib/legacy-content.ts'
+import { LEGACY_SITE_INVENTORY, getLegacyPageByPath, normalizeLegacyPath } from '../src/lib/legacy-content.ts'
 import { classifyLegacyPath } from '../src/lib/legacy-redirects.ts'
 import { renderLegacyContentHtml } from '../src/lib/legacy-render.ts'
 
@@ -36,8 +36,6 @@ const MISSING = [
   // Larger maps a page links to, credited to Fairfax County and not yet reviewed by the owner.
   '/wp-content/uploads/2019/11/14th-Street-Slug-Line-at-the-Springfield-Town-Center.jpg',
   '/wp-content/uploads/2019/11/18th-Street-Slug-line-at-the-Springfield-United-Methodist-Church.jpg',
-  // Held: the file names WMATA's photographer as its creator.
-  '/wp-content/uploads/2019/10/Springfield-Metrobus.png',
 ].sort()
 
 const elements = (node) => (node.childNodes ?? []).flatMap((child) => [child, ...elements(child)])
@@ -85,4 +83,12 @@ test('no published picture carries camera metadata, which can hold a location', 
     .filter((name) => /\.jpe?g$/i.test(name))
     .filter((name) => fs.readFileSync(path.join(root, name)).includes('Exif\0\0'))
   assert.deepEqual(withExif, [])
+})
+
+test('the Metrobus photo credited to WMATA is gone from its page, and the article is not', () => {
+  const page = getLegacyPageByPath('/slugging-as-an-alternative-mode-of-transportation-during-the-metrobus-strike/')
+  assert.match(page.contentHtml, /Springfield-Metrobus\.png/) // the archive still records it
+  const html = renderLegacyContentHtml(page)
+  assert.doesNotMatch(html, /Springfield-Metrobus/)
+  assert.match(html, /Metrobus services in Northern Virginia are expected to be shutdown/)
 })

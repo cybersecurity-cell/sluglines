@@ -7424,3 +7424,22 @@ This rests on the owner's statement. It replaces D-58's hold for the pictures li
 These 18 stay on their pages and break when the domain moves. `MISSING` in the test lists them exactly.
 
 **Status:** DONE in code. PENDING: the owner's decision on the 18, and a check on `sluglines.com` after the domain move (#25).
+
+---
+
+## D-129 — The Metrobus photo is removed from its page. Issues #25, #39
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/legacy-render.ts` (`REMOVED_IMAGES`), `tests/legacy-images-local.test.mjs`.
+
+### Decision
+
+D-128 held back `2019/10/Springfield-Metrobus.png` because the file records "WMATA photo by Larry Levine" as its creator. The owner has decided to remove it. `/slugging-as-an-alternative-mode-of-transportation-during-the-metrobus-strike` no longer shows it; the article is unchanged.
+
+The archive is not edited. The picture is dropped when the page is rendered, like every other correction to an archived page. This is an owner-directed exception to the content-preservation rule, for this one picture.
+
+### Consequence
+
+17 of D-128's 18 gaps are left.
+
+**Status:** DONE in code. PENDING: a look at the live page after merge.

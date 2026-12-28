@@ -109,6 +109,12 @@ const DESCRIBED_IMAGES: Record<string, string> = {
     'A green sign reading “Pentagon - NOVA” in a commuter parking lot',
 }
 
+/** Archived images that no page shows any more, by the `src` the archive records (D-129). */
+const REMOVED_IMAGES = new Set([
+  // The file credits WMATA's photographer.
+  'https://sluglines.com/wp-content/uploads/2019/10/Springfield-Metrobus.png',
+])
+
 /**
  * Where a link to WordPress's `/wp-login.php` goes now (issue #190). That path is
  * a 410, so nothing may link to it:
@@ -140,8 +146,14 @@ export function getLegacyPrimaryCtas(page: LegacyRoute): LegacyLink[] {
 /** The archived body, sanitized and corrected, ready for dangerouslySetInnerHTML. */
 export function renderLegacyContentHtml(page: LegacyRoute): string {
   return sanitizeLegacyHtml(page.contentHtml, (nodes) =>
-    demoteBodyTitles(describeImages(retargetDeadLinks(nodes)))
+    demoteBodyTitles(describeImages(retargetDeadLinks(dropRemovedImages(nodes))))
   )
+}
+
+function dropRemovedImages(nodes: SanitizedNode[]): SanitizedNode[] {
+  return nodes
+    .filter((node) => !(node.tagName === 'img' && REMOVED_IMAGES.has(attrOf(node, 'src') ?? '')))
+    .map((node) => (node.childNodes ? { ...node, childNodes: dropRemovedImages(node.childNodes) } : node))
 }
 
 function retargetDeadLinks(nodes: SanitizedNode[]): SanitizedNode[] {
