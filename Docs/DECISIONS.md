@@ -7351,3 +7351,47 @@ Production's own table size is not known, because no session reads that database
 A daily job reads as `never-run`, and so unhealthy, from the moment it is scheduled until its first run, up to a day later. The 200/503 status does not depend on it.
 
 **Status:** PENDING. Closes when `0038` and the purge schedule are on production and `/api/health` shows the purge `succeeded`.
+
+---
+
+## D-126 — The site serves `/sitemap.xml` and `/robots.txt`. Issue #25
+
+**Date:** 2026-12-27
+**Scope:** `src/app/sitemap.ts`, `src/app/robots.ts`, `src/lib/sitemap-paths.ts`, `tests/sitemap.test.mjs`.
+
+### Decision
+
+- The sitemap lists the public pages, all fifty spot pages and the archived pages, as `https://sluglines.com` addresses. It is built from the data that serves them.
+- `robots.txt` allows everything except `/api/`, on every host.
+- Left out: pages that need sign-in, redirects, pages the crawl could not read, three second copies of a listed page, and four pages with no real content. All of them still open.
+
+### Rejected
+
+**Disallowing pages in `robots.txt` on the test hosts.** A crawler that may not fetch a page never sees its `X-Robots-Tag: noindex`, and can still list the address. The header stays the control.
+
+### Evidence
+
+Both addresses answered 404 on `sluglines.vercel.app` on 2026-12-27. On a local production build every listed page answered 200 with no redirect.
+
+**Status:** DONE in code. Submitting the sitemap to search engines waits for the domain move (#25).
+
+---
+
+## D-127 — `0037` and `0038` are applied to the preview branch. Issues #194, #195, #196
+
+**Date:** 2026-12-27
+**Scope:** preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`); the headers of `0037` and `0038`; `supabase/migrations/README.md`.
+
+### Decision
+
+The owner authorised applying both to preview after reviewing #224. The headers now say `APPLIED: preview`; no statement changes.
+
+### Evidence
+
+- **`0037`:** the same rolled-back rehearsal ran before and after. Before, two sweeps left both waiting riders in the queue and seated nobody. After, the rider who already had a seat was cancelled and the next one was seated.
+- **`0038`:** `anon` can call it, and it returns no rows, because preview has no `pg_cron`. Its behaviour with jobs was tested on a throwaway Postgres only (D-125).
+- The three function bodies on preview match the files, no client role can run the waitlist functions, and no rehearsal rows were left.
+
+Production was not contacted.
+
+**Status:** DONE for preview. The issues stay open until production.

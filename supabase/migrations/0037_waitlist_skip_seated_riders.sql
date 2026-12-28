@@ -1,7 +1,9 @@
 -- =============================================================================
 -- 0037_waitlist_skip_seated_riders.sql
 --
--- APPLIED: no
+-- APPLIED: preview
+-- TARGET:  Preview branch phase-3-4-staging (project ref xqonrogwwytkmqfinszp), applied
+--          2026-12-27 (D-127). Not applied to production.
 --
 -- Issue #196. A rider can join an offer's waitlist and then take a seat on it
 -- directly, which leaves their entry ACTIVE. promote_from_waitlist() (0022) picks
