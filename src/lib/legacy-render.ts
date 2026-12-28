@@ -18,8 +18,8 @@ const SIGN_IN_PATH = '/login'
  * that remain undescribed are listed in `Docs/DECISIONS.md` D-122 as owner-gated
  * work rather than filled with a plausible guess.
  *
- * The first three are `/app` and its copy `/mobile-app` (issue #141): images the
- * archive marked decorative with `alt=""` that are not. The rest are issue #210:
+ * The first is on `/app` and its copy `/mobile-app` (issue #141): an image the
+ * archive marked decorative with `alt=""` that is not. The rest are issue #210:
  * images on the other served archived pages that carry no `alt` at all.
  *
  * WHERE THE PICTURES CAME FROM
@@ -41,8 +41,6 @@ const SIGN_IN_PATH = '/login'
 const DESCRIBED_IMAGES: Record<string, string> = {
   'https://sluglines.com/images/android-605x1024.png':
     'Home screen of the Sluglines app on an Android phone: a search box and a “Tap to check in” button',
-  'https://sluglines.com/images/android-link-300x122.png': 'Get it on Google Play',
-  'https://sluglines.com/images/iphone-link-300x122.png': 'Available on the App Store',
 
   'https://sluglines.com/wp-content/uploads/2014/09/Regular-2BLanes.jpg':
     'Rush-hour traffic at dusk, stopped bumper to bumper in the regular lanes while the barrier-separated lanes alongside carry only a few cars',
@@ -86,14 +84,6 @@ const DESCRIBED_IMAGES: Record<string, string> = {
     'Diagram of the shutdown sluglines: morning and afternoon pickup points at Franconia-Springfield Metro Kiss & Ride, Van Dorn Street Kiss & Ride and Landmark Mall, running up the I-95 and I-395 HOV lanes to L’Enfant Plaza, 14th and Madison Avenue, and 19th and F Street',
 
   // Read from the live WordPress site, which still serves its own `/images/`.
-  'https://sluglines.com/images/media-news-image/Metro_safe_image.jpg':
-    'SafeTrack notices on a closed Metro station gate, in English and Spanish: “Station closed. Free shuttle buses available.”',
-  'https://sluglines.com/images/Franconia-Springfield.jpg':
-    'Inside a parking garage, with a label marking where slug lines to DC form',
-  'https://sluglines.com/images/Landmark-Mall.jpg':
-    'A DASH bus at the Landmark Mall bus shelter, with a label marking the curb across from it where slug lines to DC form',
-  'https://sluglines.com/images/Van-Dorn-St.jpg':
-    'A roadside sidewalk with a label reading “Sluglines to DC (riders line up next to the fire hydrant)”',
   'https://sluglines.com/images/petition/New-Traffic-Pattern-at-the-Pentagon-South-Parking-Lot-600x400.png':
     'Two maps of the new traffic pattern at Pentagon South Parking from January 22nd, morning and afternoon rush hour, captioned “Expect traffic congestion. No impact on slug pickup locations.”',
 
@@ -109,10 +99,48 @@ const DESCRIBED_IMAGES: Record<string, string> = {
     'A green sign reading “Pentagon - NOVA” in a commuter parking lot',
 }
 
-/** Archived images that no page shows any more, by the `src` the archive records (D-129). */
-const REMOVED_IMAGES = new Set([
+/**
+ * Archived images that no page shows any more, by the `src` the archive records
+ * (D-129, D-130), each with the words that take its place. Most need none: the
+ * text beside them already says it. The store badges were the only content of
+ * the links to the app, so those links keep a name.
+ */
+const REMOVED_IMAGES = new Map<string, string>([
   // The file credits WMATA's photographer.
-  'https://sluglines.com/wp-content/uploads/2019/10/Springfield-Metrobus.png',
+  ['https://sluglines.com/wp-content/uploads/2019/10/Springfield-Metrobus.png', ''],
+  // The rest are not in the old site's export, so nothing can serve them.
+  ['https://sluglines.com/images/Franconia-Springfield.jpg', ''],
+  ['https://sluglines.com/images/Landmark-Mall.jpg', ''],
+  ['https://sluglines.com/images/Van-Dorn-St.jpg', ''],
+  ['https://sluglines.com/images/android-link-300x122.png', 'Get it on Google Play'],
+  ['https://sluglines.com/images/iphone-link-300x122.png', 'Available on the App Store'],
+  ['https://sluglines.com/images/media-news-image/Metro_safe_image.jpg', ''],
+  ['https://sluglines.com/images/media-news-image/news1.jpg', ''],
+  ['https://sluglines.com/images/media-news-image/news2.jpg', ''],
+  ['https://sluglines.com/images/media-news-image/news3.jpg', ''],
+  ['https://sluglines.com/images/media-news-image/news4.jpg', ''],
+  ['https://sluglines.com/images/media-news-image/news5.gif', ''],
+  ['https://sluglines.com/images/media-news-image/news6.jpg', ''],
+  ['https://sluglines.com/images/media-news-image/news7.jpg', ''],
+  ['https://sluglines.com/images/media-news-image/news8.jpg', ''],
+  ['https://sluglines.com/images/media-news-image/news9.jpg', ''],
+])
+
+/**
+ * Links to two Fairfax County maps go to the county's own presentation, which
+ * the same page already links to and which covers both locations (D-130).
+ */
+const COUNTY_SLIDES =
+  'https://www.fairfaxcounty.gov/transportation/sites/transportation/files/Assets/Documents/PDF/Transportation%20Projects%2C%20Studies%20and%20Plans/Springfield%20Garage/Slug%20Presentation%2011-20-19.pdf'
+const REPLACED_LINKS = new Map<string, string>([
+  [
+    'https://sluglines.com/wp-content/uploads/2019/11/18th-Street-Slug-line-at-the-Springfield-United-Methodist-Church.jpg',
+    `${COUNTY_SLIDES}#page=14`,
+  ],
+  [
+    'https://sluglines.com/wp-content/uploads/2019/11/14th-Street-Slug-Line-at-the-Springfield-Town-Center.jpg',
+    `${COUNTY_SLIDES}#page=15`,
+  ],
 ])
 
 /**
@@ -127,6 +155,9 @@ const REMOVED_IMAGES = new Set([
  * Any other href is returned as it is.
  */
 export function resolveLegacyHref(href: string): string | null {
+  const replaced = REPLACED_LINKS.get(href)
+  if (replaced) return replaced
+
   const [path, query] = href.split('#')[0].split('?')
   if (!/^(?:https?:\/\/(?:www\.)?sluglines\.com)?\/+wp-login\.php\/?$/i.test(path)) return href
   return query ? null : SIGN_IN_PATH
@@ -150,10 +181,22 @@ export function renderLegacyContentHtml(page: LegacyRoute): string {
   )
 }
 
+/** A link, paragraph or table cell left with nothing in it goes with its image. */
+const EMPTIED_WITH_IMAGE = new Set(['a', 'p', 'td'])
+
 function dropRemovedImages(nodes: SanitizedNode[]): SanitizedNode[] {
-  return nodes
-    .filter((node) => !(node.tagName === 'img' && REMOVED_IMAGES.has(attrOf(node, 'src') ?? '')))
-    .map((node) => (node.childNodes ? { ...node, childNodes: dropRemovedImages(node.childNodes) } : node))
+  return nodes.flatMap((node): SanitizedNode[] => {
+    if (node.tagName === 'img') {
+      const words = REMOVED_IMAGES.get(attrOf(node, 'src') ?? '')
+      if (words === undefined) return [node]
+      return words ? [{ nodeName: '#text', value: words }] : []
+    }
+    if (!node.childNodes?.length) return [node]
+
+    const childNodes = dropRemovedImages(node.childNodes)
+    if (childNodes.length === 0 && EMPTIED_WITH_IMAGE.has(node.tagName ?? '')) return []
+    return [{ ...node, childNodes }]
+  })
 }
 
 function retargetDeadLinks(nodes: SanitizedNode[]): SanitizedNode[] {

@@ -31,7 +31,7 @@ for (const path of ['/app/', '/mobile-app/']) {
   test(`every image and link on ${path} has a name`, () => {
     const body = render(path)
     const images = find(body, 'img')
-    assert.equal(images.length, 12)
+    assert.equal(images.length, 1) // eleven more were removed in D-130
     assert.deepEqual(images.filter((image) => !attr(image, 'alt')?.trim()).map((image) => attr(image, 'src')), [])
 
     const unnamed = find(body, 'a').filter(
@@ -42,7 +42,11 @@ for (const path of ['/app/', '/mobile-app/']) {
 }
 
 test('a press thumbnail is named by the headline that shares its link', () => {
-  const thumbnail = find(render('/app/'), 'img').find((image) => attr(image, 'src').endsWith('/news7.jpg'))
+  const page = {
+    ...getLegacyPageByPath('/app/'),
+    contentHtml: '<a href="/x/"><img src="/y.jpg"></a><h2><a href="/x/">New Slug Line Kicks Off in Vienna</a></h2>',
+  }
+  const [thumbnail] = find(parseFragment(renderLegacyContentHtml(page)), 'img')
   assert.equal(attr(thumbnail, 'alt'), 'New Slug Line Kicks Off in Vienna')
 })
 

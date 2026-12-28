@@ -50,14 +50,26 @@ test('only WordPress sign-in links are retargeted', () => {
   }
 })
 
+// D-130 took the pictures that nothing can serve off these two. A press thumbnail
+// repeated its headline's link, so one of each pair is left; a store badge became
+// the words it showed.
+const APP_PAGES = new Set(['/app/', '/mobile-app/'])
+// Three redirected spot pages link each picture to itself; the link goes with it.
+const LINK_TO_REMOVED = /\/images\/(?:Franconia-Springfield|Landmark-Mall|Van-Dorn-St)\.jpg$/
+const BADGE_WORDS = / (?:Get it on Google Play|Available on the App Store)(?= )/g
+
 test('the archive keeps its words and every other link', () => {
   for (const [path, page] of pages) {
     const before = sanitizeLegacyHtml(page.contentHtml)
     const after = renderLegacyContentHtml(page)
-    assert.equal(legacyHtmlToText(after), legacyHtmlToText(before), `${path} lost or gained text`)
+    const isApp = APP_PAGES.has(path)
+    const words = legacyHtmlToText(after)
+    assert.equal(isApp ? words.replace(BADGE_WORDS, '') : words, legacyHtmlToText(before), `${path} lost or gained text`)
+
+    const links = (hrefs) => (isApp ? [...new Set(hrefs)].sort() : hrefs)
     assert.deepEqual(
-      hrefsOf(after),
-      hrefsOf(before).map(resolveLegacyHref).filter((href) => href !== null),
+      links(hrefsOf(after)),
+      links(hrefsOf(before).map(resolveLegacyHref).filter((href) => href !== null && !LINK_TO_REMOVED.test(href))),
       `${path} changed another link`
     )
   }
