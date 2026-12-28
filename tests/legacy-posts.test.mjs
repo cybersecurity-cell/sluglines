@@ -5,7 +5,7 @@ import {
   getRelatedLegacyPosts,
   summarizeLegacyPost,
 } from '../src/lib/legacy-posts.ts'
-import { getLegacyPageByPath } from '../src/lib/legacy-content.ts'
+import { buildLegacyMetadata, getLegacyPageByPath } from '../src/lib/legacy-content.ts'
 import { feedPosts, renderFeed } from '../src/lib/legacy-feed.ts'
 import { renderLegacyContentHtml } from '../src/lib/legacy-render.ts'
 
@@ -57,3 +57,10 @@ for (const [path, mid] of [
   assert.ok(html.includes(`href="https://www.google.com/maps/d/viewer?mid=${mid}"`), `${path} links to its map`)
   assert.doesNotMatch(html, /<iframe/)
 }
+
+// A page's own `alternates` replaces the layout's, so both have to name the feed.
+assert.equal(
+  buildLegacyMetadata(getLegacyPageByPath('/')).alternates.types['application/rss+xml'],
+  'https://sluglines.com/feed',
+  'the home page and the articles point readers at the feed'
+)

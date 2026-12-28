@@ -7621,7 +7621,7 @@ The asset register and D-58 called the three `/images/` files Google aerials. Th
 ## D-137 — Old error pages, the RSS feed and two article maps. Issue #25
 
 **Date:** 2026-12-28
-**Scope:** `src/lib/{legacy-redirects,legacy-render,legacy-feed,gone-page}.ts`, `src/app/feed/route.ts`, `src/app/layout.tsx`, `tests/{legacy-redirects,legacy-posts,legacy-login-links,home-archive}.test.mjs`.
+**Scope:** `src/lib/{legacy-content,legacy-redirects,legacy-render,legacy-feed,gone-page}.ts`, `src/data/home-archive.json`, `src/app/feed/route.ts`, `src/app/layout.tsx`, `tests/{legacy-redirects,legacy-posts,legacy-login-links,home-archive}.test.mjs`.
 
 ### Decision
 
