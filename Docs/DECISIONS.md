@@ -7395,3 +7395,32 @@ The owner authorised applying both to preview after reviewing #224. The headers 
 Production was not contacted.
 
 **Status:** DONE for preview. The issues stay open until production.
+
+---
+
+## D-128 — The old site's own pictures are served from this repo at their old addresses. Issues #25, #39
+
+**Date:** 2026-12-28
+**Scope:** `public/wp-content/uploads/`, `public/images/`, `tests/legacy-images-local.test.mjs`, `Docs/asset-register.md`. No page, archive entry or redirect changes.
+
+### Decision
+
+The owner reviewed the pictures one by one on a private page that showed what was known about each, and on 2026-12-28 wrote: "all pictures are mine". 111 files go into `public/` at the path the archived pages already name on `sluglines.com`. When the domain moves here the addresses resolve to these files, so nothing on a page is edited.
+
+This rests on the owner's statement. It replaces D-58's hold for the pictures listed here, including maps drawn on Google imagery and graphics with agency logos. The register records which those are.
+
+### Evidence
+
+- **Source:** the old site's own export of 2023-03-04. Three are the full-size versions, linked from a page, of a reviewed picture. Five were in the export under another name and matched by eye.
+- **Privacy:** the register bars photographs with commuters or readable plates "without remediation". In 19 files, number plates and the faces of people who had not posed are blurred out. Three pictures keep a face: a selfie in `Signs-Changed-at-the-Old-Hechingers-Lot.png`, a presenter at a public meeting, and an Express Lanes worker posing.
+- **Size:** photographs wider than 1600 px are reduced to that. No file holds camera or location data.
+
+### Not included
+
+- `2019/10/Springfield-Metrobus.png`. The file itself records "WMATA photo by Larry Levine" as its creator, found after the review, so the owner had not seen it.
+- Two maps credited to Fairfax County that a page links to but does not show. The owner has not reviewed them.
+- 15 pictures under `/images/` that are not in the export.
+
+These 18 stay on their pages and break when the domain moves. `MISSING` in the test lists them exactly.
+
+**Status:** DONE in code. PENDING: the owner's decision on the 18, and a check on `sluglines.com` after the domain move (#25).
