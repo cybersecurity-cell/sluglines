@@ -7469,3 +7469,33 @@ The presentation was fetched on 2026-12-28 and names both temporary locations. `
 The live WordPress site still serves the 15 until the domain moves, so they can be copied from there before then if the owner changes their mind. Nine linked PDFs on the old site are a separate gap, still open on #25.
 
 **Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-131 — The old site's nine linked PDFs are served from this repo. Issues #25, #39
+
+**Date:** 2026-12-28
+**Scope:** `public/wp-content/uploads/**.pdf`, `public/a/wp-content/uploads/2016/08/Navy-Yard1.pdf`, `tests/legacy-images-local.test.mjs`, `Docs/asset-register.md`.
+
+### Decision
+
+The owner asked for the nine PDFs that pages link to, each checked for personal details first. Each is at its exact old address, so no page is edited and the links work once the domain points here.
+
+- **Five are Sluglines' own flyers:** I-66, I-66 Gainesville, Staffordboro, Tysons and Navy Yard. The Navy Yard one was matched by content: its heading is the label the spot page's link uses.
+- **Four came from others:** two Pentagon parking notices (VDOT, WHS and Express Lanes), a 395 Express Lanes fact sheet (Transurban) and the Mine Road and Staffordboro sign maps. `Docs/asset-register.md` lists them.
+
+### Changes made to the files
+
+- The fact sheet named a Transurban employee with a work email and direct phone number. That one line is removed; nothing else on the sheet is.
+- Author names in document properties and map annotations are removed from all nine.
+- Kept: the site's own `admin@` addresses and the WHS office phone number, which are public contacts.
+
+### Evidence
+
+Every page was read as text and looked at as an image. The PDFs contain no attachments or scripts. `tests/legacy-images-local.test.mjs` now requires every old-site PDF a page links to, except two found in neither the export nor the owner's folders: `/docs/Metro-Summer-Shutdown-Slugging-Options.pdf` and `/a/wp-content/uploads/2018/01/I-66-Sluglines.pdf`.
+
+### Consequence
+
+Those two links, on three archived pages, are already dead and stay so until a later change drops them.
+
+**Status:** DONE in code. PENDING: the links open here only after the domain moves (#25).

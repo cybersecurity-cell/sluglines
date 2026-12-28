@@ -104,3 +104,13 @@ The owner reviewed the pictures the archived pages use and declared all of them 
 | File name of a stock photo site | `StockSnap_*`, `2012/09/office-1209640_1280-600x400.jpg` |
 
 This is the exception to "WordPress generated thumbnails: do not import": where a page names a resized copy, that exact address has to answer.
+
+## Old-site PDFs, 2026-12-28 (D-131)
+
+Nine PDFs that pages link to, served at their old addresses. Five are Sluglines' own flyers. The other four came from others, and the owner's statement about pictures does not cover them:
+
+| Source | File under `public/wp-content/uploads/` |
+|---|---|
+| VDOT, WHS and Express Lanes | `2019/01/WHS_2019_I395express-{AM,PM}.pdf` |
+| Transurban (Express Lanes) | `2019/11/395-Express-Lanes-One-Pager-Fall-2019.pdf`; one employee's contact line removed |
+| Map with a Virginia state seal, maker not named | `2017/11/Mine-Road-and-Staffordboro-Commuter-Lot-Slug-Pickup-Signs.pdf` |
