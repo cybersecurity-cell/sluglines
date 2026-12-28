@@ -64,17 +64,26 @@ test('every picture of the old site on an archived page is in public/', () => {
   assert.deepEqual(pictures.filter((picture) => !isServed(picture)), [])
 })
 
-test('every PDF of the old site a page links to is in public/, bar two found nowhere (D-131)', () => {
+test('every PDF of the old site a page links to is in public/ (D-131, D-132)', () => {
   const linkedFromSpots = SPOT_LOCATIONS.flatMap((spot) => spot.externalLinks ?? [])
     .map((link) => ownPath(link.url))
     .filter((file) => file && PDF.test(file))
   assert.deepEqual(linkedFromSpots, ['/a/wp-content/uploads/2016/08/Navy-Yard1.pdf'])
   const pdfs = [...ownFiles(PDF), ...linkedFromSpots]
-  assert.deepEqual(pdfs.filter((pdf) => !isServed(pdf)), [
-    '/a/wp-content/uploads/2018/01/I-66-Sluglines.pdf',
-    '/docs/Metro-Summer-Shutdown-Slugging-Options.pdf',
-  ])
-  assert.equal(pdfs.length, 11)
+  assert.deepEqual(pdfs.filter((pdf) => !isServed(pdf)), [])
+  assert.equal(pdfs.length, 9)
+})
+
+test('the two PDFs found nowhere are no longer linked, and their words stay (D-132)', () => {
+  for (const [page, words] of [
+    ['/metro-shutdown-2019/', 'New Sluglines to DC Starting May 27th 2019 (Flyer)'],
+    ['/metroshutdown-2019/', 'New Sluglines to DC Starting May 27th 2019 (Flyer)'],
+    ['/new-sluglines-along-i-66-corridor-to-assist-drivers-to-avoid-the-outrageous-i-66-tolls/', 'there are five morning pickup locations along'],
+  ]) {
+    const html = renderLegacyContentHtml(getLegacyPageByPath(page))
+    assert.doesNotMatch(html, /Slugging-Options\.pdf|I-66-Sluglines\.pdf/)
+    assert.ok(html.includes(words), `${page} lost its words`)
+  }
 })
 
 test('no published PDF names the person who made it', () => {

@@ -143,6 +143,12 @@ const REPLACED_LINKS = new Map<string, string>([
   ],
 ])
 
+/** Links to old-site PDFs that no surviving copy can serve (D-132). The words stay. */
+const DEAD_LINKS = new Set([
+  '/docs/Metro-Summer-Shutdown-Slugging-Options.pdf',
+  '/a/wp-content/uploads/2018/01/I-66-Sluglines.pdf',
+])
+
 /**
  * Where a link to WordPress's `/wp-login.php` goes now (issue #190). That path is
  * a 410, so nothing may link to it:
@@ -157,6 +163,7 @@ const REPLACED_LINKS = new Map<string, string>([
 export function resolveLegacyHref(href: string): string | null {
   const replaced = REPLACED_LINKS.get(href)
   if (replaced) return replaced
+  if (DEAD_LINKS.has(href)) return null
 
   const [path, query] = href.split('#')[0].split('?')
   if (!/^(?:https?:\/\/(?:www\.)?sluglines\.com)?\/+wp-login\.php\/?$/i.test(path)) return href
