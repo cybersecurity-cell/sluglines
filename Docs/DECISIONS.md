@@ -7499,3 +7499,20 @@ Every page was read as text and looked at as an image. The PDFs contain no attac
 Those two links, on three archived pages, are already dead and stay so until a later change drops them.
 
 **Status:** DONE in code. PENDING: the links open here only after the domain moves (#25).
+
+---
+
+## D-132 — Links to the two old PDFs found nowhere are dropped, and their words stay. Issue #25
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/legacy-render.ts` (`DEAD_LINKS`), `tests/legacy-images-local.test.mjs`.
+
+### Decision
+
+The owner chose to clear the two dead links D-131 left. On `/metro-shutdown-2019`, `/metroshutdown-2019` and the 2018 I-66 tolls article, the linked words are now plain text. The archive is not edited.
+
+### Evidence
+
+`Metro-Summer-Shutdown-Slugging-Options.pdf` and `I-66-Sluglines.pdf` are in neither the old site's export nor the owner's folders. The surviving I-66 flyer was not substituted: it lists seven afternoon locations where the article says five. The test now requires every old-site PDF a page links to, with no exceptions.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
