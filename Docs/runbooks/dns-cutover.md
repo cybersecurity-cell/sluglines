@@ -10,7 +10,7 @@ change, and it is the file the owner reads at the moment of cutover.
 
 ## 0. Measured starting state
 
-Verified 2026-09-05 from an ordinary shell. Re-verify immediately before executing — if any row
+Verified 2026-09-05 from an ordinary shell, and every DNS row again on 2026-12-28. Re-verify immediately before executing — if any row
 disagrees, **stop** and reconcile before touching DNS.
 
 | Fact | Value | How it was checked |
@@ -19,7 +19,8 @@ disagrees, **stop** and reconcile before touching DNS.
 | `www.sluglines.com` | CNAME → apex, resolves to the same IP | `nslookup www.sluglines.com` |
 | Authoritative nameservers | `ns73.domaincontrol.com`, `ns74.domaincontrol.com` (GoDaddy) | `nslookup -type=NS sluglines.com` |
 | Observed TTL on the apex A record | **10777 s ≈ 3 h** | `nslookup -type=A -debug sluglines.com` |
-| Mail (MX) and TXT records | **None** (checked 2026-12-26) | `nslookup -type=MX sluglines.com` and `-type=TXT` |
+| Mail (MX) and TXT records | **None** on the apex; `_dmarc` has a TXT record (checked 2026-12-28) | `nslookup -type=MX sluglines.com` and `-type=TXT` |
+| `mail.sluglines.com` | Its own A record, `148.72.60.215`; `cpanel` is a CNAME to the apex | public DNS query, 2026-12-28 |
 | What the apex serves today | WordPress (43 `wp-content` refs in the HTML) | `curl -s https://sluglines.com \| grep -c wp-content` |
 | Vercel project | `kalaikandasamy-4291s-projects/sluglines` | `vercel projects ls` |
 | Vercel production URL | `https://sluglines.vercel.app`, **publicly reachable, HTTP 200** | `curl -sI https://sluglines.vercel.app` |
@@ -36,7 +37,7 @@ domain changes nothing about where traffic goes until the DNS record itself move
       `node scripts/verify-legacy-routes.mjs https://sluglines.vercel.app`
 - [ ] The public surface carries no false claims. (#114 fixed three; re-read `/`, `/spots`,
       `/lostfound`, `/app` before pointing real traffic at them.)
-- [ ] Decide what `/login` does on cutover day. **Phone auth is disabled in production** (#52), so
+- [x] **Decided 2026-12-28 (D-133): move first, with sign-in off.** Decide what `/login` does on cutover day. **Phone auth is disabled in production** (#52), so
       sign-in returns 500 today. Either close #52 first, or accept that the site ships
       read-only — #112 makes that failure honest rather than a generic "try again", which is the
       minimum bar for shipping it.
@@ -46,6 +47,8 @@ domain changes nothing about where traffic goes until the DNS record itself move
       With no MX record, senders fall back to the apex A record, which is the WordPress host today and
       Vercel after step 4. Vercel does not receive mail, so without this the address stops working at
       the cutover. The site footer publishes it.
+      Proposed: an MX record on `@` pointing at `mail.sluglines.com`, whose own A record stays on the
+      GoDaddy server. It works only while that hosting is paid for, so step 7 needs a new mail host first.
 - [ ] Someone is available for the 3 hours after the change. Do not cut over on a Friday afternoon.
 
 ---
@@ -70,6 +73,9 @@ Those are the values Vercel recommended for this project on 2026-12-26.
 Vercel will show the domain as **Invalid Configuration** until step 4. That is expected and is not
 an error.
 
+Set `www.sluglines.com` to redirect to `sluglines.com`. The Vercel connector used by cloud sessions
+answers 403 to this change (2026-12-28), so the owner makes it in the dashboard.
+
 ---
 
 ## 3. Lower the TTL — do this FIRST, and wait
@@ -93,7 +99,7 @@ At GoDaddy, on the same two records:
 
 1. Apex `@` **A** → the Vercel address or addresses from step 2, replacing `148.72.60.215`.
 2. `www` **CNAME** → the Vercel name from step 2.
-3. Leave MX, TXT (SPF/DKIM), and any verification records **untouched**, including any added for the
+3. Leave the nameservers, `mail`, MX, TXT (SPF/DKIM, `_dmarc`), and any verification records **untouched**, including any added for the
    mail precondition in step 1. Email is not part of this
    change and breaking it is the other classic failure.
 
@@ -121,10 +127,11 @@ Must report **165 of 165**, the same as it does against `sluglines.vercel.app`. 
 
 - [ ] `https://sluglines.com/` renders the Next.js homepage, not WordPress
       (`curl -s https://sluglines.com | grep -c wp-content` → **0**)
-- [ ] `https://www.sluglines.com/` reaches the same site
+- [ ] `https://www.sluglines.com/` redirects to `https://sluglines.com/`
 - [ ] `https://sluglines.com/spots/horner-rd` renders
 - [ ] `https://sluglines.com/forum/anything` → **410** with the branded gone page
 - [ ] `https://sluglines.com/api/health` → `"status":"ok"`
+- [ ] A test message to `admin@sluglines.com` still arrives
 - [ ] Certificate valid, no mixed-content warnings
 - [ ] One mobile check on a real phone on cellular, not just a resized desktop browser
 
@@ -143,6 +150,8 @@ still paid for. This is the entire reason step 7 is deferred.
 2. Set `www` back to a CNAME pointing at the apex.
 3. With TTL at 600 s, expect recovery in **~10 minutes**, not 3 hours.
 4. Confirm: `curl -s https://sluglines.com | grep -c wp-content` returns a non-zero count again.
+   The old host sometimes answers scripts with a "One moment, please" page and a count of 0, so repeat
+   it or look in a browser (seen 2026-12-28).
 
 **Write `148.72.60.215` down somewhere outside this repo before starting step 4.** If the cutover
 goes wrong you will want it without needing a working git checkout.
@@ -160,8 +169,8 @@ and #25:
 
 - No earlier than **30 days** after a successful cutover.
 - Only after §15 Q2 is answered (static archive vs. full 410).
-- WordPress stays **read-only** during the overlap so in-flight forum threads can conclude, with a
-  notice posted on the legacy board.
+- The old forum has no public address after step 4: `/forum` on the new site redirects to `/lostfound`
+  or answers 410. Its newest topic was five months old on 2026-12-28.
 - **This is the point of no return.** Once hosting is cancelled, step 6 stops working and the only
   recovery is restoring from a backup that may not exist.
 
@@ -176,5 +185,4 @@ that is a derived artefact, not a backup of the source system.
 - **§15 Q2** — static archive at e.g. `archive.sluglines.com`, or full 410 after the overlap?
   Gates step 7.
 - **#39** — rights on the 27 legacy location diagrams. A legal question, not a technical one.
-- **#52** — is the site shipping with sign-in working, or read-only? Affects the cutover
-  announcement copy, and whether `/login` should be linked at all on day one.
+- **#52** — answered 2026-12-28 (D-133): the site moves with sign-in off, and `/login` says so.

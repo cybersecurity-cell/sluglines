@@ -7516,3 +7516,24 @@ The owner chose to clear the two dead links D-131 left. On `/metro-shutdown-2019
 `Metro-Summer-Shutdown-Slugging-Options.pdf` and `I-66-Sluglines.pdf` are in neither the old site's export nor the owner's folders. The surviving I-66 flyer was not substituted: it lists seven afternoon locations where the article says five. The test now requires every old-site PDF a page links to, with no exceptions.
 
 **Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-133 — sluglines.com moves before phone sign-in works. Issues #25, #52
+
+**Date:** 2026-12-28
+**Scope:** `Docs/runbooks/dns-cutover.md`, `src/app/lostfound/page.tsx`.
+
+### Decision
+
+The owner chose to prepare the domain move now, with sign-in and ride posting off at first. `/login` already says sign-in is unavailable.
+
+`/lostfound` no longer says the old board "stays readable during the changeover". Once the domain moves, the old forum has no public address.
+
+### Evidence
+
+- `scripts/verify-legacy-routes.mjs` passed 165 of 165 on `sluglines.vercel.app` on 2026-12-28, and Vercel recorded no runtime errors in the 7 days before.
+- The old forum's newest topic, on Lost & Found, was five months old that day.
+- `sluglines.com` has no MX record, so mail to `admin@` falls back to the web server's address and would stop at the move. The runbook proposes an MX record to `mail.sluglines.com`; that it delivers is untested.
+
+**Status:** DONE for the page text and runbook. PENDING, owner-performed: the domain in Vercel, the mail record and test, the TTL, and the move itself.
