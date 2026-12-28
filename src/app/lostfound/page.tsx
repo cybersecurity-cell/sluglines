@@ -20,8 +20,8 @@ export const metadata = {
  * functions) and what is not (a board a visitor can read or post to); it does
  * not promise a board this page cannot show.
  *
- * L&F is the only live legacy usage (116 topics, newest two days old), and
- * none of it is migrated into the new schema.
+ * L&F was the last legacy board in use: 116 topics, the newest five months old
+ * on 2026-12-28. None of it is migrated into the new schema.
  */
 export default function LostFoundPage() {
   return (
@@ -45,8 +45,8 @@ export default function LostFoundPage() {
               What happened to the old board
             </h2>
             <p className="mt-2 text-slate-700">
-              Topics on the legacy forum are not being migrated. The old board stays readable during the changeover so
-              anything in flight can conclude, and every legacy Lost &amp; Found link now points here.
+              This site replaces the old Sluglines forum, and its topics are not carried over. Every old Lost &amp;
+              Found link opens this page.
             </p>
           </div>
 
