@@ -91,3 +91,16 @@ aerials.
 2. The live site now references one asset the 2026-07-11 snapshot missed: `sydenstricker-rd` also loads `Saratoga.jpg`, the same file the `saratoga` page uses. Not a new photograph — the same schematic on two pages.
 
 **10 legacy pages carry an `lh5.googleusercontent.com` avatar**: `bobs-old-keene-mill-rd`, `landmark-mall`, `mark-center`, `navy-yard`, `rosslyn`, `route-234`, `route-3-gordon-rd`, `route-610-mine-rd`, `state-department`, `the-pentagon`. These are commenters' faces. They are never migrated, and the test in `tests/spot-photos.test.mjs` refuses any image whose source is not under `slugging_locations/`.
+
+## Old-site pictures, 2026-12-28 (D-128)
+
+The owner reviewed the pictures the archived pages use and declared all of them their own. They are served from `public/wp-content/uploads/` and `public/images/`. That statement is the rights record for every file there. Where the picture itself suggests another source, it is noted here so a later complaint can be answered quickly:
+
+| Signs of another source | Files |
+|---|---|
+| Google map or imagery | `2013/06/Sluglines-2Bdot-2Bcom*`, `2018/10/Staffordboro-Slug-lines*`, `2019/05/Bobs-Springfield-sluglines-Relocation-plan.jpg`, `2019/07/OmniRide.jpg`, `2019/09/Drivers-Dropping-off-Slugs-at-the-Pentagon.jpg`, `2019/11/Potomac-Neabsco-Mills-Commuter-Garage.jpg`, `2020/03/I-395-Express-Lanes-Closure-1024x552.png` |
+| Agency or company name or logo | `2014/11/Staffordboro_Boulevard_Park_Ride_Map*` (VDOT), `2015/11/PRTC*`, `2018/08/prtc.png`, `2019/08/OmniRide.jpg`, `2019/11/New-Omniride-Commuter-Bus-from-Stafford.jpg` (OmniRide), `2018/09/Sydenstricker-Hooes-Road-Parking-Map.png` (Fairfax County), `2019/09/express-lanes-395-carpool.png` (Express Lanes), `2020/02/Parking-Lot-Closures-at-Orange-Line-Metro-Stations.jpg` (Metro), `2015/10/Pope*` (D.C. government), `2019/01/2019-Commuter-Benefits-1024x422.png` (IRS), `2019/05/{facebook,twitter,youtube}-70x70*` |
+| The page credits a contributor | `2018/08/15th-and-NY.jpg`, `2018/09/I-66-Tolls-09052018-0830*`, `2019/08/Accident-on-I-395-08152019.jpg` |
+| File name of a stock photo site | `StockSnap_*`, `2012/09/office-1209640_1280-600x400.jpg` |
+
+This is the exception to "WordPress generated thumbnails: do not import": where a page names a resized copy, that exact address has to answer.
