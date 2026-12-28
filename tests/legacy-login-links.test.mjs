@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { ARCHIVED_CONTACT_EMAIL, CONTACT_EMAIL } from '../src/lib/contact.ts'
 import { LEGACY_SITE_INVENTORY, getLegacyRouteForPath, getLegacyStaticParams } from '../src/lib/legacy-content.ts'
 import { classifyLegacyPath } from '../src/lib/legacy-redirects.ts'
 import { legacyHtmlToText, sanitizeLegacyHtml } from '../src/lib/legacy-html.ts'
@@ -32,6 +33,14 @@ test('no archived page renders a link to /wp-login.php', () => {
     if (hrefs.some((href) => /wp-login/i.test(href))) offenders.push(path)
   }
   assert.deepEqual(offenders, [])
+})
+
+test('no archived page shows the address that has no mailbox yet (D-134)', () => {
+  for (const [path, page] of pages) {
+    const shown = JSON.stringify(getLegacyPrimaryCtas(page)) + renderLegacyContentHtml(page)
+    assert.ok(!shown.toLowerCase().includes(ARCHIVED_CONTACT_EMAIL), `${path} still shows it`)
+  }
+  assert.ok(renderLegacyContentHtml(pages.get('/about-us/')).includes(`href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`))
 })
 
 test('LOGIN on /app opens /login', () => {
@@ -64,7 +73,7 @@ test('the archive keeps its words and every other link', () => {
     const after = renderLegacyContentHtml(page)
     const isApp = APP_PAGES.has(path)
     const words = legacyHtmlToText(after)
-    assert.equal(isApp ? words.replace(BADGE_WORDS, '') : words, legacyHtmlToText(before), `${path} lost or gained text`)
+    assert.equal(isApp ? words.replace(BADGE_WORDS, '') : words, legacyHtmlToText(before).replaceAll(ARCHIVED_CONTACT_EMAIL, CONTACT_EMAIL), `${path} lost or gained text`)
 
     const links = (hrefs) => (isApp ? [...new Set(hrefs)].sort() : hrefs)
     assert.deepEqual(

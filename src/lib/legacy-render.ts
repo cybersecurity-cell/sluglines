@@ -4,6 +4,7 @@
 // and is never edited, so a correction to what a visitor sees is made here, on
 // the way out. Everything not named below renders as it was authored.
 
+import { ARCHIVED_CONTACT_EMAIL, CONTACT_EMAIL } from './contact.ts'
 import type { LegacyLink, LegacyRoute } from './legacy-content.ts'
 import { sanitizeLegacyHtml, type SanitizedNode } from './legacy-html.ts'
 
@@ -133,6 +134,7 @@ const REMOVED_IMAGES = new Map<string, string>([
 const COUNTY_SLIDES =
   'https://www.fairfaxcounty.gov/transportation/sites/transportation/files/Assets/Documents/PDF/Transportation%20Projects%2C%20Studies%20and%20Plans/Springfield%20Garage/Slug%20Presentation%2011-20-19.pdf'
 const REPLACED_LINKS = new Map<string, string>([
+  [`mailto:${ARCHIVED_CONTACT_EMAIL}`, `mailto:${CONTACT_EMAIL}`],
   [
     'https://sluglines.com/wp-content/uploads/2019/11/18th-Street-Slug-line-at-the-Springfield-United-Methodist-Church.jpg',
     `${COUNTY_SLIDES}#page=14`,
@@ -184,7 +186,7 @@ export function getLegacyPrimaryCtas(page: LegacyRoute): LegacyLink[] {
 /** The archived body, sanitized and corrected, ready for dangerouslySetInnerHTML. */
 export function renderLegacyContentHtml(page: LegacyRoute): string {
   return sanitizeLegacyHtml(page.contentHtml, (nodes) =>
-    demoteBodyTitles(describeImages(retargetDeadLinks(dropRemovedImages(nodes))))
+    demoteBodyTitles(describeImages(updateContactEmail(retargetDeadLinks(dropRemovedImages(nodes)))))
   )
 }
 
@@ -218,6 +220,15 @@ function retargetDeadLinks(nodes: SanitizedNode[]): SanitizedNode[] {
     const attrs = node.attrs?.map((each) => (each === attr ? { ...each, value: href } : each))
     return [{ ...node, attrs, childNodes }]
   })
+}
+
+/** The old address in the text becomes the one the site publishes now (D-134). */
+function updateContactEmail(nodes: SanitizedNode[]): SanitizedNode[] {
+  return nodes.map((node) => ({
+    ...node,
+    value: node.value?.replaceAll(ARCHIVED_CONTACT_EMAIL, CONTACT_EMAIL),
+    childNodes: node.childNodes && updateContactEmail(node.childNodes),
+  }))
 }
 
 /** Rewrites every element, children first. */
