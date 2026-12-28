@@ -119,7 +119,7 @@ const layout = read('src/app/layout.tsx')
 assert.equal(/REGISTER/.test(layout), false, 'phone sign-in has no separate registration; the footer must not advertise one')
 assert.equal(/metroshutdown-2019/.test(layout), false, 'a 2019 event is not a quick link')
 assert.match(layout, /href="\/lostfound"/, 'Lost & Found is the quick link in its place')
-assert.match(layout, /href="mailto:admin@sluglines\.com"/, 'the contact address is a mailto link')
+assert.match(layout, /href=\{`mailto:\$\{CONTACT_EMAIL\}`\}/, 'the contact address is a mailto link')
 assert.match(layout, /SIGN IN/, 'the footer names the one identity action the site has')
 
 // Every outbound link the footer offers is https. The legacy inventory's

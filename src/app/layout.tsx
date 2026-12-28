@@ -3,6 +3,7 @@ import { JetBrains_Mono, Outfit, Syne } from 'next/font/google'
 import './globals.css'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
+import { CONTACT_EMAIL } from '@/lib/contact'
 
 // Self-hosted through next/font rather than the `@import url(fonts.googleapis.com)`
 // that used to sit at the top of globals.css. That import is render-blocking and
@@ -66,7 +67,7 @@ export default function RootLayout({
                 </div>
                 <p className="text-sm leading-relaxed mb-4" style={{ color: 'var(--muted)' }}>Connecting drivers and riders for better commute</p>
                 <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                  <a href="mailto:admin@sluglines.com" className="inline-block py-1.5 hover:text-[#1F5C33] transition-colors">admin@sluglines.com</a>
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block py-1.5 hover:text-[#1F5C33] transition-colors">{CONTACT_EMAIL}</a>
                 </p>
               </div>
               <div>

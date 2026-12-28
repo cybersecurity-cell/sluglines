@@ -43,12 +43,10 @@ domain changes nothing about where traffic goes until the DNS record itself move
       minimum bar for shipping it.
 - [ ] `Docs/consolidated-architecture.md` §15 Q2 answered — static archive or full 410 after the
       overlap window. This gates step 7, not step 4.
-- [ ] `admin@sluglines.com` has mail hosting with its own MX record, and a test message to it arrives.
-      With no MX record, senders fall back to the apex A record, which is the WordPress host today and
-      Vercel after step 4. Vercel does not receive mail, so without this the address stops working at
-      the cutover. The site footer publishes it.
-      Proposed: an MX record on `@` pointing at `mail.sluglines.com`, whose own A record stays on the
-      GoDaddy server. It works only while that hosting is paid for, so step 7 needs a new mail host first.
+- [x] **Decided 2026-12-28 (D-134): the site publishes `sluglinesdotcom@gmail.com` for now**, so mail does
+      not block the move. Mail to `admin@sluglines.com` will not arrive after step 4 until that mailbox
+      has a host with its own MX record: with none, senders fall back to the apex A record, and Vercel
+      does not receive mail. Then change `src/lib/contact.ts` back.
 - [ ] Someone is available for the 3 hours after the change. Do not cut over on a Friday afternoon.
 
 ---
@@ -99,8 +97,7 @@ At GoDaddy, on the same two records:
 
 1. Apex `@` **A** → the Vercel address or addresses from step 2, replacing `148.72.60.215`.
 2. `www` **CNAME** → the Vercel name from step 2.
-3. Leave the nameservers, `mail`, MX, TXT (SPF/DKIM, `_dmarc`), and any verification records **untouched**, including any added for the
-   mail precondition in step 1. Email is not part of this
+3. Leave the nameservers, `mail`, MX, TXT (SPF/DKIM, `_dmarc`), and any verification records **untouched**. Email is not part of this
    change and breaking it is the other classic failure.
 
 Record the wall-clock time. Then watch:
@@ -131,7 +128,6 @@ Must report **165 of 165**, the same as it does against `sluglines.vercel.app`. 
 - [ ] `https://sluglines.com/spots/horner-rd` renders
 - [ ] `https://sluglines.com/forum/anything` → **410** with the branded gone page
 - [ ] `https://sluglines.com/api/health` → `"status":"ok"`
-- [ ] A test message to `admin@sluglines.com` still arrives
 - [ ] Certificate valid, no mixed-content warnings
 - [ ] One mobile check on a real phone on cellular, not just a resized desktop browser
 

@@ -7537,3 +7537,22 @@ The owner chose to prepare the domain move now, with sign-in and ride posting of
 - `sluglines.com` has no MX record, so mail to `admin@` falls back to the web server's address and would stop at the move. The runbook proposes an MX record to `mail.sluglines.com`; that it delivers is untested.
 
 **Status:** DONE for the page text and runbook. PENDING, owner-performed: the domain in Vercel, the mail record and test, the TTL, and the move itself.
+
+---
+
+## D-134 — The site's contact address is sluglinesdotcom@gmail.com until admin@ has a mailbox. Issue #25
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/contact.ts`, `src/app/layout.tsx`, `src/lib/legacy-render.ts`, `Docs/runbooks/dns-cutover.md`, and the tests for them.
+
+### Decision
+
+The owner asked to use this Gmail address for now, because `admin@sluglines.com` still has to be configured. The footer and the archived About Us page show it. The archive is not edited; the address changes as the page is rendered.
+
+Mail no longer blocks the domain move, so the MX record proposed in D-133 is dropped from the runbook.
+
+### Consequence
+
+Four of the old flyers (D-131) and some archived pictures still show an `admin@` address, as a record of their time. The privacy page draft in PR #208 also names `admin@sluglines.com` and must use the address in `src/lib/contact.ts` before it is published.
+
+**Status:** DONE in code. PENDING, owner-performed: a mailbox for `admin@sluglines.com`.
