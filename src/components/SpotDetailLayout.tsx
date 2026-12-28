@@ -3,11 +3,12 @@ import type { ReactNode } from 'react'
 import { ArrowLeft, ExternalLink, MapPinned, Navigation, Users } from 'lucide-react'
 import CommunityLinksCard from '@/components/CommunityLinksCard'
 import SpotCheckInCard from '@/components/SpotCheckInCard'
+import SpotLines from '@/components/SpotLines'
 import SpotLiveCounts from '@/components/SpotLiveCounts'
 import SpotPhoto from '@/components/SpotPhoto'
 import SpotQuickFacts from '@/components/SpotQuickFacts'
 import { getPrimaryFacebookUrlForSpot } from '@/lib/community-channels'
-import { isSafeExternalLinkUrl } from '@/lib/domain/locations'
+import { isShownExternalLinkUrl } from '@/lib/domain/locations'
 import type { MemberPresence } from '@/lib/domain/fast-board'
 import type { PublicCountsAvailability, PublicSpotCounts } from '@/lib/domain/public-counts'
 import type { PublicLocation } from '@/lib/public-directory'
@@ -53,7 +54,6 @@ export default function SpotDetailLayout({
     location.latitude !== null && location.longitude !== null
       ? `https://google.com/maps/?q=${location.latitude},${location.longitude}`
       : `https://google.com/maps/?q=${encodeURIComponent(`${location.name} ${location.county} VA`)}`
-  const lines = location.linesTo.length > 0 ? location.linesTo : location.linesFrom
   const communityUrl = getPrimaryFacebookUrlForSpot(location.routeSlug) || location.communityUrl
 
   return (
@@ -110,6 +110,8 @@ export default function SpotDetailLayout({
 
             <SpotQuickFacts location={location} />
 
+            <SpotLines location={location} />
+
             <CommunityLinksCard spotSlug={location.routeSlug} fallbackUrl={location.communityUrl} />
 
             <section className="rounded-lg border border-stone-200 bg-white p-5">
@@ -128,28 +130,16 @@ export default function SpotDetailLayout({
                 />
               </div>
 
-              {lines.length > 0 && (
-                <div className="mt-5">
-                  <h3 className="mb-3 font-mono text-xs font-bold uppercase tracking-wide text-slate-600">Known destinations</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {lines.map((line) => (
-                      <span key={line} className="rounded-full border border-stone-200 bg-[#FAFAF8] px-3 py-1 text-sm font-semibold text-slate-700">
-                        {line}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {location.externalLinks && location.externalLinks.length > 0 && (
                 <div className="mt-5 rounded-lg border border-stone-200 bg-[#FAFAF8] p-4">
                   <h3 className="mb-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wide text-slate-600">
                     <ExternalLink aria-hidden className="h-4 w-4" />
                     External links
                   </h3>
+                  <p className="mb-2 text-xs text-slate-600">From the old Sluglines page. Some may no longer work.</p>
                   <ul className="space-y-1 text-sm">
                     {location.externalLinks
-                      .filter((link) => isSafeExternalLinkUrl(link.url))
+                      .filter((link) => isShownExternalLinkUrl(link.url))
                       .map((link) => (
                         <li key={link.url}>
                           <a

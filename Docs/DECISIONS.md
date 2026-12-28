@@ -7556,3 +7556,30 @@ Mail no longer blocks the domain move, so the MX record proposed in D-133 is dro
 Four of the old flyers (D-131) and some archived pictures still show an `admin@` address, as a record of their time. The privacy page draft in PR #208 also names `admin@sluglines.com` and must use the address in `src/lib/contact.ts` before it is published.
 
 **Status:** DONE in code. PENDING, owner-performed: a mailbox for `admin@sluglines.com`.
+
+---
+
+## D-135 — Pickup pages show their transit info, links, both line lists and dated directions. Issue #77
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/domain/public-location.ts`, `src/lib/domain/spot-line-guide.ts`, `src/lib/domain/locations.ts` (`isShownExternalLinkUrl`), `src/components/{SpotLines,SpotDetailLayout,SpotPhoto}.tsx`, `tests/public-directory-ui.test.mjs`. No migration and no directory data change.
+
+### Decision
+
+A comparison of the live old and new sites on 2026-12-28 found gaps in the pickup pages. The owner chose to fix the text first.
+
+- **Transit info and external links** show on every spot that has them. Both read paths take them from the committed directory, as `image` and `provenance` already are. This closes the `TODO(#77)` without changing `get_public_location`.
+- **Lines out and lines back** have separate headings. The page had one "Known destinations" list that preferred `linesTo`, the return lines.
+- **Where each line stands** at the Pentagon, Rosslyn and L'Enfant Plaza, and the **directions** for Franconia-Springfield, Van Dorn St, Landmark Mall and Springfield Town Center, come from the old pages. They sit in their own module because `0009` and `0013` are generated from `locations.ts` and compared byte for byte. Each shows the old page's date, which is the condition D-58 set for dated notices.
+- **One link is not rendered:** `horner-rd`'s "Park And Ride Lots" points at a bare IP address, so its owner is unknown. It stays in the data.
+- The empty picture box no longer says the old site published no diagram. On 20 pages it did.
+
+### Evidence
+
+On `sluglines.vercel.app` that day, 8 of 40 spots showed transit info and 6 of 35 showed external links: only the inactive ones, which the database function does not return. About 15 pages listed the return lines as destinations.
+
+### Consequence
+
+The old facts are still unconfirmed, and the page says so. Many of the links are ten or more years old and were not checked. The 20 missing pictures are not part of this change.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
