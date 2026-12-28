@@ -163,6 +163,15 @@ export function isSafeExternalLinkUrl(url: string): boolean {
 }
 
 /**
+ * Whether a legacy link is offered to a visitor. A bare IP address (one link, on
+ * `horner-rd`) names no owner, so nobody can say who answers there now. It stays
+ * in the data, which `0013` is generated from, and is not rendered.
+ */
+export function isShownExternalLinkUrl(url: string): boolean {
+  return isSafeExternalLinkUrl(url) && !/^(\d+(\.\d+){3}|\[.*\])$/.test(new URL(url).hostname)
+}
+
+/**
  * Publication state for a spot's operational facts — `peakHours`, `parking`,
  * `linesFrom`/`linesTo`, `description` (issue #36).
  *

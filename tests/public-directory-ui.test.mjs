@@ -10,8 +10,9 @@ import { strict as assert } from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
 import { COUNTS_FRESHNESS_NOTE } from '../src/lib/domain/public-counts.ts'
-import { publicLocationFromDirectory } from '../src/lib/domain/public-location.ts'
-import { SPOT_LOCATIONS, findSpotLocation } from '../src/lib/domain/locations.ts'
+import { publicLocationFromDirectory, publicLocationFromRow } from '../src/lib/domain/public-location.ts'
+import { SPOT_LOCATIONS, findSpotLocation, isSafeExternalLinkUrl, isShownExternalLinkUrl } from '../src/lib/domain/locations.ts'
+import { SPOT_LINE_GUIDE_SLUGS, spotLineGuide } from '../src/lib/domain/spot-line-guide.ts'
 
 const root = process.cwd()
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8')
@@ -119,6 +120,56 @@ for (const location of SPOT_LOCATIONS) {
   assert.equal((publicLocation.latitude === null) === (publicLocation.longitude === null), true,
     `${location.slug}: half a coordinate is a pin off the coast of Africa`)
 }
+
+// --- both read paths carry the same transit info and links (D-135) ----------
+//
+// Active spots answer from the database and inactive ones from the directory.
+// The row mapping dropped these two fields, so only inactive spots showed them.
+for (const location of SPOT_LOCATIONS) {
+  const fromRow = publicLocationFromRow({ slug: location.slug, route_slug: location.routeSlug })
+  assert.deepEqual(fromRow.publicTransportation, location.publicTransportation, `${location.slug}: transit`)
+  assert.deepEqual(fromRow.externalLinks, location.externalLinks, `${location.slug}: external links`)
+  const urls = (location.externalLinks ?? []).map((link) => link.url)
+  assert.equal(new Set(urls).size, urls.length, `${location.slug}: a repeated link url is a repeated React key`)
+}
+
+assert.equal(isShownExternalLinkUrl('http://76.227.210.32/commuters'), false, 'a bare IP address is not offered')
+assert.equal(isShownExternalLinkUrl('javascript:alert(1)'), false)
+assert.equal(isShownExternalLinkUrl('https://www.vre.org/'), true)
+
+// --- lines out and lines back are never one list ----------------------------
+
+const spotLines = read('src/components/SpotLines.tsx')
+assert.match(detailLayout, /<SpotLines location=\{location\}/)
+assert.equal(/Known destinations/.test(detailLayout + spotLines), false, 'the merged list is gone')
+assert.match(spotLines, /From \{location\.name\}/)
+assert.match(spotLines, /Back to \{location\.name\}, from/)
+assert.match(spotLines, /last updated \{formatDate\(guide\.lastUpdated\)\}/, 'dated instructions show their date')
+
+const legacyRoutes = JSON.parse(read('src/data/legacy-site-content.json')).routes
+for (const slug of SPOT_LINE_GUIDE_SLUGS) {
+  const guide = spotLineGuide(slug)
+  assert.ok(findSpotLocation(slug), `${slug}: a guide needs a spot`)
+  const legacyHtml = legacyRoutes.find((route) => route.path === `/slug_pickup/${slug}/`).contentHtml
+  const [year, month, day] = guide.lastUpdated.split('-').map(Number)
+  const printed = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {
+    timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric',
+  })
+  assert.ok(legacyHtml.includes(printed), `${slug}: the date is the legacy page's own (${printed})`)
+
+  const places = [...(guide.areas ?? []), ...(guide.directions ?? []).flatMap((block) => block.places ?? [])]
+  for (const { mapUrl } of places) {
+    if (!mapUrl) continue
+    assert.ok(isSafeExternalLinkUrl(mapUrl), `${slug}: ${mapUrl}`)
+    if (mapUrl.includes('goo.gl')) assert.ok(legacyHtml.includes(mapUrl), `${slug}: ${mapUrl} is not on the legacy page`)
+  }
+}
+
+// Grouping the lines must not lose one the directory lists.
+const lenfantLines = spotLineGuide('LEnfant-Plaza').areas.flatMap((area) => area.lines)
+assert.deepEqual(lenfantLines, findSpotLocation('lenfant-plaza').linesFrom)
+const rosslynAreas = spotLineGuide('rosslyn').areas
+assert.deepEqual(rosslynAreas.flatMap((area) => [area.name, ...area.lines]), findSpotLocation('rosslyn').linesFrom)
 
 // --- accessibility: colour is never the only carrier (§10, WCAG 1.4.1) ------
 

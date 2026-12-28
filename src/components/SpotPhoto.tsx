@@ -76,8 +76,8 @@ export default function SpotPhoto({ image, spotName }: SpotPhotoProps) {
       <RouteGraphic />
       <p className="text-sm font-semibold text-slate-700">No diagram for this spot yet</p>
       <p className="max-w-xs text-xs leading-relaxed text-slate-600">
-        No photograph of {spotName} exists here, and the legacy site published no diagram for it
-        either. Use <span className="font-semibold">Open in Maps</span> to see it from above.
+        There is no picture of {spotName} here. Use{' '}
+        <span className="font-semibold">Open in Maps</span> to see it from above.
       </p>
     </div>
   )
