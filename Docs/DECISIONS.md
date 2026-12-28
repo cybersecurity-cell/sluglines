@@ -7443,3 +7443,29 @@ The archive is not edited. The picture is dropped when the page is rendered, lik
 17 of D-128's 18 gaps are left.
 
 **Status:** DONE in code. PENDING: a look at the live page after merge.
+
+---
+
+## D-130 — The last 17 pictures nothing can serve are cleared from the archived pages. Issues #25, #39
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/legacy-render.ts` (`REMOVED_IMAGES`, `REPLACED_LINKS`), `tests/legacy-images-local.test.mjs`, `tests/legacy-accessibility.test.mjs`, `tests/legacy-login-links.test.mjs`.
+
+### Decision
+
+The owner chose to clear the 17 gaps D-129 left, so that no page has a broken picture after the domain moves.
+
+- **15 pictures under `/images/` come off their pages:** three annotated views on the 2019 Metro shutdown pages, one on a 2018 article, and nine press thumbnails and two store badges on `/app` and `/mobile-app`. They are not in the old site's export. Each press headline keeps its own link, and the badges become text links with the words they showed.
+- **Two Fairfax County maps** were linked, not shown, on `/bobs-slug-line-and-parking-relocation-plan`. Those links now open the county's own presentation, which the page already links to and which covers both locations on slides 14 to 16.
+
+The archive is not edited. This extends D-129's owner-directed exception to the content-preservation rule to these pictures only.
+
+### Evidence
+
+The presentation was fetched on 2026-12-28 and names both temporary locations. `tests/legacy-images-local.test.mjs` no longer has a list of gaps: every old-site picture on a served archived page must now be in `public/`.
+
+### Consequence
+
+The live WordPress site still serves the 15 until the domain moves, so they can be copied from there before then if the owner changes their mind. Nine linked PDFs on the old site are a separate gap, still open on #25.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.

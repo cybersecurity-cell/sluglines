@@ -2,8 +2,7 @@
 //
 // Archived pages name them by their address on sluglines.com. When that domain
 // points here, each address resolves to `public/`, so a file missing from there
-// is a broken picture. MISSING is asserted by exact equality: a new gap fails,
-// and so does an entry that has since been filled.
+// is a broken picture.
 
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -15,28 +14,6 @@ import { classifyLegacyPath } from '../src/lib/legacy-redirects.ts'
 import { renderLegacyContentHtml } from '../src/lib/legacy-render.ts'
 
 const PUBLIC = path.join(process.cwd(), 'public')
-
-const MISSING = [
-  // Not in the old site's export.
-  '/images/Franconia-Springfield.jpg',
-  '/images/Landmark-Mall.jpg',
-  '/images/Van-Dorn-St.jpg',
-  '/images/android-link-300x122.png',
-  '/images/iphone-link-300x122.png',
-  '/images/media-news-image/Metro_safe_image.jpg',
-  '/images/media-news-image/news1.jpg',
-  '/images/media-news-image/news2.jpg',
-  '/images/media-news-image/news3.jpg',
-  '/images/media-news-image/news4.jpg',
-  '/images/media-news-image/news5.gif',
-  '/images/media-news-image/news6.jpg',
-  '/images/media-news-image/news7.jpg',
-  '/images/media-news-image/news8.jpg',
-  '/images/media-news-image/news9.jpg',
-  // Larger maps a page links to, credited to Fairfax County and not yet reviewed by the owner.
-  '/wp-content/uploads/2019/11/14th-Street-Slug-Line-at-the-Springfield-Town-Center.jpg',
-  '/wp-content/uploads/2019/11/18th-Street-Slug-line-at-the-Springfield-United-Methodist-Church.jpg',
-].sort()
 
 const elements = (node) => (node.childNodes ?? []).flatMap((child) => [child, ...elements(child)])
 
@@ -70,10 +47,10 @@ function isServed(pathname) {
   })
 }
 
-test('every picture of the old site on an archived page is in public/, except the listed gaps', () => {
+test('every picture of the old site on an archived page is in public/', () => {
   const pictures = ownPictures()
   assert.ok(pictures.length > 100, `only ${pictures.length} pictures found; the scan is broken`)
-  assert.deepEqual(pictures.filter((picture) => !isServed(picture)), MISSING)
+  assert.deepEqual(pictures.filter((picture) => !isServed(picture)), [])
 })
 
 test('no published picture carries camera metadata, which can hold a location', () => {
@@ -91,4 +68,20 @@ test('the Metrobus photo credited to WMATA is gone from its page, and the articl
   const html = renderLegacyContentHtml(page)
   assert.doesNotMatch(html, /Springfield-Metrobus/)
   assert.match(html, /Metrobus services in Northern Virginia are expected to be shutdown/)
+})
+
+test('the pictures nothing can serve are gone, and what they linked to is still named (D-130)', () => {
+  for (const path of ['/app/', '/mobile-app/']) {
+    const html = renderLegacyContentHtml(getLegacyPageByPath(path))
+    assert.doesNotMatch(html, /media-news-image|(?:android|iphone)-link/)
+    assert.match(html, /<a href="https:\/\/goo\.gl\/o4cpHz"[^>]*>Get it on Google Play<\/a>/)
+    assert.match(html, /<a href="https:\/\/goo\.gl\/VB7vNY"[^>]*>Available on the App Store<\/a>/)
+    assert.match(html, />New Slug Line Kicks Off in Vienna<\/a>/)
+  }
+})
+
+test('the two Fairfax County map links go to the county presentation', () => {
+  const html = renderLegacyContentHtml(getLegacyPageByPath('/bobs-slug-line-and-parking-relocation-plan/'))
+  assert.match(html, /Slug%20Presentation%2011-20-19\.pdf#page=15">14th, L’Enfant/)
+  assert.match(html, /Slug%20Presentation%2011-20-19\.pdf#page=14">18th to 23rd street slug line/)
 })
