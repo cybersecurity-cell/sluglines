@@ -172,6 +172,8 @@ export function buildLegacyMetadata(page: LegacyRoute) {
     description,
     alternates: {
       canonical: page.seo.canonical || `https://sluglines.com${page.path}`,
+      // Next replaces the layout's `alternates` with this one, so it repeats the feed.
+      types: { 'application/rss+xml': 'https://sluglines.com/feed' },
     },
     openGraph: {
       title: page.seo.openGraph.title || title,

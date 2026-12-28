@@ -95,7 +95,7 @@ export function renderGonePage(requestedPath?: string) {
 <main>
   <p class="brand">Sluglines</p>
   <h1>This page is gone for good</h1>
-  <p>${subject} was part of the old Sluglines forum and is not coming back. Nothing you are looking for is hiding behind a login &mdash; the two things that carried on are below.</p>
+  <p>${subject} was part of the old Sluglines site and is not coming back. Nothing you are looking for is hiding behind a login &mdash; the two things that carried on are below.</p>
   <div class="actions">
     <a class="primary" href="/spots">Slug pickup locations</a>
     <a class="secondary" href="/lostfound">Lost &amp; Found board</a>

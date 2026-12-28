@@ -7615,3 +7615,24 @@ The asset register and D-58 called the three `/images/` files Google aerials. Th
 15 of 50 spots have a picture. 13 of the 28 old pages that had one still have none here. #26 stays open for real photographs.
 
 **Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-137 — Old error pages, the RSS feed and two article maps. Issue #25
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/{legacy-content,legacy-redirects,legacy-render,legacy-feed,gone-page}.ts`, `src/data/home-archive.json`, `src/app/feed/route.ts`, `src/app/layout.tsx`, `tests/{legacy-redirects,legacy-posts,legacy-login-links,home-archive}.test.mjs`.
+
+### Decision
+
+The owner chose the small fixes from the old-site comparison.
+
+- **Three addresses showed visitors a migration error**, because the old site answered 500 for them. `/lost-and-found` now goes to `/lostfound` and `/maps` to `/spots`. `/form` answers 410: nothing records what it was. The 410 page now says "the old Sluglines site", since it no longer covers only the forum.
+- **`/feed` serves RSS again:** the ten newest posts, with WordPress's own ids so a reader does not show them twice. Dates are the day each post came out. The old `/feed/` address still works, through Next's slash redirect.
+- **Two articles link to their Google map** where the old page embedded it: the 2021 Rosslyn move and the 2019 Christmas tree closures.
+
+### Rejected
+
+**Embedding the maps.** That needs an iframe exception in the sanitizer and in the CSP, and loads Google for every reader.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.

@@ -35,6 +35,8 @@ export const metadata: Metadata = {
     siteName: 'Sluglines',
     type: 'website',
   },
+  // Lets a feed reader find the feed from the site's address (D-137).
+  alternates: { types: { 'application/rss+xml': 'https://sluglines.com/feed' } },
 }
 
 export default function RootLayout({

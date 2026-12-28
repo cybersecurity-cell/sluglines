@@ -183,9 +183,24 @@ export function getLegacyPrimaryCtas(page: LegacyRoute): LegacyLink[] {
     .slice(0, 4)
 }
 
+/**
+ * Two posts embed a Google My Maps map (D-137). The sanitizer drops every iframe
+ * and the CSP allows none, so the embed becomes a link to the same map, which
+ * also keeps Google from loading for a reader who only wants the article.
+ */
+const EMBEDDED_MAP =
+  /<iframe\b[^>]*\bsrc="https:\/\/www\.google\.com\/maps\/d\/(?:u\/0\/)?embed\?mid=([\w-]+)"[^>]*><\/iframe>/g
+
+function linkEmbeddedMaps(html: string): string {
+  return html.replace(
+    EMBEDDED_MAP,
+    '<a href="https://www.google.com/maps/d/viewer?mid=$1" target="_blank">Open this article’s map in Google Maps</a>'
+  )
+}
+
 /** The archived body, sanitized and corrected, ready for dangerouslySetInnerHTML. */
 export function renderLegacyContentHtml(page: LegacyRoute): string {
-  return sanitizeLegacyHtml(page.contentHtml, (nodes) =>
+  return sanitizeLegacyHtml(linkEmbeddedMaps(page.contentHtml), (nodes) =>
     demoteBodyTitles(describeImages(updateContactEmail(retargetDeadLinks(dropRemovedImages(nodes)))))
   )
 }

@@ -67,10 +67,13 @@ const APP_PAGES = new Set(['/app/', '/mobile-app/'])
 const LINK_TO_REMOVED = /\/images\/(?:Franconia-Springfield|Landmark-Mall|Van-Dorn-St)\.jpg$/
 const BADGE_WORDS = / (?:Get it on Google Play|Available on the App Store)(?= )/g
 
+const MAP_LINK = /<a href="https:\/\/www\.google\.com\/maps\/d\/viewer\?mid=[^"]+"[^>]*>Open this article’s map in Google Maps<\/a>/
+
 test('the archive keeps its words and every other link', () => {
   for (const [path, page] of pages) {
     const before = sanitizeLegacyHtml(page.contentHtml)
-    const after = renderLegacyContentHtml(page)
+    // A link that stands in for an embedded map is the one addition (D-137).
+    const after = renderLegacyContentHtml(page).replace(MAP_LINK, '')
     const isApp = APP_PAGES.has(path)
     const words = legacyHtmlToText(after)
     assert.equal(isApp ? words.replace(BADGE_WORDS, '') : words, legacyHtmlToText(before).replaceAll(ARCHIVED_CONTACT_EMAIL, CONTACT_EMAIL), `${path} lost or gained text`)

@@ -59,6 +59,12 @@ function runtimeGraph(entry) {
 // is checked, so a new route is covered without anyone remembering to add it.
 const ARCHIVE_PAGES = ['[...legacyPath]', 'about-slugging', 'about-us', 'app', 'blog', 'news'].map(
   (route) => `src/app/${route}/page.tsx`
+).concat('src/app/feed/route.ts')
+
+assert.match(
+  fs.readFileSync(path.join(root, 'src/app/feed/route.ts'), 'utf8'),
+  /^export const dynamic = 'force-static'$/m,
+  'the feed may read the archive only because it is built once'
 )
 
 const entries = fs
