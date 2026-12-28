@@ -1,7 +1,10 @@
 // Issue #18 — per-location media, and the area that renders when there is none.
 //
-// 8 spots carry a **transit diagram**. None carries a photograph, and the
-// difference is the point. Docs/asset-register.md classifies all 27 legacy
+// D-136 added three photographs and five dated maps to the 8 transit diagrams
+// described below, and found that three `/images/` files the register called
+// Google aerials are photographs. The Google aerials stay out.
+//
+// As of D-58, 8 spots carried a **transit diagram**. Docs/asset-register.md classifies all 27 legacy
 // assets: 12 Google Maps aerials, 8 third-party transit or parking schematics,
 // 6 dated route-change notices, 1 promotional flyer, zero photographs. D-39
 // declined all of them; D-58 migrated only the 8 schematics and held the other
@@ -28,12 +31,20 @@ const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'u
 // -----------------------------------------------------------------------------
 const withImage = SPOT_LOCATIONS.filter((location) => location.image)
 
-for (const location of withImage) {
-  const { image } = location
+// Photographs of the spot that the legacy site kept one directory up (D-136).
+const ROOT_PHOTOS = ['Franconia-Springfield.jpg', 'Landmark-Mall.jpg', 'Van-Dorn-St.jpg'].map(
+  (name) => `https://sluglines.com/images/${name}`
+)
+
+const pictures = withImage.flatMap((location) =>
+  [location.image, ...(location.moreImages ?? [])].map((image) => ({ location, image }))
+)
+
+for (const { location, image } of pictures) {
   const where = `${location.slug}:`
 
   assert.ok(
-    image.sourceUrl.startsWith(LEGACY_IMAGE_PREFIX),
+    image.sourceUrl.startsWith(LEGACY_IMAGE_PREFIX) || ROOT_PHOTOS.includes(image.sourceUrl),
     `${where} migrated from ${image.sourceUrl} — only ${LEGACY_IMAGE_PREFIX} is permitted. ` +
       'Some legacy pages also carry an lh5.googleusercontent.com avatar, which is a commenter, not a spot.'
   )
@@ -52,15 +63,24 @@ for (const location of withImage) {
   assert.ok(Number.isInteger(image.height) && image.height > 0, `${where} height`)
   assert.ok(image.alt.trim().length > 0, `${where} alt text describes the spot`)
   assert.match(image.fetchedAt, /^\d{4}-\d{2}-\d{2}$/, `${where} fetchedAt is an ISO date`)
+
+  // Everything after the D-58 diagrams says what it is and how old (D-136).
+  if (image.fetchedAt !== '2026-08-22') {
+    assert.match(image.caption ?? '', /\b20\d\d\b|undated/, `${where} an old picture must show its age`)
+  }
 }
 
-// The finding, pinned as data. If this ever fails it means a photograph landed,
-// which is #26's job — update the count here in the same change.
+assert.deepEqual(
+  SPOT_LOCATIONS.filter((location) => location.moreImages && !location.image).map((l) => l.slug),
+  [],
+  'moreImages is only ever in addition to image'
+)
+
+// The inventory, pinned as data: 8 spots from D-58 and 7 from D-136.
 assert.equal(
   withImage.length,
-  8,
-  `${withImage.length} spots carry a diagram; 8 did after the D-58 migration, which took ` +
-    'only the 8 agency schematics of the 27 legacy assets. Changing the inventory changes ' +
+  15,
+  `${withImage.length} spots carry a picture; 15 did after D-136. Changing the inventory changes ` +
     'this number — update it in the change that did so.'
 )
 
@@ -147,6 +167,15 @@ const FIXTURE_IMAGE = {
   sourceUrl: `${LEGACY_IMAGE_PREFIX}Example.jpg`,
   fetchedAt: '2026-08-22',
 }
+
+// The Pentagon has two maps, and it is an active spot, so it answers from a row.
+const pentagon = SPOT_LOCATIONS.find((l) => l.slug === 'the-pentagon')
+assert.equal(publicLocationFromDirectory(pentagon).moreImages?.length, 1)
+assert.deepEqual(
+  publicLocationFromRow({ slug: pentagon.slug, route_slug: pentagon.routeSlug }).moreImages,
+  pentagon.moreImages,
+  'the row mapping carries the further pictures too'
+)
 
 const withFixture = publicLocationFromDirectory({ ...sample, image: FIXTURE_IMAGE })
 assert.deepEqual(withFixture.image, FIXTURE_IMAGE, 'a directory image survives the mapping intact')
@@ -242,6 +271,8 @@ assert.match(photoCode, /object-contain/, 'a cropped map loses its legend and sc
 assert.equal(/object-cover/.test(photoCode), false, 'object-cover would crop the diagram')
 assert.match(photo, /Transit diagram, not a photograph/, 'the caption states what it is')
 assert.match(photoCode, /\{image\.fetchedAt\}/, 'the caption dates the migration')
+assert.match(photoCode, /\{image\.caption \?\?/, 'a picture with its own caption shows it')
+assert.match(photoCode, /<a href=\{image\.src\}/, 'map labels need the full-size file')
 
 const layout = read('src/components/SpotDetailLayout.tsx')
 assert.match(layout, /<SpotPhoto image=\{location\.image\} spotName=\{location\.name\} \/>/)
@@ -251,7 +282,7 @@ assert.match(layout, /<SpotPhoto image=\{location\.image\} spotName=\{location\.
 // -----------------------------------------------------------------------------
 const spotsDir = path.join(root, 'public', 'spots')
 const onDisk = fs.existsSync(spotsDir) ? fs.readdirSync(spotsDir) : []
-const claimed = new Set(withImage.map((location) => path.basename(location.image.src)))
+const claimed = new Set(pictures.map(({ image }) => path.basename(image.src)))
 
 assert.deepEqual(
   onDisk.filter((name) => !claimed.has(name)),
@@ -260,7 +291,7 @@ assert.deepEqual(
 )
 
 console.log(
-  `spot media: ${withImage.length}/${SPOT_LOCATIONS.length} spots carry a transit diagram; ` +
-    `${SPOT_LOCATIONS.length - withImage.length} render the reserved no-diagram state; ` +
-    `${new Set(withImage.map((l) => l.image.src)).size} files on disk`
+  `spot media: ${withImage.length}/${SPOT_LOCATIONS.length} spots carry a picture; ` +
+    `${SPOT_LOCATIONS.length - withImage.length} render the reserved empty state; ` +
+    `${new Set(pictures.map(({ image }) => image.src)).size} files on disk`
 )

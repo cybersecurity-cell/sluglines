@@ -80,6 +80,11 @@ export interface SpotImage {
   height: number
   /** Describes the spot for a screen reader, not the file. */
   alt: string
+  /**
+   * What the picture is and how old, printed under it. Required for anything but
+   * an agency lot diagram: a dated map without its date reads as current (D-58).
+   */
+  caption?: string
   /** Provenance: the legacy URL this file came from. Asserted against LEGACY_IMAGE_PREFIX. */
   sourceUrl: string
   /** ISO date the file was pulled from the legacy site. */
@@ -136,6 +141,8 @@ export interface SpotLocation {
   notes?: string
   /** Absent where the legacy page published no diagram. Never a stand-in. */
   image?: SpotImage
+  /** Further pictures the legacy page published, shown under `image`. */
+  moreImages?: SpotImage[]
 }
 
 /** One entry under a spot's legacy "External links" section. */
@@ -319,6 +326,15 @@ export const SPOT_LOCATIONS: readonly SpotLocation[] = [
     },
     publicTransportation: ['OmniRide', 'Washington Metro', 'Metro Bus', 'Free Shuttle Service', 'VRE', 'Greyhound'],
     externalLinks: [{ label: 'Parking facility', url: 'https://www.wmata.com/service/parking/parking-details.cfm?stationid=95' }, { label: 'Fairfax Connector', url: 'https://www.fairfaxcounty.gov/connector/riders/franconia-springfield' }],
+    image: {
+      src: '/spots/Franconia-Springfield.jpg',
+      width: 836,
+      height: 627,
+      alt: 'Parking garage at Franconia-Springfield Metro. A label marks the far end of the aisle as the spot for lines to DC.',
+      caption: 'Photograph from the old Sluglines page, last updated December 3, 2019. This line is not believed to be running.',
+      sourceUrl: 'https://sluglines.com/images/Franconia-Springfield.jpg',
+      fetchedAt: '2026-12-28',
+    },
   },
   {
     slug: 'lorton',
@@ -465,6 +481,15 @@ export const SPOT_LOCATIONS: readonly SpotLocation[] = [
     fbUrl: 'https://www.facebook.com/groups/STCSluglines/',
     notes: 'Legacy-only: present in the /slug_pickup/ inventory, absent from the curated live directory. No coordinates on the legacy page.',
     externalLinks: [{ label: 'Springfield Town Center Slug Lines Facebook Group', url: 'https://www.facebook.com/groups/STCSluglines/' }, { label: 'Springfield Garage Construction – Public Information Meeting', url: 'https://www.facebook.com/events/989694638084133/' }, { label: 'Fairfax County Department of Transportation (FCDOT)', url: 'https://www.fairfaxcounty.gov/transportation/projects/springfield-garage' }],
+    image: {
+      src: '/spots/Springfield-Town-Center-Slug-Line.jpg',
+      width: 1236,
+      height: 1600,
+      alt: 'Map of the Frontier Garage at Springfield Town Center. Cars enter on the west side and exit at the southeast corner, next to the slug line waiting area on the first level.',
+      caption: 'Fairfax County map, from the old Sluglines page, last updated December 3, 2019. This line is not believed to be running.',
+      sourceUrl: 'https://sluglines.com/images/slugging_locations/Springfield-Town-Center-Slug-Line.jpg',
+      fetchedAt: '2026-12-28',
+    },
   },
   {
     slug: 'van-dorn-st',
@@ -489,6 +514,15 @@ export const SPOT_LOCATIONS: readonly SpotLocation[] = [
     notes: 'Legacy-only: present in the /slug_pickup/ inventory, absent from the curated live directory. Marked [Inactive] on the legacy page. No coordinates on the legacy page.',
     publicTransportation: ['OmniRide', 'Washington Metro', 'Metro Bus', 'Free Shuttle Service'],
     externalLinks: [{ label: 'Parking facility', url: 'https://www.wmata.com/service/parking/parking-details.cfm?stationid=94' }],
+    image: {
+      src: '/spots/Van-Dorn-St.jpg',
+      width: 884,
+      height: 662,
+      alt: 'Sidewalk beside the Van Dorn Metro parking lot. A label says riders for DC line up next to the fire hydrant.',
+      caption: 'Photograph from the old Sluglines page, last updated December 3, 2019. This line is not believed to be running.',
+      sourceUrl: 'https://sluglines.com/images/Van-Dorn-St.jpg',
+      fetchedAt: '2026-12-28',
+    },
   },
   {
     slug: 'landmark-mall',
@@ -512,6 +546,15 @@ export const SPOT_LOCATIONS: readonly SpotLocation[] = [
     fbUrl: 'https://www.facebook.com/groups/dcsluglines/',
     notes: 'Legacy-only: present in the /slug_pickup/ inventory, absent from the curated live directory. Marked [Inactive] on the legacy page. No coordinates on the legacy page.',
     publicTransportation: ['Washington Metro', 'Free Shuttle Service'],
+    image: {
+      src: '/spots/Landmark-Mall.jpg',
+      width: 827,
+      height: 620,
+      alt: 'Bus shelter and a DASH bus at Landmark Mall. A label marks the curb across from the shelter as the spot for lines to DC.',
+      caption: 'Photograph from the old Sluglines page, last updated December 3, 2019. This line is not believed to be running.',
+      sourceUrl: 'https://sluglines.com/images/Landmark-Mall.jpg',
+      fetchedAt: '2026-12-28',
+    },
   },
   {
     slug: 'route-3-gordon-rd',
@@ -535,6 +578,15 @@ export const SPOT_LOCATIONS: readonly SpotLocation[] = [
     peakHours: '5:30 AM – 6:30 AM',
     publicTransportation: ['Martz Virginia', 'VRE Station'],
     externalLinks: [{ label: 'Gordon road Commuter lot changes', url: 'http://www.fredericksburg.com/news/transportation/gordon-road-commuters-face-parking-lot-changes/article_9c2fb6f3-0122-5cd6-b45b-38fff887aed0.html' }, { label: 'Gordon Rd Parking expansion', url: 'http://fredericksburg.today/commuter-parking-expanded-in-spotsylvanias-route-3-corridor' }],
+    image: {
+      src: '/spots/Route-3-Gordon-Rd.jpg',
+      width: 460,
+      height: 372,
+      alt: 'Aerial planning map of the Route 3 (Gordon Road) park and ride lot, south of Plank Road and west of Gordon Road, with notes on traffic problems.',
+      caption: 'Old road planning map, undated. It shows where the lot is; its traffic notes are out of date.',
+      sourceUrl: 'https://sluglines.com/images/slugging_locations/Route-3-Gordon-Rd.jpg',
+      fetchedAt: '2026-12-28',
+    },
   },
   {
     slug: 'route-17',
@@ -854,6 +906,15 @@ export const SPOT_LOCATIONS: readonly SpotLocation[] = [
     peakHours: '5:00 AM – 7:30 AM',
     publicTransportation: ['Martz Commuter Bus', 'Virginia Railway Express'],
     externalLinks: [{ label: 'Commuter Parking Expansion', url: 'http://www.virginiadot.org/newsroom/fredericksburg/2013/commuter_parking_expansion_begins65855.asp' }, { label: 'VDoT Staffordboro Boulevard Park & Ride', url: 'http://www.virginiadot.org/projects/resources/Fredericksburg/Staffordboro_Boulevard_Park_Ride_ Temporary_Traffic_Pattern_Map.pdf' }, { label: 'Garrisonville park & ride lot', url: 'http://www.fredericksburg.com/news/transportation/slug-line-backups-clogging-up-morning-commute-atpopular-garrisonville/article_1c5f3c5d-582e-51cc-a4f6-eae48be350e7.html' }, { label: 'Stafford Posting New Slug Line Signs', url: 'http://www.gostaffordva.com/2017/11/03/stafford-posting-new-slug-line-signs/' }],
+    image: {
+      src: '/spots/Staffordboro_Blvd.jpg',
+      width: 460,
+      height: 334,
+      alt: 'Aerial planning map of the Route 610 park and ride lots off Garrisonville Road, west of I-95, with notes on traffic problems.',
+      caption: 'Old road planning map, from before the I-95 Express Lanes opened in 2014. It shows where the lots are; its traffic notes are out of date.',
+      sourceUrl: 'https://sluglines.com/images/slugging_locations/Staffordboro_Blvd.jpg',
+      fetchedAt: '2026-12-28',
+    },
   },
   {
     slug: 'route-630',
@@ -1022,6 +1083,26 @@ export const SPOT_LOCATIONS: readonly SpotLocation[] = [
     fbUrl: 'https://www.facebook.com/groups/pentagonsluglines/',
     publicTransportation: ['OmniRide', 'Fairfax Connector', 'Metrobus', 'Metro Rail', 'Alexandria’s DASH Bus'],
     externalLinks: [{ label: 'PENTAGON ATTACKING ‘SLUG LINES’ RIDERS SAY Jan 22, 1999', url: 'https://www.washingtonpost.com/archive/local/1999/01/22/pentagon-attacking-slug-lines-riders-say/14ed0c17-f142-41f3-868b-53a78a6f9648/' }, { label: 'Getting to the Pentagon', url: 'http://www.whs.mil/our-services/transportation/getting-pentagon' }, { label: 'To commute to capital, Early birds gets slugs', url: 'http://www.nytimes.com/2003/04/29/us/to-commute-to-capital-early-bird-gets-slugs.html?pagewanted=all' }],
+    image: {
+      src: '/spots/New-traffic-pattern-at-the-pentagon-starting-feb-26-2018.jpg',
+      width: 1600,
+      height: 950,
+      alt: 'Map of the Pentagon slug stations around one parking lot: Horner Rd and Potomac Mills on the east side, Tackett’s Mill, Lorton VRE and Montclair at the north end, and Burke and Springfield on the west side.',
+      caption: 'Map of the traffic pattern that started February 26, 2018. Stations may have moved since; follow posted signs.',
+      sourceUrl: 'https://sluglines.com/images/slugging_locations/New-traffic-pattern-at-the-pentagon-starting-feb-26-2018.jpg',
+      fetchedAt: '2026-12-28',
+    },
+    moreImages: [
+      {
+        src: '/spots/Changes-to-Slug-pickup-location-at-the-Pentagon-going-to-Stafford.png',
+        width: 671,
+        height: 399,
+        alt: 'Map of the Pentagon stations for Stafford lines: Route 610 Mine Road and Route 610 Stafford on North Rotary Road, Route 3 and Route 17 near Fern Street.',
+        caption: 'Map of a temporary move that started July 23, 2018. Stations may have moved since; follow posted signs.',
+        sourceUrl: 'https://sluglines.com/images/slugging_locations/Changes-to-Slug-pickup-location-at-the-Pentagon-going-to-Stafford.png',
+        fetchedAt: '2026-12-28',
+      },
+    ],
   },
   {
     slug: '14th-st-and-constitution-ave',

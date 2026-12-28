@@ -55,6 +55,8 @@ export interface PublicLocation {
    * supply it, and the two mappings must still produce the same record.
    */
   image?: SpotImage
+  /** Same source and same rule as `image`. */
+  moreImages?: SpotImage[]
   /**
    * Where this record's operational facts came from and how current they are
    * (issue #36). Like `image`, deliberately not a `locations` column, so both
@@ -140,9 +142,10 @@ function transitAndLinksFor(
 }
 
 /** Not a column, so both mappings ask the directory. */
-function imageFor(slug: string): { image?: SpotImage } {
+function imageFor(slug: string): Pick<PublicLocation, 'image' | 'moreImages'> {
   const image = spotImage(slug)
-  return image ? { image } : {}
+  const moreImages = findSpotLocation(slug)?.moreImages
+  return { ...(image ? { image } : {}), ...(moreImages ? { moreImages } : {}) }
 }
 
 /**
@@ -185,6 +188,7 @@ export function publicLocationFromDirectory(location: SpotLocation): PublicLocat
     ...(location.fbUrl ? { communityUrl: location.fbUrl } : {}),
     ...(location.notes ? { notes: location.notes } : {}),
     ...(location.image ? { image: location.image } : {}),
+    ...(location.moreImages ? { moreImages: location.moreImages } : {}),
     provenance: location.provenance,
     source: 'directory',
   }
