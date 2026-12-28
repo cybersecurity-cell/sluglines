@@ -114,3 +114,16 @@ Nine PDFs that pages link to, served at their old addresses. Five are Sluglines'
 | VDOT, WHS and Express Lanes | `2019/01/WHS_2019_I395express-{AM,PM}.pdf` |
 | Transurban (Express Lanes) | `2019/11/395-Express-Lanes-One-Pager-Fall-2019.pdf`; one employee's contact line removed |
 | Map with a Virginia state seal, maker not named | `2017/11/Mine-Road-and-Staffordboro-Commuter-Lot-Slug-Pickup-Signs.pdf` |
+
+## Pickup page pictures, 2026-12-28 (D-136)
+
+This corrects the appendix above: `Franconia-Springfield.jpg`, `Landmark-Mall.jpg` and `Van-Dorn-St.jpg` are **photographs taken at the spot**, not Google aerials. No faces or readable plates.
+
+| File under `public/spots/` | What it is | Signs of another source |
+|---|---|---|
+| `Franconia-Springfield.jpg`, `Landmark-Mall.jpg`, `Van-Dorn-St.jpg` | Photographs with a Sluglines label | None |
+| `Springfield-Town-Center-Slug-Line.jpg` | Map | "Fairfax County, Virginia" printed on it |
+| `Route-3-Gordon-Rd.jpg`, `Staffordboro_Blvd.jpg` | Road planning maps over aerial imagery | Maker not named |
+| `New-traffic-pattern-at-the-pentagon-starting-feb-26-2018.jpg`, `Changes-to-Slug-pickup-location-at-the-Pentagon-going-to-Stafford.png` | Pentagon slug station maps over aerial imagery | Maker not named |
+
+The rights record is the owner's statement of 2026-12-28, "all pictures are mine" (D-128), and the owner's choice to add these. Still held out: the 12 Google aerials, `Directions-from-Frontier-Garage-to-I-95-Express-Lanes.png` (a Google Maps screenshot; its steps are on the page as text) and the `21st-Street.jpg` flyer.

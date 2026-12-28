@@ -7583,3 +7583,35 @@ On `sluglines.vercel.app` that day, 8 of 40 spots showed transit info and 6 of 3
 The old facts are still unconfirmed, and the page says so. Many of the links are ten or more years old and were not checked. The 20 missing pictures are not part of this change.
 
 **Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-136 — Seven more pickup pages show their old pictures. Issues #18, #26
+
+**Date:** 2026-12-28
+**Scope:** `public/spots/`, `src/lib/domain/{locations,public-location}.ts`, `src/components/{SpotPhoto,SpotDetailLayout}.tsx`, `tests/spot-photos.test.mjs`, `Docs/asset-register.md`.
+
+### Decision
+
+The owner chose to bring back the missing pickup pictures, with dates on the old maps and without the Google aerials. Eight files go on seven pages:
+
+- **Photographs:** Franconia-Springfield, Landmark Mall, Van Dorn St.
+- **Maps:** Springfield Town Center, Route 3 - Gordon Rd, Route 610 - Staffordboro Blvd, and two for the Pentagon.
+
+Each prints what it is and how old. D-58 held the maps back because an undated media slot would make them read as current; a caption answers that. Every picture links to its full-size file.
+
+### Correction
+
+The asset register and D-58 called the three `/images/` files Google aerials. They are photographs taken at the spot. The live files were opened to check. The register now says so.
+
+### Not included
+
+- **12 Google aerials**, for the reason D-58 gave.
+- **The Frontier Garage route picture:** a Google Maps screenshot with Google's credit. Its seven steps are on the page as text (D-135).
+- **The State Department flyer:** it announces a "new" line that never formed, and gives an address that has no mailbox yet.
+
+### Consequence
+
+15 of 50 spots have a picture. 13 of the 28 old pages that had one still have none here. #26 stays open for real photographs.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.

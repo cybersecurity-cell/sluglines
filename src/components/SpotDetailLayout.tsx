@@ -170,6 +170,9 @@ export default function SpotDetailLayout({
 
           <aside className="space-y-4">
             <SpotPhoto image={location.image} spotName={location.name} />
+            {location.moreImages?.map((image) => (
+              <SpotPhoto key={image.src} image={image} spotName={location.name} />
+            ))}
             <SpotCheckInCard
               spot={{
                 slug: location.slug,
