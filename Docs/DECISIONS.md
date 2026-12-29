@@ -7672,5 +7672,6 @@ The owner chose to clean up the old articles. The archive file is unchanged; the
 - **Five news posts printed code** for a WordPress plugin that fetched another site's article. The code is now a link to that article, whose address was in the code. Two of them also had the code as their description.
 - **Headlines ended in "| Sluglines" or "- Sluglines"**, because the archive stores the browser-tab title. The ending is removed on the page, the home page and the lists. Four headlines cut short with dots now show in full. The browser tab keeps the site's name.
 - **Cards on `/blog` and `/news`** now open with the article's own words. They repeated the title, breadcrumb and date first.
+- **The "Leave a Reply" form is gone** from all 136 pages that ended with it, with the "Reply" link beside each comment. Its fields never worked here, so only the labels showed. Readers' comments stay.
 
 **Status:** DONE in code. PENDING: a look at the live pages after merge.

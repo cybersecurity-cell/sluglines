@@ -3,7 +3,7 @@ import ArticleSearchBox from '@/components/ArticleSearchBox'
 import CommunityLinksCard from '@/components/CommunityLinksCard'
 import { getLegacyDescription, getLegacyHeadline, type LegacyRoute } from '@/lib/legacy-content'
 import { findSpotBySlug } from '@/lib/spot-directory'
-import { getLegacyPrimaryCtas, renderLegacyContentHtml } from '@/lib/legacy-render'
+import { getLegacyHeadings, getLegacyPrimaryCtas, renderLegacyContentHtml } from '@/lib/legacy-render'
 
 interface LegacyContentPageProps {
   page: LegacyRoute
@@ -19,6 +19,7 @@ interface LegacyContentPageProps {
 export default function LegacyContentPage({ page, notice }: LegacyContentPageProps) {
   const primaryCtas = getLegacyPrimaryCtas(page)
   const legacySpot = findLegacySpot(page.path)
+  const headings = getLegacyHeadings(page)
   const description = getLegacyDescription(page)
   // Sanitized at the sink, not trusted from the data file: legacy-site-content.json
   // is a committed artifact generated before the sanitizer existed, and
@@ -73,11 +74,11 @@ export default function LegacyContentPage({ page, notice }: LegacyContentPagePro
           {page.kind === 'post' && <ArticleSearchBox />}
           <CommunityLinksCard spotSlug={legacySpot?.slug} fallbackUrl={legacySpot?.fbUrl} />
 
-          {page.headings.length > 0 && (
+          {headings.length > 0 && (
             <nav className="rounded-lg border border-stone-200 bg-white p-4">
               <h2 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#2E7D46]">On This Page</h2>
               <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                {page.headings.slice(0, 12).map((heading, index) => (
+                {headings.map((heading, index) => (
                   <li key={`${heading.text}-${index}`} className={heading.level > 2 ? 'pl-3' : ''}>
                     {heading.text}
                   </li>

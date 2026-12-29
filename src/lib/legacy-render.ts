@@ -5,7 +5,7 @@
 // the way out. Everything not named below renders as it was authored.
 
 import { ARCHIVED_CONTACT_EMAIL, CONTACT_EMAIL } from './contact.ts'
-import type { LegacyLink, LegacyRoute } from './legacy-content.ts'
+import type { LegacyHeading, LegacyLink, LegacyRoute } from './legacy-content.ts'
 import { sanitizeLegacyHtml, type SanitizedNode } from './legacy-html.ts'
 
 const SIGN_IN_PATH = '/login'
@@ -212,8 +212,26 @@ function linkFetchedArticles(html: string): string {
 /** The archived body, sanitized and corrected, ready for dangerouslySetInnerHTML. */
 export function renderLegacyContentHtml(page: LegacyRoute): string {
   return sanitizeLegacyHtml(linkFetchedArticles(linkEmbeddedMaps(page.contentHtml)), (nodes) =>
-    demoteBodyTitles(describeImages(updateContactEmail(retargetDeadLinks(dropRemovedImages(nodes)))))
+    demoteBodyTitles(describeImages(updateContactEmail(retargetDeadLinks(dropRemovedImages(dropCommentForm(nodes))))))
   )
+}
+
+/**
+ * Comments closed with the old site, and the sanitizer drops the form's fields,
+ * so what was left was its labels and links that lead nowhere (D-139). The form
+ * and each comment's "Reply" link go. The comments themselves stay.
+ */
+function dropCommentForm(nodes: SanitizedNode[]): SanitizedNode[] {
+  return nodes.flatMap((node): SanitizedNode[] => {
+    if (attrOf(node, 'id') === 'respond') return []
+    if (node.tagName === 'a' && attrOf(node, 'href')?.includes('#comment-') && textOf(node) === 'Reply') return []
+    return [{ ...node, childNodes: node.childNodes && dropCommentForm(node.childNodes) }]
+  })
+}
+
+/** "On This Page", without the comment form's title. */
+export function getLegacyHeadings(page: LegacyRoute): LegacyHeading[] {
+  return page.headings.filter(({ text }) => text !== 'Leave a Reply Cancel reply').slice(0, 12)
 }
 
 /** A link, paragraph or table cell left with nothing in it goes with its image. */
