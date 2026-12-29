@@ -88,6 +88,7 @@ export default function RootLayout({
                   <li><Link href="/app" className="inline-block py-1.5 hover:text-[#1F5C33] transition-colors">APP</Link></li>
                   <li><Link href="/blog" className="inline-block py-1.5 hover:text-[#1F5C33] transition-colors">BLOG</Link></li>
                   <li><Link href="/news" className="inline-block py-1.5 hover:text-[#1F5C33] transition-colors">NEWS</Link></li>
+                  <li><Link href="/search" className="inline-block py-1.5 hover:text-[#1F5C33] transition-colors">SEARCH ARTICLES</Link></li>
                   <li><Link href="/login" className="inline-block py-1.5 hover:text-[#1F5C33] transition-colors">SIGN IN</Link></li>
                 </ul>
               </div>

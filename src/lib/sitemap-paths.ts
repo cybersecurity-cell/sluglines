@@ -14,7 +14,7 @@ import { classifyLegacyPath } from './legacy-redirects.ts'
 export const SITE_ORIGIN = 'https://sluglines.com'
 
 /** Public pages this app added. `/login` and the signed-in pages stay out. */
-const APP_PATHS = ['/', '/spots', '/board', '/lostfound', '/how-it-works', '/slugging-rules']
+const APP_PATHS = ['/', '/spots', '/board', '/lostfound', '/how-it-works', '/slugging-rules', '/search']
 
 /** Archived pages that still open but should not be offered to a search engine. */
 const UNLISTED_ARCHIVE_PATHS = new Set([

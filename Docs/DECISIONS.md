@@ -7636,3 +7636,24 @@ The owner chose the small fixes from the old-site comparison.
 **Embedding the maps.** That needs an iframe exception in the sanitizer and in the CSP, and loads Google for every reader.
 
 **Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-138 — Visitors can search the archived articles
+
+**Date:** 2026-12-29
+**Scope:** `src/app/search/`, `src/components/{ArticleSearch,ArticleSearchBox,PostIndexPage,LegacyContentPage}.tsx`, `src/lib/{article-index,article-search,legacy-feed,legacy-posts,sitemap-paths}.ts`, `src/app/layout.tsx`, `tests/article-search.test.mjs`, `tests/e2e/article-search.spec.ts`.
+
+### Decision
+
+The owner chose to replace the old site's article search. `/search` searches the title and full text of all 93 articles. `/blog`, `/news`, every article and the footer lead to it.
+
+- **It also lists every article.** `/blog` and `/news` show 30 each, which left 33 with no link from either.
+- **It searches in the browser.** The page is built once, and the text is a separate file fetched on the first search. The 6.4 MB archive reaches neither the server functions nor the browser.
+- **Readers' comments are not searched**, so their names are not made easier to find.
+
+### Rejected
+
+**Searching on the server.** It would load the archive on a cold start, which issue #144 removed.
+
+**Status:** DONE in code. PENDING: a look at the live page after merge.

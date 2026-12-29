@@ -52,6 +52,9 @@ const REDESIGNED = [
   'src/components/CommunityLinksCard.tsx',
   'src/components/LegacyContentPage.tsx',
   'src/components/PostIndexPage.tsx',
+  'src/app/search/page.tsx',
+  'src/components/ArticleSearch.tsx',
+  'src/components/ArticleSearchBox.tsx',
 
   // The error boundary every route falls back to (issue #134).
   'src/app/error.tsx',

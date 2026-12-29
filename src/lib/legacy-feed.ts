@@ -6,16 +6,11 @@
  */
 
 import { escapeHtml } from './gone-page.ts'
-import { LEGACY_SITE_INVENTORY, type LegacyRoute } from './legacy-content.ts'
+import { LEGACY_SITE_INVENTORY } from './legacy-content.ts'
+import { publishedAt } from './legacy-posts.ts'
 import { SITE_ORIGIN } from './sitemap-paths.ts'
 
 const POSTS_IN_FEED = 10
-
-/** `modified` is the last edit; the day a post came out is printed in its body. */
-function publishedAt(post: LegacyRoute): Date {
-  const printed = /<div>([A-Z][a-z]+ \d{1,2}, \d{4})<\/div>/.exec(post.contentHtml)?.[1]
-  return new Date(printed ? `${printed} 12:00 UTC` : `${post.modified}Z`)
-}
 
 export function feedPosts() {
   return LEGACY_SITE_INVENTORY.routes
@@ -28,7 +23,7 @@ export function feedPosts() {
 export function renderFeed(): string {
   const items = feedPosts().map(
     ({ post, published }) => `    <item>
-      <title>${escapeHtml(post.title.replace(/ \| Sluglines$/, ''))}</title>
+      <title>${escapeHtml(post.title.replace(/ [|-] Sluglines$/, ''))}</title>
       <link>${escapeHtml(new URL(post.path.replace(/\/$/, ''), SITE_ORIGIN).href)}</link>
       <guid isPermaLink="false">${SITE_ORIGIN}/?p=${post.id}</guid>
       <pubDate>${published.toUTCString()}</pubDate>
