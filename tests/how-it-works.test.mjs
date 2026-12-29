@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 const pageSource = readFileSync('src/app/how-it-works/page.tsx', 'utf8')
 
@@ -38,10 +38,17 @@ assert.equal(
   false,
   'how-it-works must not hotlink the legacy WordPress host: those URLs die at the #25 cutover'
 )
-assert.equal(
-  /<img\s/.test(pageCode),
-  false,
-  'no raw <img> here — the visual steps are icon-only, and next/image is the route for real imagery'
+// The three photographs came back on 2026-12-29, served by this app. The rule
+// that replaced "no <img>": each file is committed, and each tag goes through
+// the image optimizer, never a raw source.
+const photos = [...pageCode.matchAll(/src: '(\/images\/design\/[^']+)'/g)].map((m) => m[1])
+assert.deepEqual(
+  {
+    committed: photos.filter((src) => existsSync(`public${src}`)).length,
+    raw: (pageCode.match(/<img\s(?!\s*\{\.\.\.optimizedImageProps\()/g) ?? []).length,
+  },
+  { committed: 3, raw: 0 },
+  'how-it-works shows three committed photographs, all through optimizedImageProps'
 )
 
 for (const caption of [
