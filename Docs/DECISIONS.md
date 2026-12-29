@@ -7738,4 +7738,4 @@ The owner called the new site messy, squeezed and badly set, with the old graphi
 
 **Keeping the wordmark on a white header.** The white letters disappear.
 
-**Status:** DONE in code. PENDING: the owner's confirmation that the two photographs with recognizable people (`driver-calling-destination.jpg`, `carpool-ride.jpg`) may be used, and a look at the live pages after merge.
+**Status:** DONE in code. The owner confirmed on 2026-12-29 that the two photographs with recognizable people (`driver-calling-destination.jpg`, `carpool-ride.jpg`) may be used. PENDING: a look at the live pages after merge.

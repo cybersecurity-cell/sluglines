@@ -141,7 +141,7 @@ The rights record is the owner's statement of 2026-12-28, "all pictures are mine
 | `slug-line-vienna.jpg` | Faces and the plate are already blurred in the original |
 | `i-395-traffic.jpg` | Releases the "Hold" above: at 1024px no plate can be read |
 | `stafford-lot-sign.jpg` | A sign in a commuter lot, no people |
-| `driver-calling-destination.jpg`, `carpool-ride.jpg` | Recognizable people. PENDING: the owner's confirmation before this goes live |
+| `driver-calling-destination.jpg`, `carpool-ride.jpg` | Recognizable people. The owner confirmed on 2026-12-29 that both may be used |
 | `slugging-etiquette-sign*.png`, `no-*.png` | The Sluglines sign, with the bar on the Photos picture corrected |
 
 `public/images/sluglines-logo.svg` is traced from the wordmark on that sign.
