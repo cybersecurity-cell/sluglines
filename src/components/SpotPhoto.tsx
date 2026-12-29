@@ -64,7 +64,7 @@ export default function SpotPhoto({ image, spotName }: SpotPhotoProps) {
               issuing agency&rsquo;s credit, where present, is part of the image.
             </>
           )}{' '}
-          <a href={image.src} className="inline-block py-1 font-semibold text-[#2E7D46] underline hover:text-[#245F37]">
+          <a href={image.src} className="inline-block py-1 font-semibold text-[#0B5A3C] underline hover:text-[#084530]">
             See full size<span className="sr-only">: {image.alt}</span>
           </a>
         </figcaption>

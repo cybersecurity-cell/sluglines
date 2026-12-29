@@ -43,7 +43,7 @@ export default function SpotCheckInCard({ spot, presence, checkIn, checkOut }: S
       </h2>
 
       {checkIn === 'ok' && (
-        <p role="status" className="mt-3 rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#1F5C33]">
+        <p role="status" className="mt-3 rounded-lg border border-[#0B5A3C]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#084530]">
           Checked in. Drivers now see one more rider waiting here.
         </p>
       )}
@@ -79,7 +79,7 @@ export default function SpotCheckInCard({ spot, presence, checkIn, checkOut }: S
           </p>
           <Link
             href={`/login?next=${encodeURIComponent(`/spots/${spot.routeSlug}`)}`}
-            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#2E7D46] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#245F37]"
+            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#0B5A3C] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#084530]"
           >
             Sign in to check in
           </Link>

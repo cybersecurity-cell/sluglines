@@ -137,7 +137,7 @@ export default function PostSeatForm() {
     // offer there — which is the top of the page, hence "above, under Yours".
     // `router.refresh()` above is what puts it there before this line is read.
     return (
-      <p role="status" className="rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#1F5C33]">
+      <p role="status" className="rounded-lg border border-[#0B5A3C]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#084530]">
         Posted. Your seat is now on the board above, under Yours.
       </p>
     )
@@ -181,7 +181,7 @@ export default function PostSeatForm() {
               aria-pressed={leavingIn === minutes}
               className={`min-h-[44px] rounded-lg border px-4 text-sm font-bold transition-colors ${
                 leavingIn === minutes
-                  ? 'border-[#2E7D46] bg-[#2E7D46] text-white'
+                  ? 'border-[#0B5A3C] bg-[#0B5A3C] text-white'
                   : 'border-stone-500 bg-white text-[#17202A] hover:bg-[#FAFAF8]'
               }`}
             >
@@ -203,7 +203,7 @@ export default function PostSeatForm() {
             id="poster_role"
             value={posterRole}
             onChange={(event) => setPosterRole(event.target.value as 'driver' | 'rider')}
-            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
           >
             <option value="driver">Driving — offering seats</option>
             <option value="rider">Riding — requesting a seat</option>
@@ -218,7 +218,7 @@ export default function PostSeatForm() {
             id="direction"
             value={direction}
             onChange={(event) => setDirection(event.target.value as CorridorDirection)}
-            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
           >
             {directions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -242,7 +242,7 @@ export default function PostSeatForm() {
               setLeavingIn(null)
               setWindowStart(event.target.value)
             }}
-            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
           />
         </div>
 
@@ -262,7 +262,7 @@ export default function PostSeatForm() {
               setLeavingIn(null)
               setWindowEnd(event.target.value)
             }}
-            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
           />
           {windowInvalid && (
             <p id="window_end_error" className="mt-1 text-sm font-semibold text-red-900">
@@ -283,7 +283,7 @@ export default function PostSeatForm() {
             required
             value={seatsTotal}
             onChange={(event) => setSeatsTotal(Number(event.target.value))}
-            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
           />
         </div>
       </div>
@@ -291,7 +291,7 @@ export default function PostSeatForm() {
       <button
         type="submit"
         disabled={pending || windowInvalid}
-        className="min-h-[44px] w-full rounded-lg bg-[#2E7D46] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37] disabled:opacity-60 sm:w-auto"
+        className="min-h-[44px] w-full rounded-lg bg-[#0B5A3C] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#084530] disabled:opacity-60 sm:w-auto"
       >
         {pending ? 'Posting...' : 'Post'}
       </button>

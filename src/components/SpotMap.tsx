@@ -42,7 +42,7 @@ export default function SpotMap({ location }: { location: PublicLocation }) {
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-[#2E7D46]"
+          className="underline hover:text-[#0B5A3C]"
         >
           OpenStreetMap contributors
         </a>

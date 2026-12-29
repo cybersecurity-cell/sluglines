@@ -125,7 +125,7 @@ for (const file of AUTHENTICATED.filter((name) => !NO_INK.includes(name))) {
   assert.match(code[file], /#17202A/, `${file}: missing the §10 ink`)
 }
 for (const file of AUTHENTICATED.filter((name) => !NO_ACCENT.includes(name))) {
-  assert.match(code[file], /#2E7D46|#1F5C33|#245F37/i, `${file}: missing the §10 highway-green accent`)
+  assert.match(code[file], /#0B5A3C|#084530|#084530/i, `${file}: missing the §10 highway-green accent`)
 }
 
 // The pre-§10 scaffolding went with the brand colour. `bg-slate-50` was the
@@ -158,7 +158,7 @@ for (const file of [
 ]) {
   assert.match(code[file], /bg-white text-\[#17202A\]/, `${file}: the page ground is white over §10 ink`)
   assert.match(code[file], /border-b border-stone-200 bg-\[#FAFAF8\]/, `${file}: the hero band is the §10 ground`)
-  assert.match(code[file], /uppercase tracking-wide text-\[#2E7D46\]/, `${file}: the eyebrow is the §10 accent, not the retired brand`)
+  assert.match(code[file], /uppercase tracking-wide text-\[#0B5A3C\]/, `${file}: the eyebrow is the §10 accent, not the retired brand`)
 }
 
 // `/board` has no hero band — it opens on the corridor name — but its shell, its
@@ -167,7 +167,7 @@ for (const file of [
 const boardPage = code['src/app/board/page.tsx']
 assert.match(boardPage, /bg-white text-\[#17202A\]/, '/board: the page ground is white over §10 ink')
 assert.equal(
-  (boardPage.match(/uppercase tracking-wide text-\[#2E7D46\]/g) || []).length,
+  (boardPage.match(/uppercase tracking-wide text-\[#0B5A3C\]/g) || []).length,
   3,
   '/board: the Yours, Open offers and Post a seat eyebrows are the §10 accent'
 )
@@ -218,13 +218,13 @@ for (const [fg, bg] of REQUIRED_PAIRS) {
 }
 
 // The accent is a 5.07:1 white-on-green button and a 4.45:1 green-on-tint icon
-// plate. Text on the accent tint therefore takes the darker #1F5C33, exactly as
+// plate. Text on the accent tint therefore takes the darker #084530, exactly as
 // the public surface settled it — the resent-code notice and the board's
 // "You are here" badge are the two places this surface puts text near that tint.
 assert.equal(
-  /bg-\[#EAF2ED\][^"']*text-\[#2E7D46\]/.test(code['src/components/VerifyForm.tsx']),
+  /bg-\[#EAF2ED\][^"']*text-\[#0B5A3C\]/.test(code['src/components/VerifyForm.tsx']),
   false,
-  'VerifyForm: #2E7D46 on the accent tint is 4.45:1 — text on that ground is #1F5C33'
+  'VerifyForm: #0B5A3C on the accent tint is 4.45:1 — text on that ground is #084530'
 )
 
 // --- tap targets (§10: >= 44px) ---------------------------------------------
@@ -239,7 +239,7 @@ for (const file of [
 ]) {
   assert.match(
     code[file],
-    /min-h-\[44px\][^"']*bg-\[#2E7D46\]/,
+    /min-h-\[44px\][^"']*bg-\[#0B5A3C\]/,
     `${file}: the submit is a 44px §10-accent button`
   )
 }
@@ -257,8 +257,8 @@ assert.equal((verifyForm.match(/min-h-\[44px\]/g) || []).length, 2, 'both of /ve
 
 // `/board`'s submits: the post form, the reserve button, and the cancel / release /
 // withdraw buttons.
-assert.match(code['src/components/PostSeatForm.tsx'], /min-h-\[44px\][^"']*bg-\[#2E7D46\]/, 'PostSeatForm: the submit is a 44px §10-accent button')
-assert.match(code['src/components/ReserveSeatButton.tsx'], /min-h-\[44px\][^"']*bg-\[#2E7D46\]/, 'ReserveSeatButton: a 44px §10-accent button')
+assert.match(code['src/components/PostSeatForm.tsx'], /min-h-\[44px\][^"']*bg-\[#0B5A3C\]/, 'PostSeatForm: the submit is a 44px §10-accent button')
+assert.match(code['src/components/ReserveSeatButton.tsx'], /min-h-\[44px\][^"']*bg-\[#0B5A3C\]/, 'ReserveSeatButton: a 44px §10-accent button')
 assert.match(code['src/components/BoardActionButton.tsx'], /inline-flex min-h-\[44px\]/, 'BoardActionButton: 44px')
 
 // And `/board`'s two Retry controls, which the sweep above missed because they
@@ -335,8 +335,8 @@ for (const file of [
   'src/components/OnboardingForm.tsx',
   'src/components/PostSeatForm.tsx',
 ]) {
-  assert.match(code[file], /focus:ring-\[#2E7D46\]/, `${file}: the focus ring is the §10 accent`)
-  assert.match(code[file], /focus:border-\[#2E7D46\]/, `${file}: and so is the focused border`)
+  assert.match(code[file], /focus:ring-\[#0B5A3C\]/, `${file}: the focus ring is the §10 accent`)
+  assert.match(code[file], /focus:border-\[#0B5A3C\]/, `${file}: and so is the focused border`)
   assert.match(code[file], /border border-stone-500/, `${file}: the control border clears 3:1 on white`)
   assert.equal(/focus:ring-sky-\d{2,3}/.test(code[file]), false, `${file}: the retired ring is gone`)
 }

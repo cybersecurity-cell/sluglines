@@ -143,7 +143,7 @@ export default function HowItWorksPage() {
               return (
                 <article key={item.title} className="text-center">
                   <div className="relative mx-auto aspect-square max-w-[18rem] overflow-hidden rounded-full border border-stone-200 bg-[#EAF2ED]">
-                    <div className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-[#2E7D46] shadow-lg">
+                    <div className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-[#0B5A3C] shadow-lg">
                       <Icon className="h-7 w-7" aria-hidden="true" />
                     </div>
                   </div>
@@ -162,11 +162,11 @@ export default function HowItWorksPage() {
             return (
               <article key={item.step} className="rounded-lg border border-stone-200 bg-white p-5">
                 <div className="flex gap-4">
-                  <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-[#EAF2ED] text-[#2E7D46]">
+                  <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-[#EAF2ED] text-[#0B5A3C]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="mb-1 font-mono text-xs font-semibold text-[#2E7D46]">{item.step}</div>
+                    <div className="mb-1 text-xs font-semibold text-[#0B5A3C]">{item.step}</div>
                     <h3 className="h-display mb-2 text-lg text-[#17202A]">{item.title}</h3>
                     <p className="text-sm leading-7 text-slate-600">{item.desc}</p>
                   </div>

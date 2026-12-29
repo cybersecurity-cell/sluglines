@@ -92,7 +92,7 @@ function Widget({ handleRef }: { handleRef?: Ref<TurnstileHandle> }) {
                 groupRef.current?.focus()
                 controllerRef.current?.reset()
               }}
-              className="min-h-[44px] shrink-0 font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
+              className="min-h-[44px] shrink-0 font-bold text-[#0B5A3C] underline-offset-2 hover:text-[#084530] hover:underline"
             >
               Retry check
             </button>

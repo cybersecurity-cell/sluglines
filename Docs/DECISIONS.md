@@ -7709,3 +7709,33 @@ Springfield Town Center and the State Department are placed from the address and
 - **The State Department flyer**, for the reasons D-136 gave.
 
 **Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-141 — A new look for the site, built from the old one's graphics
+
+**Date:** 2026-12-29
+**Scope:** `src/app/{layout,page,globals.css,slugging-rules}`, `src/components/{Navbar,SiteLogo,SiteHero,SpotDirectorySection,CorridorStatusStrip,SluggingSteps,EtiquetteBand,RecentPostsSection,SpotDetailLayout,SpotLines,SpotQuickFacts,SpotSearch}.tsx`, `src/lib/{site-content,etiquette}.ts`, `tailwind.config.ts`, `public/images/{design/,sluglines-logo.svg}`. Changes §10's typefaces and accent.
+
+### Decision
+
+The owner called the new site messy, squeezed and badly set, with the old graphics missing. Two mockups followed. The owner chose the logo and the rider and driver split on the second, then chose "Build all three pages" (2026-12-29).
+
+- **Logo:** the www.sluglines.com wordmark, redrawn as an SVG from the etiquette sign. Its "slug" is white, so the header and footer are black.
+- **Type:** Overpass for headings and Source Sans 3 for text replace Syne, Outfit and JetBrains Mono. Every text size goes up one step.
+- **Colour:** the accent becomes road-sign green `#0B5A3C` on every page. Yellow `#F7D417` marks the main action. Line lists take the old home page's red for morning and blue for afternoon.
+- **Rules page:** the etiquette sign, its seven pictures, and one card each for riders and drivers. Rules the rewrite had dropped are back, such as calls under two minutes.
+- **Home page:** a photograph of a real line with a search, all active spots, the old page's three round photographs, and the rules. The live corridor counts stay, below the spots (§8 M1).
+- **Pickup pages:** the D-140 map leads. A description over 320 characters moves to its own section.
+- **Menu:** Pickup spots, How it works, Rules, News, Ride board and Sign in. The other pages are in the footer and the phone menu.
+
+### Corrections made on the way
+
+- The Photos picture on the sign had its bar the wrong way round. The page and its download use a corrected sign; the archived file is unchanged.
+- The home page listed one I-66 afternoon spot where the old one listed seven. Five more are shown, linking to their own pages. Navy Yard is left out because its page marks those lines inactive.
+
+### Rejected
+
+**Keeping the wordmark on a white header.** The white letters disappear.
+
+**Status:** DONE in code. The owner confirmed on 2026-12-29 that the two photographs with recognizable people (`driver-calling-destination.jpg`, `carpool-ride.jpg`) may be used. PENDING: a look at the live pages after merge.

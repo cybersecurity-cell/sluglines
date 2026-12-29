@@ -146,7 +146,7 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
           aria-describedby={lockedOut ? 'verify-locked' : undefined}
           value={token}
           onChange={(event) => setToken(event.target.value.replace(/\D/g, ''))}
-          className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-center text-2xl tracking-[0.5em] text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
+          className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-center text-2xl tracking-[0.5em] text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
         />
       </div>
 
@@ -163,7 +163,7 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
       )}
 
       {resent && !error && (
-        <p role="status" className="rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#1F5C33]">
+        <p role="status" className="rounded-lg border border-[#0B5A3C]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#084530]">
           Code resent. Enter the newest one.
         </p>
       )}
@@ -171,7 +171,7 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
       <button
         type="submit"
         disabled={pending || lockedOut || token.length !== 6}
-        className="min-h-[44px] w-full rounded-lg bg-[#2E7D46] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37] disabled:opacity-60"
+        className="min-h-[44px] w-full rounded-lg bg-[#0B5A3C] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#084530] disabled:opacity-60"
       >
         {pending ? 'Verifying…' : 'Verify'}
       </button>
@@ -183,14 +183,14 @@ export default function VerifyForm({ phone, next }: VerifyFormProps) {
         onClick={handleResend}
         disabled={resendDisabled}
         aria-live="polite"
-        className="flex min-h-[44px] w-full items-center justify-center text-center text-sm font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline disabled:cursor-not-allowed disabled:text-slate-500 disabled:no-underline"
+        className="flex min-h-[44px] w-full items-center justify-center text-center text-sm font-bold text-[#0B5A3C] underline-offset-2 hover:text-[#084530] hover:underline disabled:cursor-not-allowed disabled:text-slate-500 disabled:no-underline"
       >
         {resendLabel}
       </button>
 
       <p className="text-center text-sm text-slate-700">
         Wrong number?{' '}
-        <Link href={withNext('/login', next)} className="font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline">
+        <Link href={withNext('/login', next)} className="font-bold text-[#0B5A3C] underline-offset-2 hover:text-[#084530] hover:underline">
           Start over
         </Link>
       </p>

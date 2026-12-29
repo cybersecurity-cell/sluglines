@@ -99,11 +99,20 @@ const tw = {
 const ui = {
   ground: '#FAFAF8',
   ink: '#17202A',
-  accent: '#2E7D46',
-  'accent-hover': '#245F37',
-  'accent-link-hover': '#1F5C33',
+  accent: '#0B5A3C',
+  'accent-hover': '#084530',
+  'accent-link-hover': '#084530',
   'accent-tint': '#EAF2ED',
   'accent-on-ink': '#7BC994',
+  // D-141: the road-sign yellow, the logo's orange, and the old site's morning
+  // red and afternoon blue headers.
+  yellow: '#F7D417',
+  'yellow-hover': '#FFE34D',
+  orange: '#FF8C00',
+  morning: '#B8303B',
+  afternoon: '#2C5282',
+  pale: '#F2F5F2',
+  black: '#000000',
   'stone-100': '#f5f5f4',
   'amber-800': '#92400e',
   'blue-800': '#1e40af',
@@ -181,18 +190,8 @@ export const PAIRS = [
   // a hover state that drops under AA is still a state.
   { theme: 'light', fg: ['ink', ui.ink], bg: ['accent-tint', ui['accent-tint']] },
   { theme: 'light', fg: ['slate-600', tw['slate-600']], bg: ['accent-tint', ui['accent-tint']] },
-  // #2E7D46 is 4.45:1 on its own tint, which is the 3:1 non-text bar and NOT the
-  // 4.5:1 text bar. So it is allowed on the icon plates and nowhere else: this
-  // gate failed on first run for the "Facebook group" label and the archive card
-  // heading, both of which land on the tint on hover, and both now use the
-  // darker #1F5C33 (6.99:1). A hover state that drops under AA is still a state.
-  {
-    theme: 'light',
-    fg: ['accent', ui.accent],
-    bg: ['accent-tint', ui['accent-tint']],
-    large: true,
-    why: 'icon plates only — WCAG 1.4.11 non-text contrast; text on this ground uses accent-link-hover',
-  },
+  // The road-sign green is dark enough to be text on its own tint.
+  { theme: 'light', fg: ['accent', ui.accent], bg: ['accent-tint', ui['accent-tint']] },
   // §10's role tones as tinted panels. SpotLiveCounts uses the -900 ink, the
   // /slugging-rules icon plates use -800. The driver side of both was sky before
   // this migration, which is why they are pinned now and were not before.
@@ -217,13 +216,22 @@ export const PAIRS = [
   { theme: 'light', fg: ['red-800', ui['red-800']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['red-800', ui['red-800']], bg: ['red-50', ui['red-50']] },
 
-  // The InfoModuleGrid featured card inverts to ink. slate-400 is legible here
-  // (6.42:1) and only here — which is why it is pinned against ink and nothing
-  // else in this table.
+  // The archive's featured card inverts to ink.
   { theme: 'light', fg: ['white', tw.white], bg: ['ink (featured card)', ui.ink] },
   { theme: 'light', fg: ['slate-300', ui['slate-300']], bg: ['ink (featured card)', ui.ink] },
   { theme: 'light', fg: ['slate-400', ui['slate-400']], bg: ['ink (featured card)', ui.ink] },
   { theme: 'light', fg: ['accent-on-ink', ui['accent-on-ink']], bg: ['ink (featured card)', ui.ink] },
+
+  // D-141: the header and footer, the bands and the line cards.
+  { theme: 'light', fg: ['white', tw.white], bg: ['black (header, footer)', ui.black] },
+  { theme: 'light', fg: ['orange (logo, current page)', ui.orange], bg: ['black (header, footer)', ui.black] },
+  { theme: 'light', fg: ['ink', ui.ink], bg: ['yellow (band, button)', ui.yellow] },
+  { theme: 'light', fg: ['ink', ui.ink], bg: ['yellow-hover', ui['yellow-hover']] },
+  { theme: 'light', fg: ['white', tw.white], bg: ['morning header', ui.morning] },
+  { theme: 'light', fg: ['white', tw.white], bg: ['afternoon header', ui.afternoon] },
+  { theme: 'light', fg: ['ink', ui.ink], bg: ['pale band', ui.pale] },
+  { theme: 'light', fg: ['slate-600', tw['slate-600']], bg: ['pale band', ui.pale] },
+  { theme: 'light', fg: ['accent', ui.accent], bg: ['pale band', ui.pale] },
 ]
 
 export function checkContrast() {

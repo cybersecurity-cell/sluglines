@@ -53,7 +53,7 @@ export default function OnboardingForm({
           minLength={1}
           maxLength={40}
           defaultValue={currentDisplayName}
-          className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
+          className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
         />
       </div>
 
@@ -69,7 +69,7 @@ export default function OnboardingForm({
             id="location_id"
             name="location_id"
             defaultValue={currentLocationId ?? ''}
-            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
+            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
           >
             <option value="">Not now</option>
             {groups.map((group) => (
@@ -87,7 +87,7 @@ export default function OnboardingForm({
 
       <button
         type="submit"
-        className="min-h-[44px] w-full rounded-lg bg-[#2E7D46] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37]"
+        className="min-h-[44px] w-full rounded-lg bg-[#0B5A3C] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#084530]"
       >
         Continue
       </button>

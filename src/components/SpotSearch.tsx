@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Search } from 'lucide-react'
 import SpotDirectorySection from '@/components/SpotDirectorySection'
 import type { DirectorySpot } from '@/lib/spot-directory'
@@ -17,8 +18,26 @@ const DEFAULT_FILTERS: SpotFilters = {
   status: 'all',
 }
 
+/**
+ * The prerendered page lists every spot, so it is readable before (or without)
+ * any script; the home page's `?q=` is only known in the browser.
+ */
 export default function SpotSearch({ spots }: SpotSearchProps) {
-  const [filters, setFilters] = useState<SpotFilters>(DEFAULT_FILTERS)
+  return (
+    <Suspense fallback={<SearchableSpots spots={spots} query="" />}>
+      <SpotSearchFromAddress spots={spots} />
+    </Suspense>
+  )
+}
+
+function SpotSearchFromAddress({ spots }: SpotSearchProps) {
+  const query = useSearchParams().get('q') ?? ''
+  // The key makes a new search from another page start afresh.
+  return <SearchableSpots key={query} spots={spots} query={query} />
+}
+
+function SearchableSpots({ spots, query }: SpotSearchProps & { query: string }) {
+  const [filters, setFilters] = useState<SpotFilters>({ ...DEFAULT_FILTERS, query })
   const filteredSpots = useMemo(() => filterSpots(spots, filters), [filters, spots])
 
   return (
@@ -30,7 +49,7 @@ export default function SpotSearch({ spots }: SpotSearchProps) {
               <span className="sr-only">Search pickup locations</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <input
-                className="h-11 w-full rounded-lg border border-stone-500 bg-white pl-9 pr-3 text-sm text-[#17202A] outline-none focus:border-[#2E7D46] focus:ring-2 focus:ring-[#2E7D46]"
+                className="h-11 w-full rounded-lg border border-stone-500 bg-white pl-9 pr-3 text-sm text-[#17202A] outline-none focus:border-[#0B5A3C] focus:ring-2 focus:ring-[#0B5A3C]"
                 placeholder="Search spot, destination, or county"
                 value={filters.query}
                 onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
@@ -65,6 +84,7 @@ export default function SpotSearch({ spots }: SpotSearchProps) {
       <SpotDirectorySection
         spots={filteredSpots}
         title="Pickup and return locations"
+        variant="search"
         description="The directory follows the established sluglines.com structure: corridor, morning or afternoon direction, then county or city."
       />
     </div>
@@ -86,7 +106,7 @@ function FilterSelect({
     <label className="block">
       <span className="sr-only">{label}</span>
       <select
-        className="h-11 w-full rounded-lg border border-stone-500 bg-white px-3 text-sm font-semibold text-[#17202A] outline-none focus:border-[#2E7D46] focus:ring-2 focus:ring-[#2E7D46]"
+        className="h-11 w-full rounded-lg border border-stone-500 bg-white px-3 text-sm font-semibold text-[#17202A] outline-none focus:border-[#0B5A3C] focus:ring-2 focus:ring-[#0B5A3C]"
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
