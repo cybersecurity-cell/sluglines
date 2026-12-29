@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import ArticleSearchBox from '@/components/ArticleSearchBox'
 import { ArrowRight, CalendarDays, Newspaper } from 'lucide-react'
 import {
   formatLegacyPostDate,
@@ -25,6 +26,7 @@ export default function PostIndexPage({ title, eyebrow, description, topic }: Po
           <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#2E7D46]">{eyebrow}</p>
           <h1 className="h-display max-w-4xl text-4xl text-[#17202A] md:text-5xl">{title}</h1>
           <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600">{description}</p>
+          <ArticleSearchBox className="mt-6 max-w-xl" />
         </div>
       </section>
 

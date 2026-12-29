@@ -57,15 +57,19 @@ function runtimeGraph(entry) {
 
 // The pages that ARE the archive, built once and served as files. Everything else
 // is checked, so a new route is covered without anyone remembering to add it.
+const ARCHIVE_FILES = ['src/app/feed/route.ts', 'src/app/search/articles.json/route.ts']
 const ARCHIVE_PAGES = ['[...legacyPath]', 'about-slugging', 'about-us', 'app', 'blog', 'news'].map(
   (route) => `src/app/${route}/page.tsx`
-).concat('src/app/feed/route.ts')
+).concat('src/app/search/page.tsx', ARCHIVE_FILES)
 
-assert.match(
-  fs.readFileSync(path.join(root, 'src/app/feed/route.ts'), 'utf8'),
-  /^export const dynamic = 'force-static'$/m,
-  'the feed may read the archive only because it is built once'
-)
+for (const file of ARCHIVE_FILES) {
+  assert.match(
+    fs.readFileSync(path.join(root, file), 'utf8'),
+    /^export const dynamic = 'force-static'$/m,
+    `${file} may read the archive only because it is built once`
+  )
+}
+assert.equal(runtimeGraph('src/components/ArticleSearch.tsx').has(ARCHIVE), false, 'the archive must not ship to the browser')
 
 const entries = fs
   .readdirSync(path.join(root, 'src/app'), { recursive: true })

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import ArticleSearchBox from '@/components/ArticleSearchBox'
 import CommunityLinksCard from '@/components/CommunityLinksCard'
 import type { LegacyRoute } from '@/lib/legacy-content'
 import { findSpotBySlug } from '@/lib/spot-directory'
@@ -68,6 +69,7 @@ export default function LegacyContentPage({ page, notice }: LegacyContentPagePro
         </div>
 
         <aside className="space-y-4">
+          {page.kind === 'post' && <ArticleSearchBox />}
           <CommunityLinksCard spotSlug={legacySpot?.slug} fallbackUrl={legacySpot?.fbUrl} />
 
           {page.headings.length > 0 && (

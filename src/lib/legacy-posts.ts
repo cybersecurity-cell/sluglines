@@ -71,6 +71,12 @@ export function formatLegacyPostDate(post: LegacyRoute) {
   }).format(new Date(post.modified))
 }
 
+/** `modified` is the last edit; the day a post came out is printed in its body. */
+export function publishedAt(post: LegacyRoute): Date {
+  const printed = /<div>([A-Z][a-z]+ \d{1,2}, \d{4})<\/div>/.exec(post.contentHtml)?.[1]
+  return new Date(printed ? `${printed} 12:00 UTC` : `${post.modified}Z`)
+}
+
 function getPostTime(post: LegacyRoute) {
   return post.modified ? new Date(post.modified).getTime() : 0
 }
