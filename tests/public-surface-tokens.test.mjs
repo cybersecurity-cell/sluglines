@@ -230,11 +230,10 @@ assert.match(code['src/components/InfoModuleGrid.tsx'], /Three things worth know
 
 // --- the archive list does not print the same title three times -------------
 
-// `summarizeLegacyPost` returns the head of `bodyText`, and every migrated
-// WordPress page's `bodyText` opens with its own H1, the "Home" breadcrumb, and
-// the H1 again. Rendering it beside the title is the title, twice, next to the
-// title. Proven from the data rather than asserted from memory, so this starts
-// passing on its own the day the scrape stops including the breadcrumb chrome.
+// A migrated page's `bodyText` opens with its own H1, the "Home" breadcrumb, and
+// the H1 again, and `summarizeLegacyPost` used to return the head of that. Since
+// D-139 it returns the article's own words. The home page list stays title and
+// date: its small extract (issue #144) carries no summary.
 const { getRecentLegacyPosts, summarizeLegacyPost } = await import('../src/lib/legacy-posts.ts')
 const sample = getRecentLegacyPosts(3)
 assert.equal(sample.length, 3, 'the homepage shows three archive entries')
@@ -242,14 +241,14 @@ for (const post of sample) {
   const bareTitle = post.title.replace(/\s*\|\s*Sluglines$/, '')
   assert.equal(
     summarizeLegacyPost(post, 140).startsWith(bareTitle),
-    true,
-    `${post.path}: summary still leads with the title — re-check whether the summary column can return`
+    false,
+    `${post.path}: the summary repeats the title beside it`
   )
 }
 assert.equal(
   /summarizeLegacyPost/.test(code['src/components/RecentPostsSection.tsx']),
   false,
-  'the archive list shows title and date only while the summary is duplicated title text'
+  'the home page list shows title and date only'
 )
 
 // --- the shared component classes moved with the page that uses them --------

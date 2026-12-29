@@ -2,20 +2,8 @@ import Link from 'next/link'
 import homeArchive from '@/data/home-archive.json'
 
 /**
- * The archive index: title and date, and deliberately no summary.
- *
- * `summarizeLegacyPost` takes the head of `bodyText`, and for every one of these
- * migrated WordPress pages `bodyText` opens with the page's own H1, then the
- * "Home" breadcrumb, then the H1 again. So the summary of the Rosslyn post is
- * "New Slug Pickup Location at Rosslyn Starting Monday April 26, 2021 Home New
- * Slug Pickup Location at Rosslyn Starting Monday April 26, 2021..." — the title
- * printed twice, next to the title.
- *
- * The old card layout stacked it under the heading, where it read as clumsy. In
- * a two-column row it reads as a bug, because it is one. The fix belongs in the
- * legacy content pipeline (strip the breadcrumb chrome at scrape time, which is
- * `src/lib/legacy-content.ts` and its own tests, not this slice); until then a
- * row that shows a title once is better than a row that shows it three times.
+ * The archive index: title and date, and deliberately no summary. The list reads
+ * a small extract (issue #144) that carries none; `/blog` and `/news` show them.
  */
 export default function RecentPostsSection() {
   return (

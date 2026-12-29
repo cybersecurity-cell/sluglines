@@ -9,10 +9,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ARCHIVED_CONTACT_EMAIL, CONTACT_EMAIL } from '../src/lib/contact.ts'
-import { LEGACY_SITE_INVENTORY, getLegacyRouteForPath, getLegacyStaticParams } from '../src/lib/legacy-content.ts'
+import { PLUGIN_CODE, LEGACY_SITE_INVENTORY, getLegacyRouteForPath, getLegacyStaticParams } from '../src/lib/legacy-content.ts'
 import { classifyLegacyPath } from '../src/lib/legacy-redirects.ts'
 import { legacyHtmlToText, sanitizeLegacyHtml } from '../src/lib/legacy-html.ts'
-import { getLegacyPrimaryCtas, renderLegacyContentHtml, resolveLegacyHref } from '../src/lib/legacy-render.ts'
+import { getLegacyHeadings, getLegacyPrimaryCtas, renderLegacyContentHtml, resolveLegacyHref } from '../src/lib/legacy-render.ts'
 
 const pages = new Map(LEGACY_SITE_INVENTORY.routes.map((route) => [route.path, route]))
 for (const { legacyPath } of getLegacyStaticParams()) {
@@ -67,13 +67,17 @@ const APP_PAGES = new Set(['/app/', '/mobile-app/'])
 const LINK_TO_REMOVED = /\/images\/(?:Franconia-Springfield|Landmark-Mall|Van-Dorn-St)\.jpg$/
 const BADGE_WORDS = / (?:Get it on Google Play|Available on the App Store)(?= )/g
 
+const ARTICLE_LINK = /<a href="https:[^"]+"[^>]*>Read the full article on [\w.]+<\/a>/
+// The comment form ends with its hidden spam field's label, a delta. A comment's Reply link led to it (D-139).
+const COMMENT_FORM = /<div id="respond">[\s\S]*?Δ<\/p>\s*<\/div>/
+const REPLY_LINK = /<a [^>]*href="[^"]*#comment-\d+"[^>]*>Reply<\/a>/g
 const MAP_LINK = /<a href="https:\/\/www\.google\.com\/maps\/d\/viewer\?mid=[^"]+"[^>]*>Open this article’s map in Google Maps<\/a>/
 
 test('the archive keeps its words and every other link', () => {
   for (const [path, page] of pages) {
-    const before = sanitizeLegacyHtml(page.contentHtml)
-    // A link that stands in for an embedded map is the one addition (D-137).
-    const after = renderLegacyContentHtml(page).replace(MAP_LINK, '')
+    const before = sanitizeLegacyHtml(page.contentHtml).replace(PLUGIN_CODE, '').replace(COMMENT_FORM, '').replace(REPLY_LINK, '')
+    // Links standing in for an embedded map (D-137) or plugin code (D-139) are the only additions.
+    const after = renderLegacyContentHtml(page).replace(MAP_LINK, '').replace(ARTICLE_LINK, '')
     const isApp = APP_PAGES.has(path)
     const words = legacyHtmlToText(after)
     assert.equal(isApp ? words.replace(BADGE_WORDS, '') : words, legacyHtmlToText(before).replaceAll(ARCHIVED_CONTACT_EMAIL, CONTACT_EMAIL), `${path} lost or gained text`)
@@ -85,6 +89,17 @@ test('the archive keeps its words and every other link', () => {
       `${path} changed another link`
     )
   }
+})
+
+test('no old article shows the comment form, and readers\' comments stay (D-139)', () => {
+  let comments = 0
+  for (const [path, page] of pages) {
+    const html = renderLegacyContentHtml(page)
+    assert.ok(!/id="respond"|>Reply<|will not be published/.test(html), `${path} still shows the form`)
+    assert.ok(!getLegacyHeadings(page).some(({ text }) => /Leave a Reply/.test(text)), `${path} still lists the form`)
+    comments += [...html.matchAll(/<li id="comment-\d+"/g)].length
+  }
+  assert.ok(comments >= 114, `only ${comments} comments left`)
 })
 
 test('/wp-login.php itself is still gone', () => {
