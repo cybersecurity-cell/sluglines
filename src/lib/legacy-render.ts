@@ -198,9 +198,20 @@ function linkEmbeddedMaps(html: string): string {
   )
 }
 
+/**
+ * Five news posts are a picture and code for a plugin that fetched the article
+ * they are about (D-139). The plugin is gone, so the code becomes the link.
+ */
+const FETCHED_ARTICLE =
+  /<p>\[insert_php\]<\/p>\s*<p>\$sites_html = file_get_contents\(&#8216;(https:\/\/([\w.-]+)\/[^&"<>]*)&#8217;\);<\/p>\s*<p>[^<]*<\/p>\s*<p>\[\/insert_php\]<\/p>/g
+
+function linkFetchedArticles(html: string): string {
+  return html.replace(FETCHED_ARTICLE, '<p><a href="$1" target="_blank">Read the full article on $2</a></p>')
+}
+
 /** The archived body, sanitized and corrected, ready for dangerouslySetInnerHTML. */
 export function renderLegacyContentHtml(page: LegacyRoute): string {
-  return sanitizeLegacyHtml(linkEmbeddedMaps(page.contentHtml), (nodes) =>
+  return sanitizeLegacyHtml(linkFetchedArticles(linkEmbeddedMaps(page.contentHtml)), (nodes) =>
     demoteBodyTitles(describeImages(updateContactEmail(retargetDeadLinks(dropRemovedImages(nodes)))))
   )
 }

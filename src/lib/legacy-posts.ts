@@ -1,4 +1,4 @@
-import { LEGACY_SITE_INVENTORY, type LegacyRoute } from './legacy-content.ts'
+import { LEGACY_SITE_INVENTORY, PLUGIN_CODE, getLegacyDescription, type LegacyRoute } from './legacy-content.ts'
 
 export function getRecentLegacyPosts(limit = 24): LegacyRoute[] {
   return LEGACY_SITE_INVENTORY.routes
@@ -49,8 +49,26 @@ export function getLegacyPostHref(post: LegacyRoute) {
   return post.path.startsWith('/') ? post.path : `/${post.path}`
 }
 
+/**
+ * The article alone. The archive's text also holds the page title and breadcrumb
+ * before it, and after it the links to other posts, readers' comments with their
+ * names, and the month list, which would match nearly any search.
+ */
+export function articleText(post: LegacyRoute): string {
+  const byline = /[A-Z][a-z]+ \d{1,2}, \d{4} (?:slug lines|James DeZell) (?:Uncategorized )?/i.exec(post.bodyText)
+  const body = byline ? post.bodyText.slice(byline.index + byline[0].length) : post.bodyText
+  const end = body.search(/&[lr]aquo;| Leave a Reply/)
+
+  return (end === -1 ? body : body.slice(0, end))
+    .replace(PLUGIN_CODE, '')
+    // The comment count and the tags under the article.
+    .replace(/(?:^|\s)\d+ (?:Blog|News)\b(?:(?!\d+ (?:Blog|News)\b)[^.!?]){0,120}$/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function summarizeLegacyPost(post: LegacyRoute, maxLength = 180) {
-  const summary = post.bodyText.replace(/\s+/g, ' ').trim()
+  const summary = articleText(post) || getLegacyDescription(post)
 
   if (summary.length <= maxLength) {
     return summary

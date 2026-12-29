@@ -5,7 +5,7 @@ import {
   getRelatedLegacyPosts,
   summarizeLegacyPost,
 } from '../src/lib/legacy-posts.ts'
-import { buildLegacyMetadata, getLegacyPageByPath } from '../src/lib/legacy-content.ts'
+import { LEGACY_SITE_INVENTORY, buildLegacyMetadata, getLegacyHeadline, getLegacyPageByPath } from '../src/lib/legacy-content.ts'
 import { feedPosts, renderFeed } from '../src/lib/legacy-feed.ts'
 import { renderLegacyContentHtml } from '../src/lib/legacy-render.ts'
 
@@ -64,3 +64,24 @@ assert.equal(
   'https://sluglines.com/feed',
   'the home page and the articles point readers at the feed'
 )
+
+// --- no plugin code and no tab-title endings (D-139) --------------------------
+
+const posts = LEGACY_SITE_INVENTORY.routes.filter((route) => route.kind === 'post')
+const withCode = posts.filter((post) => post.contentHtml.includes('[insert_php]'))
+assert.equal(withCode.length, 5)
+for (const post of withCode) {
+  const html = renderLegacyContentHtml(post)
+  assert.doesNotMatch(html, /insert_php|get_meta_tags|sites_html/, `${post.path} shows code`)
+  assert.match(html, /<a href="https:\/\/[^"]+"[^>]*>Read the full article on [\w.]+<\/a>/, `${post.path} links to the article`)
+}
+for (const post of posts) {
+  const headline = getLegacyHeadline(post)
+  assert.doesNotMatch(headline, / [|-] Sluglines$/, post.path)
+  // One headline really ends in dots; the others that did were cut short.
+  if (headline.endsWith('...')) assert.equal(headline, 'Can residents help snow removal any quicker...')
+  assert.doesNotMatch(JSON.stringify(buildLegacyMetadata(post)) + summarizeLegacyPost(post), /insert_php/, post.path)
+  assert.ok(buildLegacyMetadata(post).description, `${post.path} has a description`)
+}
+// A card opens with the article, not with its title, breadcrumb and byline again.
+assert.match(summarizeLegacyPost(getLegacyPageByPath('/new-slug-pickup-location-at-rosslyn-starting-monday-april-26-2021/')), /^The Rosslyn slug pickup/)

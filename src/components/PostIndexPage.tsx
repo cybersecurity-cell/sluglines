@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import ArticleSearchBox from '@/components/ArticleSearchBox'
+import { getLegacyHeadline } from '@/lib/legacy-content'
 import { ArrowRight, CalendarDays, Newspaper } from 'lucide-react'
 import {
   formatLegacyPostDate,
@@ -41,7 +42,7 @@ export default function PostIndexPage({ title, eyebrow, description, topic }: Po
                 <Newspaper className="h-3.5 w-3.5" />
                 Featured
               </div>
-              <h2 className="h-display max-w-2xl text-3xl leading-tight md:text-4xl">{featuredPost.title}</h2>
+              <h2 className="h-display max-w-2xl text-3xl leading-tight md:text-4xl">{getLegacyHeadline(featuredPost)}</h2>
               <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">{summarizeLegacyPost(featuredPost, 230)}</p>
               <div className="mt-6 flex items-center gap-2 text-sm font-bold text-[#7BC994]">
                 Read update
@@ -74,7 +75,7 @@ export default function PostIndexPage({ title, eyebrow, description, topic }: Po
                 <CalendarDays className="h-3.5 w-3.5" />
                 {formatLegacyPostDate(post)}
               </div>
-              <h2 className="h-display text-lg leading-snug text-[#17202A] group-hover:text-[#1F5C33]">{post.title}</h2>
+              <h2 className="h-display text-lg leading-snug text-[#17202A] group-hover:text-[#1F5C33]">{getLegacyHeadline(post)}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">{summarizeLegacyPost(post)}</p>
               <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#2E7D46]">
                 Read more

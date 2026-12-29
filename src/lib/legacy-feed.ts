@@ -6,7 +6,7 @@
  */
 
 import { escapeHtml } from './gone-page.ts'
-import { LEGACY_SITE_INVENTORY } from './legacy-content.ts'
+import { LEGACY_SITE_INVENTORY, getLegacyDescription, getLegacyHeadline } from './legacy-content.ts'
 import { publishedAt } from './legacy-posts.ts'
 import { SITE_ORIGIN } from './sitemap-paths.ts'
 
@@ -23,11 +23,11 @@ export function feedPosts() {
 export function renderFeed(): string {
   const items = feedPosts().map(
     ({ post, published }) => `    <item>
-      <title>${escapeHtml(post.title.replace(/ [|-] Sluglines$/, ''))}</title>
+      <title>${escapeHtml(getLegacyHeadline(post))}</title>
       <link>${escapeHtml(new URL(post.path.replace(/\/$/, ''), SITE_ORIGIN).href)}</link>
       <guid isPermaLink="false">${SITE_ORIGIN}/?p=${post.id}</guid>
       <pubDate>${published.toUTCString()}</pubDate>
-      <description>${escapeHtml(post.seo.description)}</description>
+      <description>${escapeHtml(getLegacyDescription(post))}</description>
     </item>`
   )
 

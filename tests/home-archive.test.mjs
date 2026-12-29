@@ -9,7 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 
-import { buildLegacyMetadata, getLegacyPageByPath } from '../src/lib/legacy-content.ts'
+import { buildLegacyMetadata, getLegacyHeadline, getLegacyPageByPath } from '../src/lib/legacy-content.ts'
 import { formatLegacyPostDate, getLegacyPostHref, getRecentLegacyPosts } from '../src/lib/legacy-posts.ts'
 
 const root = process.cwd()
@@ -98,7 +98,7 @@ assert.deepEqual(
   extract.recentPosts,
   getRecentLegacyPosts(3).map((post) => ({
     href: getLegacyPostHref(post),
-    title: post.title,
+    title: getLegacyHeadline(post),
     date: formatLegacyPostDate(post),
   })),
   stale

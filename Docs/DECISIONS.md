@@ -7657,3 +7657,20 @@ The owner chose to replace the old site's article search. `/search` searches the
 **Searching on the server.** It would load the archive on a cold start, which issue #144 removed.
 
 **Status:** DONE in code. PENDING: a look at the live page after merge.
+
+---
+
+## D-139 — Old articles show no plugin code and no tab-title endings
+
+**Date:** 2026-12-29
+**Scope:** `src/lib/{legacy-content,legacy-render,legacy-posts,legacy-feed,article-index}.ts`, `src/components/{LegacyContentPage,PostIndexPage}.tsx`, `src/data/home-archive.json`, `scripts/home-archive.mjs`, `tests/{legacy-posts,legacy-login-links,home-archive,public-surface-tokens}.test.mjs`.
+
+### Decision
+
+The owner chose to clean up the old articles. The archive file is unchanged; the corrections are made when a page is built, as in D-129.
+
+- **Five news posts printed code** for a WordPress plugin that fetched another site's article. The code is now a link to that article, whose address was in the code. Two of them also had the code as their description.
+- **Headlines ended in "| Sluglines" or "- Sluglines"**, because the archive stores the browser-tab title. The ending is removed on the page, the home page and the lists. Four headlines cut short with dots now show in full. The browser tab keeps the site's name.
+- **Cards on `/blog` and `/news`** now open with the article's own words. They repeated the title, breadcrumb and date first.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.

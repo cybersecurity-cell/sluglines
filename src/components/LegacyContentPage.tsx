@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import ArticleSearchBox from '@/components/ArticleSearchBox'
 import CommunityLinksCard from '@/components/CommunityLinksCard'
-import type { LegacyRoute } from '@/lib/legacy-content'
+import { getLegacyDescription, getLegacyHeadline, type LegacyRoute } from '@/lib/legacy-content'
 import { findSpotBySlug } from '@/lib/spot-directory'
 import { getLegacyPrimaryCtas, renderLegacyContentHtml } from '@/lib/legacy-render'
 
@@ -19,6 +19,7 @@ interface LegacyContentPageProps {
 export default function LegacyContentPage({ page, notice }: LegacyContentPageProps) {
   const primaryCtas = getLegacyPrimaryCtas(page)
   const legacySpot = findLegacySpot(page.path)
+  const description = getLegacyDescription(page)
   // Sanitized at the sink, not trusted from the data file: legacy-site-content.json
   // is a committed artifact generated before the sanitizer existed, and
   // legacy-content.ts synthesizes contentHtml for index pages at runtime.
@@ -32,11 +33,11 @@ export default function LegacyContentPage({ page, notice }: LegacyContentPagePro
             {page.kind === 'post' ? 'Sluglines News' : 'Sluglines'}
           </p>
           <h1 className="h-display max-w-4xl text-4xl text-[#17202A] md:text-5xl">
-            {page.title}
+            {getLegacyHeadline(page)}
           </h1>
-          {page.seo.description && (
+          {description && (
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600">
-              {page.seo.description}
+              {description}
             </p>
           )}
           {primaryCtas.length > 0 && (

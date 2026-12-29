@@ -12,7 +12,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { buildLegacyMetadata, getLegacyPageByPath } from '../src/lib/legacy-content.ts'
+import { buildLegacyMetadata, getLegacyHeadline, getLegacyPageByPath } from '../src/lib/legacy-content.ts'
 import { formatLegacyPostDate, getLegacyPostHref, getRecentLegacyPosts } from '../src/lib/legacy-posts.ts'
 
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/home-archive.json')
@@ -26,7 +26,7 @@ const extract = {
   metadata: buildLegacyMetadata(getLegacyPageByPath('/')),
   recentPosts: getRecentLegacyPosts(3).map((post) => ({
     href: getLegacyPostHref(post),
-    title: post.title,
+    title: getLegacyHeadline(post),
     date: formatLegacyPostDate(post),
   })),
 }
