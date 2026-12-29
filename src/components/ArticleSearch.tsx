@@ -45,7 +45,11 @@ function LiveSearch({ articles }: ArticleSearchProps) {
   // A link to another search, such as the one in the footer, changes the box.
   if (asked !== seen) {
     setSeen(asked)
-    if (!written.includes(asked)) setQuery(asked)
+    // Our own change arriving late is used up here, with any it overtook, so the
+    // same words arriving again later are known to come from a link.
+    const own = written.indexOf(asked)
+    if (own === -1) setQuery(asked)
+    else setWritten(written.slice(own + 1))
   }
 
   return <Results articles={articles} query={query} onQuery={setQuery} />

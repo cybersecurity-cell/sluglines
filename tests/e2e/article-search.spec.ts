@@ -27,6 +27,21 @@ test('typing keeps the search in the address, and Back returns to it', async ({ 
   await expect(page.getByRole('searchbox')).toHaveValue('')
 })
 
+test('the footer link starts a new search, even after the box was cleared once', async ({ page }) => {
+  await page.goto('/search')
+  const box = page.getByRole('searchbox')
+  await box.fill('rosslyn')
+  await expect(page).toHaveURL(/q=rosslyn$/)
+  await box.fill('')
+  await expect(page).toHaveURL(/\/search$/)
+  await box.fill('tolls')
+  await expect(page).toHaveURL(/q=tolls$/)
+
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Search articles' }).click()
+  await expect(box).toHaveValue('')
+  await expect(page.getByRole('status')).toHaveText(/^All \d+ articles/)
+})
+
 test('a failed text download still searches titles, and says so', async ({ page }) => {
   await page.route('**/search/articles.json', (route) => route.abort())
   await page.goto('/search?q=rosslyn')
