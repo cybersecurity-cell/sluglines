@@ -94,12 +94,12 @@ export default function FastBoard({ board }: FastBoardProps) {
                 <th scope="row" className="px-4 py-2 font-semibold">
                   <Link
                     href={`/spots/${row.routeSlug}`}
-                    className="inline-flex min-h-[28px] items-center font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
+                    className="inline-flex min-h-[28px] items-center font-bold text-[#0B5A3C] underline-offset-2 hover:text-[#084530] hover:underline"
                   >
                     {row.name}
                   </Link>
                   {row.isCheckedIn && (
-                    <span className="ml-2 rounded-full border border-[#2E7D46]/40 bg-white px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-[#1F5C33]">
+                    <span className="ml-2 rounded-full border border-[#0B5A3C]/40 bg-white px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-[#084530]">
                       You are here
                     </span>
                   )}

@@ -59,7 +59,7 @@ export default async function OnboardingPage({
     <div className="bg-white text-[#17202A]">
       <section className="border-b border-stone-200 bg-[#FAFAF8]">
         <div className="mx-auto max-w-xl px-4 py-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#2E7D46]">Almost there</p>
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0B5A3C]">Almost there</p>
           <h1 className="text-3xl font-bold tracking-tight text-[#17202A] md:text-4xl">Finish setting up</h1>
           <p className="mt-4 text-base leading-7 text-slate-600">
             You&apos;re signed in. Pick a name other members will see and, if you want, a home spot.

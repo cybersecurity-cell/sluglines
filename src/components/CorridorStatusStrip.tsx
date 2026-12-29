@@ -34,19 +34,16 @@ export default function CorridorStatusStrip({ statuses, availability }: Corridor
   const totalActiveSpots = statuses.reduce((total, status) => total + status.activeSpots, 0)
 
   return (
-    <section aria-labelledby="corridor-status-heading" className="border-b border-stone-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-10">
+    <section aria-labelledby="corridor-status-heading" className="bg-white">
+      <div className="mx-auto max-w-6xl px-4 pb-14 md:pb-20">
         <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="mb-1 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#2E7D46]">
-              Corridor status
-            </p>
-            <h2 id="corridor-status-heading" className="h-display text-2xl text-[#17202A] sm:text-3xl">
+            <h2 id="corridor-status-heading" className="h-display text-3xl text-[#17202A] md:text-4xl">
               {totalActiveSpots} active slug lines across two corridors
             </h2>
           </div>
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600">
-            <span aria-hidden className={`h-2 w-2 rounded-full ${isLive ? 'bg-[#2E7D46]' : 'bg-stone-300'}`} />
+            <span aria-hidden className={`h-2 w-2 rounded-full ${isLive ? 'bg-[#0B5A3C]' : 'bg-stone-300'}`} />
             {isLive ? COUNTS_FRESHNESS_NOTE : 'Live counts are not switched on yet.'}
           </p>
         </div>
@@ -59,7 +56,7 @@ export default function CorridorStatusStrip({ statuses, availability }: Corridor
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
                 <h3 className="h-display text-lg text-[#17202A]">{status.corridor}</h3>
-                <p className="font-mono text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <p className="text-xs font-semibold text-slate-500">
                   <MapPin aria-hidden className="mr-1 inline h-3.5 w-3.5 align-text-bottom" />
                   {status.activeSpots} active {status.activeSpots === 1 ? 'spot' : 'spots'}
                   {' · '}
@@ -105,7 +102,7 @@ export default function CorridorStatusStrip({ statuses, availability }: Corridor
 
               <Link
                 href="/spots"
-                className="mt-4 inline-block text-sm font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1f5c33] hover:underline"
+                className="mt-4 inline-block text-sm font-bold text-[#0B5A3C] underline-offset-2 hover:text-[#084530] hover:underline"
               >
                 Browse {status.corridor} spots
               </Link>
@@ -140,11 +137,11 @@ function CountCell({
 
   return (
     <div className="flex items-center gap-2.5">
-      <dt className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide ${toneClass}`}>
+      <dt className={`flex items-center gap-1.5 text-xs font-bold ${toneClass}`}>
         {icon}
         <span>{label}</span>
       </dt>
-      <dd className="font-mono text-xl font-extrabold leading-none text-[#17202A]">{value}</dd>
+      <dd className="text-xl font-extrabold leading-none text-[#17202A]">{value}</dd>
     </div>
   )
 }

@@ -23,27 +23,15 @@ const config: Config = {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        // The §10 redesign uses `font-mono` for every eyebrow, corridor label
-        // and numeral. Without this line those utilities resolved to the
-        // system monospace stack while the JetBrains Mono that
-        // `src/app/layout.tsx` loads and preloads was referenced by nothing —
-        // the font was being paid for and not used.
-        //
-        // The fallbacks are Tailwind's own default mono stack, kept explicitly
-        // because `display: 'optional'` means a slow connection legitimately
-        // renders the whole page in the fallback.
-        mono: [
-          'var(--font-mono)',
-          'ui-monospace',
-          'SFMono-Regular',
-          'Menlo',
-          'Monaco',
-          'Consolas',
-          'Liberation Mono',
-          'Courier New',
-          'monospace',
-        ],
+        sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
+      },
+      // One step up from Tailwind's own sizes (D-141). Most text on the site is
+      // `text-sm` or `text-xs`, which at 14px and 12px read as squeezed.
+      fontSize: {
+        xs: ['0.9375rem', { lineHeight: '1.35rem' }],
+        sm: ['1.0625rem', { lineHeight: '1.55rem' }],
+        base: ['1.125rem', { lineHeight: '1.7rem' }],
+        lg: ['1.25rem', { lineHeight: '1.85rem' }],
       },
     },
   },

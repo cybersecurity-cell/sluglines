@@ -39,8 +39,8 @@ assert.match(homePage, /getPublicSpotCounts/)
 assert.match(homePage, /corridorStatus/)
 
 const hero = read('src/components/SiteHero.tsx')
-assert.match(hero, /href="\/spots"/, 'the hero CTA points at the canonical directory route')
-assert.equal(/href="\/slug_pickup"/.test(hero), false, 'not at the legacy path')
+assert.match(hero, /action="\/spots" method="get"/, 'the hero search goes to the canonical directory route')
+assert.equal(/\/slug_pickup/.test(hero), false, 'not at the legacy path')
 
 // --- spot page: the new schema, not the dropped one -------------------------
 

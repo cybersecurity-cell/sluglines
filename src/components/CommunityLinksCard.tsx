@@ -22,7 +22,7 @@ export default function CommunityLinksCard({ spotSlug, fallbackUrl }: CommunityL
   return (
     <section className="rounded-lg border border-stone-200 bg-white p-5">
       <div className="flex items-start gap-3">
-        <div className="rounded-lg bg-[#EAF2ED] p-2 text-[#2E7D46]">
+        <div className="rounded-lg bg-[#EAF2ED] p-2 text-[#0B5A3C]">
           <Users className="h-5 w-5" />
         </div>
         <div>
@@ -40,12 +40,10 @@ export default function CommunityLinksCard({ spotSlug, fallbackUrl }: CommunityL
             href={channel.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="block rounded-lg border border-stone-200 bg-[#FAFAF8] p-4 transition-colors hover:border-[#2E7D46] hover:bg-[#EAF2ED]"
+            className="block rounded-lg border border-stone-200 bg-[#FAFAF8] p-4 transition-colors hover:border-[#0B5A3C] hover:bg-[#EAF2ED]"
           >
             <div className="text-sm font-bold text-[#17202A]">{channel.name}</div>
-            {/* The darker accent, not #2E7D46: this label sits on the accent
-                tint once the card is hovered, where #2E7D46 is 4.45:1. */}
-            <div className="mt-1 font-mono text-xs font-semibold uppercase tracking-wide text-[#1F5C33]">Facebook group</div>
+            <div className="mt-1 text-xs font-semibold text-[#084530]">Facebook group</div>
           </a>
         ))}
       </div>

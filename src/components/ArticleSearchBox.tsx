@@ -11,12 +11,12 @@ export default function ArticleSearchBox({ className = '' }: { className?: strin
           type="search"
           name="q"
           placeholder="Search articles"
-          className="h-11 w-full rounded-lg border border-stone-500 bg-white pl-9 pr-3 text-base text-[#17202A] outline-none focus:border-[#2E7D46] focus:ring-2 focus:ring-[#2E7D46]"
+          className="h-11 w-full rounded-lg border border-stone-500 bg-white pl-9 pr-3 text-base text-[#17202A] outline-none focus:border-[#0B5A3C] focus:ring-2 focus:ring-[#0B5A3C]"
         />
       </label>
       <button
         type="submit"
-        className="h-11 rounded-lg bg-[#2E7D46] px-4 text-sm font-bold text-white transition-colors hover:bg-[#245F37]"
+        className="h-11 rounded-lg bg-[#0B5A3C] px-4 text-sm font-bold text-white transition-colors hover:bg-[#084530]"
       >
         Search
       </button>

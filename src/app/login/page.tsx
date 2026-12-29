@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
     <div className="bg-white text-[#17202A]">
       <section className="border-b border-stone-200 bg-[#FAFAF8]">
         <div className="mx-auto max-w-xl px-4 py-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#2E7D46]">Sign in</p>
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0B5A3C]">Sign in</p>
           <h1 className="text-3xl font-bold tracking-tight text-[#17202A] md:text-4xl">
             Sign in with your phone
           </h1>

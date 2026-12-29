@@ -92,7 +92,7 @@ function Results({ articles, query, onQuery }: ArticleSearchProps & { query: str
                 readOnly={!onQuery}
                 onChange={(event) => onQuery?.(event.target.value)}
                 placeholder="Try Pentagon, tolls, or parking"
-                className="h-11 w-full rounded-lg border border-stone-500 bg-white pl-9 pr-3 text-base text-[#17202A] outline-none focus:border-[#2E7D46] focus:ring-2 focus:ring-[#2E7D46]"
+                className="h-11 w-full rounded-lg border border-stone-500 bg-white pl-9 pr-3 text-base text-[#17202A] outline-none focus:border-[#0B5A3C] focus:ring-2 focus:ring-[#0B5A3C]"
               />
             </label>
           </form>
@@ -107,11 +107,11 @@ function Results({ articles, query, onQuery }: ArticleSearchProps & { query: str
           {matches.map(({ article, excerpt }) => (
             <li key={article.path} className="py-5">
               <h2 className="h-display text-lg leading-snug">
-                <Link href={article.path} prefetch={false} className="text-[#17202A] underline-offset-4 hover:text-[#2E7D46] hover:underline">
+                <Link href={article.path} prefetch={false} className="text-[#17202A] underline-offset-4 hover:text-[#0B5A3C] hover:underline">
                   {article.title}
                 </Link>
               </h2>
-              <p className="mt-1 font-mono text-xs font-semibold text-slate-600">{article.date}</p>
+              <p className="mt-1 text-xs font-semibold text-slate-600">{article.date}</p>
               {excerpt && <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{excerpt}</p>}
             </li>
           ))}
@@ -119,7 +119,7 @@ function Results({ articles, query, onQuery }: ArticleSearchProps & { query: str
         {searching && matches.length === 0 && texts && (
           <p className="text-sm text-slate-600">
             Try fewer or different words. For a pickup location, use the{' '}
-            <Link href="/spots" className="font-semibold text-[#2E7D46] underline">
+            <Link href="/spots" className="font-semibold text-[#0B5A3C] underline">
               location search
             </Link>
             .

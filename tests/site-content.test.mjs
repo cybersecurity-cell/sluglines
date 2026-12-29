@@ -1,21 +1,20 @@
 import { strict as assert } from 'node:assert'
-import { PRIMARY_NAV, RESOURCE_MODULES } from '../src/lib/site-content.ts'
+import fs from 'node:fs'
+import { MORE_NAV, PRIMARY_NAV } from '../src/lib/site-content.ts'
 
-// The WordPress IA plus the Board (issue #135): §10's one zone that had no
-// entry anywhere. `Slug Pickup` is the Spots zone under the community's name.
-assert.deepEqual(PRIMARY_NAV.map((item) => item.label), [
-  'Slug Pickup',
-  'Board',
-  'App',
-  'Blog',
-  'News',
-  'Rules',
-])
-assert.equal(PRIMARY_NAV.find((item) => item.label === 'Board')?.href, '/board')
-assert.equal(PRIMARY_NAV.find((item) => item.label === 'Slug Pickup')?.href, '/slug_pickup')
+// The header the owner approved (D-141).
+assert.deepEqual(PRIMARY_NAV.map((item) => item.label), ['Pickup spots', 'How it works', 'Rules', 'News', 'Ride board'])
+assert.equal(PRIMARY_NAV.find((item) => item.label === 'Ride board')?.href, '/board')
+assert.equal(PRIMARY_NAV.find((item) => item.label === 'Pickup spots')?.href, '/spots')
 
-assert.equal(PRIMARY_NAV.some((item) => item.href.startsWith('/forum')), false)
-assert.equal(RESOURCE_MODULES.some((module) => module.href.startsWith('/forum')), false)
-assert.equal(RESOURCE_MODULES.some((module) => module.title === 'Lost & Found'), false)
-assert.equal(RESOURCE_MODULES.some((module) => module.title === 'Forum'), false)
-assert.equal(RESOURCE_MODULES.some((module) => module.title === 'Blog & News'), true)
+const all = [...PRIMARY_NAV, ...MORE_NAV].map((item) => item.href)
+// Nothing the old menu reached fell out of the menus.
+for (const href of ['/app', '/blog', '/news', '/about-slugging', '/about-us', '/lostfound']) {
+  assert.ok(all.includes(href), `${href} is in neither menu`)
+}
+assert.equal(new Set(all).size, all.length, 'no page is listed twice')
+assert.equal(all.some((href) => href.startsWith('/forum')), false)
+
+// The phone menu and the footer list the same pages.
+const layout = fs.readFileSync('src/app/layout.tsx', 'utf8')
+for (const href of all) assert.ok(layout.includes(`href: '${href}'`), `${href} is missing from the footer`)

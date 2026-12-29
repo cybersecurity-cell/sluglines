@@ -131,3 +131,17 @@ The rights record is the owner's statement of 2026-12-28, "all pictures are mine
 ## Pickup spot maps, 2026-12-29 (D-140)
 
 `public/spots/maps/*.svg` are our own drawings, made by `scripts/spot-maps/draw.py` from Overture Maps Foundation release 2026-12-16.0, which includes OpenStreetMap data (ODbL). The credit under each map is required. They stand in for the 12 Google aerials and the Frontier Garage screenshot.
+
+## Redesign pictures, 2026-12-29 (D-141)
+
+`public/images/design/` holds pictures from the old home page, rules page and articles, resized. The rights record is the owner's statement of 2026-12-28 (D-128) and the owner's choice of the design that shows them.
+
+| File | Note |
+|---|---|
+| `slug-line-vienna.jpg` | Faces and the plate are already blurred in the original |
+| `i-395-traffic.jpg` | Releases the "Hold" above: at 1024px no plate can be read |
+| `stafford-lot-sign.jpg` | A sign in a commuter lot, no people |
+| `driver-calling-destination.jpg`, `carpool-ride.jpg` | Recognizable people. PENDING: the owner's confirmation before this goes live |
+| `slugging-etiquette-sign*.png`, `no-*.png` | The Sluglines sign, with the bar on the Photos picture corrected |
+
+`public/images/sluglines-logo.svg` is traced from the wordmark on that sign.

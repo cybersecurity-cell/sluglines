@@ -14,16 +14,16 @@ const root = process.cwd()
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8')
 const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
 
-// --- the About menu is reachable without a mouse -----------------------------
+// --- the whole menu is reachable without a mouse -----------------------------
+// The About pop-up this section used to guard is gone (D-141): its two pages are
+// in the footer on every screen and in the phone menu.
 const navbar = read('src/components/Navbar.tsx')
-assert.match(navbar, /onClick=\{\(\) => setAboutOpen\(\(open\) => !open\)\}/, 'About toggles on click (and therefore Enter/Space on a button)')
-assert.match(navbar, /event\.key === 'ArrowDown'/, 'ArrowDown opens the About menu')
-assert.match(navbar, /event\.key === 'Escape'/, 'Escape closes the About menu and the mobile sheet')
-assert.match(navbar, /aria-haspopup="menu"/)
-assert.match(navbar, /aria-controls="about-menu"/)
-assert.match(navbar, /id="about-menu"\s+role="menu"/, 'the popup is a menu with the id the button controls')
-assert.match(navbar, /role="menuitem"/)
-assert.match(navbar, /onBlur=\{\(event\) => \{\s*if \(!aboutRef\.current\?\.contains\(event\.relatedTarget/, 'focus leaving the menu closes it')
+assert.match(navbar, /event\.key === 'Escape'/, 'Escape closes the phone menu')
+assert.match(navbar, /aria-expanded=\{menuOpen\}/)
+assert.match(navbar, /aria-controls="site-menu"/)
+assert.match(navbar, /id="site-menu"/, 'the button controls a menu that exists')
+assert.match(navbar, /\[PRIMARY_NAV, MORE_NAV\]/, 'the phone menu lists every page, not only the header five')
+assert.equal(/onMouseEnter|role="menu"/.test(navbar), false, 'nothing opens on hover alone')
 
 // --- landmarks and the skip link ------------------------------------------------
 const layout = read('src/app/layout.tsx')
@@ -32,9 +32,10 @@ assert.match(layout, /<main id="main"/, 'the main landmark is the skip target')
 assert.match(layout, /href="#main"[\s\S]{0,400}Skip to content/, 'a skip link precedes the nav')
 assert.match(layout, /sr-only focus:not-sr-only/, 'the skip link is visible on focus and hidden otherwise')
 assert.ok(layout.indexOf('href="#main"') < layout.indexOf('<Navbar'), 'the skip link comes before the nav in DOM order')
-assert.match(layout, /href="\/about-slugging"/, 'About Slugging is reachable from the footer')
-assert.match(layout, /href="\/about-us"/, 'About Us is reachable from the footer')
-assert.equal((layout.match(/className="inline-block py-1\.5 hover:text-\[#1F5C33\]/g) ?? []).length >= 12, true, 'footer links have a tap height, not an 18px line')
+assert.match(layout, /href: '\/about-slugging'/, 'About Slugging is reachable from the footer')
+assert.match(layout, /href: '\/about-us'/, 'About Us is reachable from the footer')
+assert.match(layout, /const FOOTER_LINK = 'inline-block py-1\.5 /, 'footer links have a tap height, not an 18px line')
+assert.equal((layout.match(/className=\{(FOOTER_LINK|`\$\{FOOTER_LINK\})/g) ?? []).length, 3, 'every footer link list uses it')
 
 const spotLayout = read('src/components/SpotDetailLayout.tsx')
 assert.equal(/<main\b/.test(stripComments(spotLayout)), false, 'the spot page renders no nested <main>; the root layout owns the landmark')
@@ -54,7 +55,7 @@ for (const file of [
   const source = stripComments(read(file))
   assert.equal(/border-(slate|stone)-300 (px|bg)/.test(source), false, `${file}: no ~1.5:1 control border`)
   assert.equal(/focus:ring-sky-200|focus:ring-\[#EAF2ED\]/.test(source), false, `${file}: no ~1.3:1 focus ring`)
-  assert.match(source, /focus:ring-\[#2E7D46\]/, `${file}: a focus ring that clears 3:1 on white`)
+  assert.match(source, /focus:ring-\[#0B5A3C\]/, `${file}: a focus ring that clears 3:1 on white`)
   assert.match(source, /border border-(slate|stone)-500/, `${file}: a control border that clears 3:1 on white`)
 }
 // ...and the pairs are pinned in the contrast gate, at the ratios they must hold.
@@ -66,9 +67,9 @@ for (const name of ['slate-500 (input border)', 'stone-500 (input border)', 'acc
 
 // --- target sizes ---------------------------------------------------------------
 const directory = read('src/components/SpotDirectorySection.tsx')
-assert.match(directory, /flex min-h-\[28px\] items-center truncate text-sm font-semibold/, 'directory rows are at least 24px tall (WCAG 2.5.8), not 20px')
+assert.match(directory, /block py-2\.5 font-semibold leading-6/, 'directory rows are 44px tall')
 const reserve = read('src/components/ReserveSeatButton.tsx')
-assert.match(reserve, /inline-flex min-h-\[44px\] items-center whitespace-nowrap rounded-lg bg-\[#2E7D46\]/, 'the Reserve button is 44px, not 32px')
+assert.match(reserve, /inline-flex min-h-\[44px\] items-center whitespace-nowrap rounded-lg bg-\[#0B5A3C\]/, 'the Reserve button is 44px, not 32px')
 
 // --- label sizes ----------------------------------------------------------------
 assert.equal(/text-\[11px\]/.test(read('src/components/SiteHero.tsx')), false, 'no 11px mono labels on the hero; the floor is 12px')

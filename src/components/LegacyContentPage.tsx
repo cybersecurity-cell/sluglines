@@ -30,7 +30,7 @@ export default function LegacyContentPage({ page, notice }: LegacyContentPagePro
     <div className="bg-white text-[#17202A]">
       <section className="border-b border-stone-200 bg-[#FAFAF8]">
         <div className="mx-auto max-w-6xl px-4 py-10">
-          <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#2E7D46]">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#0B5A3C]">
             {page.kind === 'post' ? 'Sluglines News' : 'Sluglines'}
           </p>
           <h1 className="h-display max-w-4xl text-4xl text-[#17202A] md:text-5xl">
@@ -47,7 +47,7 @@ export default function LegacyContentPage({ page, notice }: LegacyContentPagePro
                 <Link
                   key={`${cta.text}-${cta.href}`}
                   href={cta.href}
-                  className="inline-flex min-h-[44px] items-center rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-[#17202A] transition-colors hover:border-[#2E7D46] hover:text-[#2E7D46]"
+                  className="inline-flex min-h-[44px] items-center rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-[#17202A] transition-colors hover:border-[#0B5A3C] hover:text-[#0B5A3C]"
                 >
                   {cta.text}
                 </Link>
@@ -76,7 +76,7 @@ export default function LegacyContentPage({ page, notice }: LegacyContentPagePro
 
           {headings.length > 0 && (
             <nav className="rounded-lg border border-stone-200 bg-white p-4">
-              <h2 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#2E7D46]">On This Page</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#0B5A3C]">On This Page</h2>
               <ul className="mt-3 space-y-2 text-sm text-slate-600">
                 {headings.map((heading, index) => (
                   <li key={`${heading.text}-${index}`} className={heading.level > 2 ? 'pl-3' : ''}>

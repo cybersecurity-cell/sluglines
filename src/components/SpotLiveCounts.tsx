@@ -54,7 +54,7 @@ export default function SpotLiveCounts({
         <h2 id="spot-live-heading" className="h-display text-lg text-[#17202A]">
           Right now
         </h2>
-        <span className="rounded-full border border-stone-200 bg-[#FAFAF8] px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wide text-slate-700">
+        <span className="rounded-full border border-stone-200 bg-[#FAFAF8] px-2.5 py-0.5 text-xs font-bold text-slate-700">
           {isLive ? 'Live counts' : 'Counts pending'}
         </span>
       </div>
@@ -87,8 +87,8 @@ export default function SpotLiveCounts({
       ) : (
         <p className="mt-4 rounded-lg border border-stone-200 bg-[#FAFAF8] p-3 text-sm leading-relaxed text-slate-700">
           {isActive
-            ? `${spotName} is a running line, but live rider and driver counts are not switched on yet. Everything below is the directory record for this spot.`
-            : `No line is believed to be running at ${spotName} today. The directory record below is kept so the spot, and the reason it is listed, stay findable.`}
+            ? `${spotName} is a running line, but live rider and driver counts are not switched on yet. Everything else on this page is the directory record for this spot.`
+            : `No line is believed to be running at ${spotName} today. The directory record is kept so the spot, and the reason it is listed, stay findable.`}
         </p>
       )}
 
@@ -98,7 +98,7 @@ export default function SpotLiveCounts({
 
       <Link
         href="/how-it-works"
-        className="mt-3 inline-flex min-h-[44px] items-center text-sm font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
+        className="mt-3 inline-flex min-h-[44px] items-center text-sm font-bold text-[#0B5A3C] underline-offset-2 hover:text-[#084530] hover:underline"
       >
         New to slugging? Read the etiquette first
       </Link>
@@ -128,11 +128,11 @@ function CountPanel({
 
   return (
     <div className={`rounded-lg border p-4 text-center ${toneClass}`}>
-      <dt className="flex items-center justify-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wide">
+      <dt className="flex items-center justify-center gap-1.5 text-xs font-bold">
         {icon}
         <span>{label}</span>
       </dt>
-      <dd className="mt-1 font-mono text-4xl font-extrabold leading-none">{value}</dd>
+      <dd className="mt-1 text-4xl font-extrabold leading-none">{value}</dd>
     </div>
   )
 }

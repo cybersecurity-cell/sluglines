@@ -29,7 +29,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test'
  * WHAT IT ASSERTS THAT THE SOURCE GATE CANNOT
  * ---------------------------------------------------------------------------
  * Computed colour and computed size. The source gate reads class names; it
- * cannot tell whether Tailwind emitted a rule for `text-[#2E7D46]`, whether a
+ * cannot tell whether Tailwind emitted a rule for `text-[#0B5A3C]`, whether a
  * later utility in the same string wins the cascade, or whether a 44px floor
  * survives the line-height it is actually rendered with. An arbitrary-value
  * utility that Tailwind's content scan misses is a real failure mode here —
@@ -41,7 +41,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test'
  */
 
 const INK = 'rgb(23, 32, 42)' // #17202A
-const ACCENT = 'rgb(46, 125, 70)' // #2E7D46
+const ACCENT = 'rgb(11, 90, 60)' // #0B5A3C
 const GROUND = 'rgb(250, 250, 248)' // #FAFAF8
 
 /** Every retired sky-* value these screens used to paint, as Chromium reports them. */
@@ -96,7 +96,7 @@ test('/login renders the §10 palette and a 44px submit signed out', async ({ pa
   await expect(heading).toBeVisible()
   expect((await styles(heading, ['color'])).color, 'the h1 is §10 ink').toBe(INK)
 
-  const eyebrow = page.getByText('Sign in', { exact: true }).first()
+  const eyebrow = page.locator('main').getByText('Sign in', { exact: true }).first()
   expect((await styles(eyebrow, ['color'])).color, 'the eyebrow is the §10 accent').toBe(ACCENT)
 
   const submit = page.getByRole('button', { name: 'Send code' })
@@ -164,15 +164,15 @@ test('/dashboard paints the §10 board in its signed-out state', async ({ page }
  * the legacy dark shell filled it on all four of these.
  */
 for (const route of ['/board', '/login', '/lostfound', '/this-page-does-not-exist']) {
-  test(`${route} has the §10 ground below its content, and a light footer`, async ({ page }) => {
+  test(`${route} has the §10 ground below its content, and the black footer`, async ({ page }) => {
     await page.goto(route, { waitUntil: 'networkidle' })
 
     expect((await styles(page.locator('body'), ['background-color']))['background-color']).toBe(GROUND)
     expect((await styles(page.locator('main'), ['background-color']))['background-color'], '<main> lets it through').toBe('rgba(0, 0, 0, 0)')
 
     const footer = page.locator('footer')
-    expect((await styles(footer, ['background-color']))['background-color']).toBe('rgb(255, 255, 255)')
-    expect((await styles(footer.getByRole('heading').first(), ['color'])).color, 'footer headings are ink').toBe(INK)
+    expect((await styles(footer, ['background-color']))['background-color']).toBe('rgb(0, 0, 0)')
+    expect((await styles(footer.getByRole('heading').first(), ['color'])).color, 'footer headings are white').toBe('rgb(255, 255, 255)')
 
     await expectNoRetiredPalette(page, route)
   })

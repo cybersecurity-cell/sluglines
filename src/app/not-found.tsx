@@ -25,7 +25,7 @@ export default function NotFound() {
   return (
     <div className="min-h-[60vh]" style={{ background: GONE_TOKENS.ground, color: GONE_TOKENS.ink }}>
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: GONE_TOKENS.accent }}>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: GONE_TOKENS.accent }}>
           Sluglines
         </p>
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">That page isn&apos;t here</h1>

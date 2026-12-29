@@ -89,7 +89,7 @@ export default async function DashboardPage({
     <div className="bg-white text-[#17202A]">
       <section className="border-b border-stone-200 bg-[#FAFAF8]">
         <div className="mx-auto max-w-6xl px-4 py-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#2E7D46]">Fast board</p>
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0B5A3C]">Fast board</p>
           <h1 className="text-4xl font-bold tracking-tight text-[#17202A] md:text-5xl">
             Every line, one screen
           </h1>

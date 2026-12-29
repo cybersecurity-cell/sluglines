@@ -17,7 +17,6 @@ import { strict as assert } from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
 import { PAIRS, contrastRatio } from '../scripts/contrast-check.mjs'
-import { RESOURCE_MODULES } from '../src/lib/site-content.ts'
 
 const root = process.cwd()
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8')
@@ -36,7 +35,8 @@ const REDESIGNED = [
   'src/components/SiteHero.tsx',
   'src/components/CorridorStatusStrip.tsx',
   'src/components/SpotDirectorySection.tsx',
-  'src/components/InfoModuleGrid.tsx',
+  'src/components/SluggingSteps.tsx',
+  'src/components/EtiquetteBand.tsx',
   'src/components/RecentPostsSection.tsx',
   'src/components/Navbar.tsx',
 
@@ -97,22 +97,15 @@ for (const [file, text] of Object.entries(code)) {
 
 // slate-400 is 2.56:1 on white and 2.45:1 on the §10 ground — below AA for the
 // metadata it kept being used for (post dates, county headings, the hero's line
-// count). It is legible only on the inverted card, so exactly one file may use
-// it, and that file must be inverting.
-const INK_INVERTED = 'src/components/InfoModuleGrid.tsx'
+// count). The inverted card that could carry it is gone
+// (D-141), so no public file may use it.
 for (const [file, text] of Object.entries(code)) {
-  if (file === INK_INVERTED) continue
   assert.equal(
     /\bslate-400\b/.test(text),
     false,
     `${file}: slate-400 is below WCAG AA on both public grounds — slate-500 is the floor`
   )
 }
-assert.match(
-  code[INK_INVERTED],
-  /bg-\[#17202A\]/,
-  `${INK_INVERTED} may use slate-400 only because it inverts onto ink`
-)
 
 // The contrast gate must actually cover the new palette. Without this, the
 // "AA in both themes" claim is a table that never learned about the redesign.
@@ -132,7 +125,6 @@ for (const file of [
   'src/components/SiteHero.tsx',
   'src/components/CorridorStatusStrip.tsx',
   'src/components/SpotDirectorySection.tsx',
-  'src/components/InfoModuleGrid.tsx',
   'src/app/spots/page.tsx',
   'src/app/slug_pickup/page.tsx',
   'src/app/lostfound/page.tsx',
@@ -148,7 +140,7 @@ for (const file of [
   'src/app/error.tsx',
 ]) {
   assert.match(source[file], /#17202A/, `${file}: missing the §10 ink`)
-  assert.match(source[file], /#2E7D46|#1F5C33|#245F37/i, `${file}: missing the §10 highway-green accent`)
+  assert.match(source[file], /#0B5A3C|#084530|#084530/i, `${file}: missing the §10 highway-green accent`)
 }
 
 // --- honesty: the hero cannot invent a count (§10) --------------------------
@@ -156,22 +148,11 @@ for (const file of [
 const hero = code['src/components/SiteHero.tsx']
 const page = code['src/app/page.tsx']
 
-// The hero states plainly that counts are off, in the same words the strip uses.
-assert.match(hero, /not switched on yet/, 'the hero must name the unavailable state, not hide it')
-
-// It reports corridor totals from the SAME `corridorStatus()` call the strip
-// below it renders, rather than recomputing them from the directory. Two
-// independent derivations of "how many active lines" is how the top of the page
-// ends up disagreeing with the middle of it.
-assert.equal(
-  /SPOT_LOCATIONS|SPOT_CORRIDORS/.test(hero),
-  false,
-  'the hero must not re-derive corridor counts; it takes the page-computed statuses'
-)
-assert.match(hero, /statuses:\s*CorridorStatus\[\]/, 'the hero takes the computed statuses as a prop')
+// The hero states no number at all (D-141). The strip is the one place on the
+// page that prints corridor totals, and it takes the page's own computation.
+assert.equal(/statuses|activeSpots|SPOT_LOCATIONS|\d+ active/.test(hero), false, 'the hero makes no claim about counts')
 assert.match(page, /const statuses = corridorStatus\(snapshot\)/, 'computed once on the page')
-assert.match(page, /<SiteHero statuses=\{statuses\}/, 'and handed to the hero')
-assert.match(page, /<CorridorStatusStrip statuses=\{statuses\}/, 'and to the strip')
+assert.match(page, /<CorridorStatusStrip statuses=\{statuses\}/, 'and handed to the strip')
 
 // The morning peak window is a claim about the world, so it is stated once and
 // the same everywhere. The hero previously said "5:30–8:30 AM inbound" beside a
@@ -179,7 +160,6 @@ assert.match(page, /<CorridorStatusStrip statuses=\{statuses\}/, 'and to the str
 // repo at all.
 const PEAK = /morning peak is (<span[^>]*>)?5:30–9:30/i
 for (const file of [
-  'src/components/SiteHero.tsx',
   'src/components/CorridorStatusStrip.tsx',
   'src/components/FastBoard.tsx',
 ]) {
@@ -212,22 +192,8 @@ assert.match(navbar, /min-h-\[44px\]/, 'nav items are 44px tall')
 assert.match(navbar, /h-11 w-11/, 'the mobile menu toggle is 44px square')
 assert.equal(/\bpy-2\.5\b/.test(navbar), false, 'py-2.5 pills are 40px — under the §10 target')
 
-// The hero CTAs and the footer's spot-search link, which are the only other public controls.
-assert.equal((hero.match(/min-h-\[44px\]/g) || []).length, 2, 'both hero CTAs are 44px tall')
-assert.equal(
-  (code['src/app/layout.tsx'].match(/min-h-\[44px\]/g) || []).length,
-  1,
-  'the footer\'s "Search pickup locations" link is 44px tall'
-)
-
-// --- copy that depends on data must be guarded ------------------------------
-
-// InfoModuleGrid's heading says "Three things worth knowing" and its layout
-// gives the first module a 2-row feature cell beside two single-row cells.
-// Both are true of three modules and of no other number.
-assert.equal(RESOURCE_MODULES.length, 3, 'InfoModuleGrid\'s heading and grid both assume three modules')
-assert.match(code['src/components/InfoModuleGrid.tsx'], /Three things worth knowing/)
-
+// The hero's box and button.
+assert.equal((hero.match(/\bh-14\b/g) || []).length, 2, 'both hero controls are 56px tall')
 // --- the archive list does not print the same title three times -------------
 
 // A migrated page's `bodyText` opens with its own H1, the "Home" breadcrumb, and
@@ -298,7 +264,7 @@ for (const className of SHARED_CLASSES) {
     false,
     `.${className}: still painted from the retired sky brand`
   )
-  assert.match(block[1], /#2E7D46/i, `.${className}: missing the §10 accent`)
+  assert.match(block[1], /#0B5A3C/i, `.${className}: missing the §10 accent`)
 }
 
 // The legacy WordPress body renders inside LegacyContentPage, so its link and
@@ -325,7 +291,7 @@ const rootTokens = Object.fromEntries(
 for (const [name, value] of [
   ['bg', '#FAFAF8'],
   ['text', '#17202A'],
-  ['accent', '#2E7D46'],
+  ['accent', '#0B5A3C'],
 ]) {
   assert.equal(rootTokens[name]?.toUpperCase(), value, `:root --${name} must be §10's ${value}`)
 }
@@ -349,16 +315,12 @@ assert.match(globals, /body\s*\{[^}]*background:\s*var\(--bg\)/, 'the body paint
 // the grid overlay, the card shadow and the scrollbar.
 assert.equal(/99,\s*179,\s*237|#63b3ed/i.test(globals), false, 'globals.css: the dark shell\'s sky accent is still painted somewhere')
 
-// The footer sits on `var(--surface)`, so it had to move with the tokens: white
-// text is only legible there on the accent button.
+// The header and footer are black because the logo's "slug" letters are white
+// (D-141), so everything printed on them is white too.
 const footer = /<footer[\s\S]*<\/footer>/.exec(code['src/app/layout.tsx'])?.[0] ?? ''
-assert.match(footer, /background: 'var\(--surface\)'/, 'the footer paints the shell surface')
-const whiteText = [...footer.matchAll(/className="([^"]*\btext-white\b[^"]*)"/g)].map((m) => m[1])
-assert.deepEqual(
-  whiteText.filter((classes) => !/(^| )bg-\[#2E7D46\]/.test(classes)),
-  [],
-  'layout.tsx: white text on the light footer surface is invisible'
-)
+assert.match(footer, /<footer className="[^"]*\bbg-black text-white"/, 'the footer is the ground the logo needs')
+assert.match(code['src/components/Navbar.tsx'], /<nav [^>]*\bbg-black text-white"/, 'and so is the header')
+assert.equal(/text-\[#17202A\]|text-slate-|var\(--muted\)/.test(footer), false, 'layout.tsx: dark text on the black footer is invisible')
 
 // --- §10's role tones: `--driver` is blue, and specifically not sky ----------
 
@@ -380,9 +342,9 @@ for (const file of [
   assert.match(text, /Driver offers/, `${file}: the driver count must carry its label`)
 }
 
+// The two rule cards wear the sign's green and the old site's blue (D-141); the
+// amber and blue role tones stay with the counts.
 const rules = code['src/app/slugging-rules/page.tsx']
-assert.match(rules, /'rider'\s*\?\s*'text-amber-800/, '/slugging-rules: the rider list takes §10 amber')
-assert.match(rules, /:\s*'text-blue-800/, '/slugging-rules: the driver list takes §10 blue, not the retired sky')
 for (const label of ['For riders', 'For drivers']) {
   assert.match(rules, new RegExp(label), `/slugging-rules: "${label}" is what carries the role, not the tone`)
 }
@@ -464,18 +426,16 @@ for (const className of ['btn-primary', 'btn-secondary']) {
   assert.match(block[1], /min-h-\[44px\]/, `.${className}: was 40px, under the §10 target`)
 }
 
-// --- the mono font the redesign is built on is actually wired ---------------
+// --- the two typefaces are wired, and there are only two (D-141) -------------
 
-// `font-mono` appears on every eyebrow, corridor label and numeral in the
-// redesign. Until tailwind.config.ts mapped it, those resolved to the system
-// monospace stack while layout.tsx loaded and preloaded JetBrains Mono for
-// nobody.
-const tailwindConfig = read('tailwind.config.ts')
-assert.match(tailwindConfig, /mono:\s*\[\s*'var\(--font-mono\)'/, 'font-mono resolves to the loaded face')
-assert.match(read('src/app/layout.tsx'), /variable: '--font-mono'/, 'and layout.tsx still defines it')
-
-const monoUsers = REDESIGNED.filter((file) => /\bfont-mono\b/.test(source[file]))
-assert.equal(monoUsers.length >= 5, true, 'the redesign leans on font-mono across the surface')
+const layoutCode = code['src/app/layout.tsx']
+assert.match(layoutCode, /Overpass\([^)]*variable: '--font-heading'/, 'headings use the highway-sign face')
+assert.match(layoutCode, /Source_Sans_3\([^)]*variable: '--font-body'/, 'text uses the reading face')
+assert.match(globals, /\.h-display\s*\{[^}]*var\(--font-heading\)/)
+assert.match(globals, /body\s*\{[^}]*var\(--font-body\)/)
+for (const [file, text] of Object.entries(code)) {
+  assert.equal(/\bfont-mono\b/.test(text), false, `${file}: the third typeface is retired`)
+}
 
 console.log(
   `public surface tokens: ${REDESIGNED.length} migrated files, no sky-* leftovers, ` +

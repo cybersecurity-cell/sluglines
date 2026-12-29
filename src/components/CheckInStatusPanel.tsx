@@ -35,7 +35,7 @@ export default function CheckInStatusPanel({ presence, checkoutFailed }: CheckIn
     <section aria-labelledby="check-in-status-heading" className="rounded-lg border border-stone-200 bg-white p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 id="check-in-status-heading" className="text-sm font-bold uppercase tracking-wide text-[#2E7D46]">
+          <h2 id="check-in-status-heading" className="text-sm font-bold uppercase tracking-wide text-[#0B5A3C]">
             Your check-in
           </h2>
           <PresenceSummary presence={presence} />
@@ -68,7 +68,7 @@ function PresenceSummary({ presence }: { presence: MemberPresence }) {
         </p>
         <Link
           href="/how-it-works"
-          className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
+          className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-[#0B5A3C] underline-offset-2 hover:text-[#084530] hover:underline"
         >
           How checking in works
         </Link>
@@ -94,7 +94,7 @@ function PresenceSummary({ presence }: { presence: MemberPresence }) {
         </p>
         <Link
           href="/spots"
-          className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
+          className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-[#0B5A3C] underline-offset-2 hover:text-[#084530] hover:underline"
         >
           Browse spots
         </Link>
@@ -107,12 +107,12 @@ function PresenceSummary({ presence }: { presence: MemberPresence }) {
   return (
     <div className="mt-2">
       <p className="flex flex-wrap items-center gap-2 text-lg font-bold text-[#17202A]">
-        <MapPin aria-hidden className="h-5 w-5 text-[#2E7D46]" />
+        <MapPin aria-hidden className="h-5 w-5 text-[#0B5A3C]" />
         {presence.spotName ? (
           presence.routeSlug ? (
             <Link
               href={`/spots/${presence.routeSlug}`}
-              className="text-[#2E7D46] underline-offset-2 hover:text-[#1F5C33] hover:underline"
+              className="text-[#0B5A3C] underline-offset-2 hover:text-[#084530] hover:underline"
             >
               {presence.spotName}
             </Link>

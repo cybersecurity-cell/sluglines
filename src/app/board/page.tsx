@@ -130,7 +130,7 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
         </p>
         <Link
           href="/login?next=/board"
-          className="mt-6 inline-flex min-h-[44px] items-center rounded-lg bg-[#2E7D46] px-5 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37]"
+          className="mt-6 inline-flex min-h-[44px] items-center rounded-lg bg-[#0B5A3C] px-5 py-3 text-base font-bold text-white transition-colors hover:bg-[#084530]"
         >
           Sign in
         </Link>
@@ -182,7 +182,7 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
       </div>
 
       {done && (
-        <p role="status" className="rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#1F5C33]">
+        <p role="status" className="rounded-lg border border-[#0B5A3C]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#084530]">
           {done}
         </p>
       )}
@@ -194,12 +194,12 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
 
       {board.yours.length > 0 && (
         <section aria-labelledby="yours-heading">
-          <h2 id="yours-heading" className="text-sm font-bold uppercase tracking-wide text-[#2E7D46]">
+          <h2 id="yours-heading" className="text-sm font-bold uppercase tracking-wide text-[#0B5A3C]">
             Yours
           </h2>
           <ul className="mt-4 space-y-4">
             {board.yours.map((offer) => (
-              <li key={offer.id} className="rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-5">
+              <li key={offer.id} className="rounded-lg border border-[#0B5A3C]/30 bg-[#EAF2ED] p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <OfferMeta offer={offer} />
@@ -254,7 +254,7 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
 
       <section aria-labelledby="open-offers-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="open-offers-heading" className="text-sm font-bold uppercase tracking-wide text-[#2E7D46]">
+          <h2 id="open-offers-heading" className="text-sm font-bold uppercase tracking-wide text-[#0B5A3C]">
             Open offers
           </h2>
           <LiveUpdated renderedLabel={renderedLabel} />
@@ -266,11 +266,11 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
               {board.empty ? 'No offers for this window yet.' : 'No other offers for this window yet.'}
             </p>
             <p className="mt-2 text-slate-700">
-              <Link href="/spots" className="font-bold text-[#2E7D46] underline-offset-2 hover:underline">
+              <Link href="/spots" className="font-bold text-[#0B5A3C] underline-offset-2 hover:underline">
                 Check in at your spot
               </Link>{' '}
               so drivers can see you, or{' '}
-              <a href="#post-seat-form" className="font-bold text-[#2E7D46] underline-offset-2 hover:underline">
+              <a href="#post-seat-form" className="font-bold text-[#0B5A3C] underline-offset-2 hover:underline">
                 post a request
               </a>{' '}
               below.
@@ -291,7 +291,7 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
       </section>
 
       <section aria-labelledby="post-seat-heading" id="post-seat-form" className="rounded-lg border border-stone-200 bg-white p-5">
-        <h2 id="post-seat-heading" className="text-sm font-bold uppercase tracking-wide text-[#2E7D46]">
+        <h2 id="post-seat-heading" className="text-sm font-bold uppercase tracking-wide text-[#0B5A3C]">
           Post a seat
         </h2>
         <div className="mt-4">

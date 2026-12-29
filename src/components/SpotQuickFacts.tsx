@@ -13,8 +13,8 @@ export default function SpotQuickFacts({ location }: SpotQuickFactsProps) {
   const transit = transitLines(location.slug, location.publicTransportation)
 
   return (
-    <section className="rounded-lg border border-stone-200 bg-white p-4">
-      <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#2E7D46]">Quick facts</h2>
+    <section className="rounded-lg border border-stone-200 bg-white p-5">
+      <h2 className="h-display mb-4 text-xl text-[#17202A]">Quick facts</h2>
       <dl className="space-y-3 text-sm">
         <Fact icon={<MapPin aria-hidden className="h-4 w-4" />} label="Area" value={location.county} />
         <Fact icon={<Car aria-hidden className="h-4 w-4" />} label="Destination" value={location.destination} />
@@ -104,8 +104,8 @@ function FreshnessNote({ location }: { location: PublicLocation }) {
 function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) {
   return (
     <div>
-      <dt className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wide text-slate-600">
-        <span className="text-[#2E7D46]">{icon}</span>
+      <dt className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+        <span className="text-[#0B5A3C]">{icon}</span>
         {label}
       </dt>
       <dd className="mt-0.5 pl-6 text-[#17202A]">{value}</dd>
