@@ -7675,3 +7675,37 @@ The owner chose to clean up the old articles. The archive file is unchanged; the
 - **The "Leave a Reply" form is gone** from all 136 pages that ended with it, with the "Reply" link beside each comment. Its fields never worked here, so only the labels showed. Readers' comments stay.
 
 **Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-140 — Pickup pages get street maps, line positions and the old page's lost details. Issues #18, #26
+
+**Date:** 2026-12-29
+**Scope:** `src/lib/domain/{spot-maps,spot-old-page,spot-line-guide}.ts`, `src/components/{SpotMap,SpotLines,SpotQuickFacts,SpotDetailLayout,TextWithLinks}.tsx`, `public/spots/maps/`, `scripts/spot-maps/`, `tests/spot-maps.test.mjs`.
+
+### Decision
+
+The owner reported graphics and information still missing on the pickup pages. All 42 old pages were opened in a browser beside the new ones.
+
+- **A street map on 47 of 50 spots**, drawn from open map data (Overture Maps Foundation, OpenStreetMap contributors, credited under each map). They take the place of the Google aerials, which D-58 and D-136 keep out. They are SVG files of 5 to 37 KB, so no map service is called.
+- **Where each line stands.** At five lots the old page gave lines their own map points. The points are numbered on the map and in the list, with a directions link each. Rosslyn and the Pentagon number their pickup areas.
+- **Links again:** line names open that spot's page, and transit names, addresses and web addresses in the text are links.
+- **Old notes and dates:** every migrated page shows the date the old page was last updated.
+
+### Correction
+
+The directory places Montclair Northgate 2 km from the point on its old page. The old picture agrees with the old page, so the map and "Open in Maps" now use that point. The `locations` row is unchanged and still holds the wrong one.
+
+### No map
+
+- **Route 630:** its old point is now a highway ramp. The page says the interchange was rebuilt.
+- **Landmark Mall and Van Dorn St:** no exact point was published (D-31). Both keep their photographs.
+
+Springfield Town Center and the State Department are placed from the address and corner the old site named, and say so.
+
+### Not included
+
+- **Readers' comments** (90 on these pages): some give phone numbers and full names, and a few are spam. PENDING: the owner's choice.
+- **The State Department flyer**, for the reasons D-136 gave.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.

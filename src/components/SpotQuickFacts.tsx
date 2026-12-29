@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Bus, Car, Clock, Info, MapPin, ParkingCircle } from 'lucide-react'
+import TextWithLinks, { OUTBOUND_LINK } from '@/components/TextWithLinks'
 import type { SpotFactState } from '@/lib/domain/locations'
+import { transitLines } from '@/lib/domain/spot-old-page'
 import type { PublicLocation } from '@/lib/public-directory'
 
 interface SpotQuickFactsProps {
@@ -8,6 +10,8 @@ interface SpotQuickFactsProps {
 }
 
 export default function SpotQuickFacts({ location }: SpotQuickFactsProps) {
+  const transit = transitLines(location.slug, location.publicTransportation)
+
   return (
     <section className="rounded-lg border border-stone-200 bg-white p-4">
       <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#2E7D46]">Quick facts</h2>
@@ -20,13 +24,27 @@ export default function SpotQuickFacts({ location }: SpotQuickFactsProps) {
           value={location.peakHours || 'Peak commute windows'}
         />
         {location.parking && (
-          <Fact icon={<ParkingCircle aria-hidden className="h-4 w-4" />} label="Parking" value={location.parking} />
+          <Fact icon={<ParkingCircle aria-hidden className="h-4 w-4" />} label="Parking" value={<TextWithLinks text={location.parking} />} />
         )}
-        {location.publicTransportation && (
+        {transit.length > 0 && (
           <Fact
             icon={<Bus aria-hidden className="h-4 w-4" />}
             label="Public transportation"
-            value={location.publicTransportation.join(', ')}
+            value={
+              <ul>
+                {transit.map(({ label, url }) => (
+                  <li key={label}>
+                    {url ? (
+                      <a href={url} target="_blank" rel="noopener noreferrer" className={OUTBOUND_LINK}>
+                        {label}
+                      </a>
+                    ) : (
+                      label
+                    )}
+                  </li>
+                ))}
+              </ul>
+            }
           />
         )}
       </dl>
@@ -83,7 +101,7 @@ function FreshnessNote({ location }: { location: PublicLocation }) {
 // scored it `definition-list` + `dlitem`, both failing. The icon moved inside the
 // `dt` rather than sitting in a sibling span, which is also where it belongs: it
 // labels the term, not the pair.
-function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) {
   return (
     <div>
       <dt className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wide text-slate-600">

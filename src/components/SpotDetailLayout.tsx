@@ -5,12 +5,15 @@ import CommunityLinksCard from '@/components/CommunityLinksCard'
 import SpotCheckInCard from '@/components/SpotCheckInCard'
 import SpotLines from '@/components/SpotLines'
 import SpotLiveCounts from '@/components/SpotLiveCounts'
+import SpotMap from '@/components/SpotMap'
 import SpotPhoto from '@/components/SpotPhoto'
 import SpotQuickFacts from '@/components/SpotQuickFacts'
+import TextWithLinks from '@/components/TextWithLinks'
 import { getPrimaryFacebookUrlForSpot } from '@/lib/community-channels'
 import { isShownExternalLinkUrl } from '@/lib/domain/locations'
 import type { MemberPresence } from '@/lib/domain/fast-board'
 import type { PublicCountsAvailability, PublicSpotCounts } from '@/lib/domain/public-counts'
+import { hasSpotMap, spotPins } from '@/lib/domain/spot-maps'
 import type { PublicLocation } from '@/lib/public-directory'
 import type { CheckInOutcome, CheckOutOutcome } from '@/app/spots/actions'
 
@@ -47,13 +50,15 @@ export default function SpotDetailLayout({
   checkIn,
   checkOut,
 }: SpotDetailLayoutProps) {
-  // Four legacy-only spots publish no coordinates (Docs/DECISIONS.md D-31); a
-  // maps link built from `null,null` would land in the Gulf of Guinea, so those
-  // fall back to a name search.
-  const mapsUrl =
-    location.latitude !== null && location.longitude !== null
-      ? `https://google.com/maps/?q=${location.latitude},${location.longitude}`
-      : `https://google.com/maps/?q=${encodeURIComponent(`${location.name} ${location.county} VA`)}`
+  // Where one pin marks the spot it is the better point: Montclair Northgate's
+  // row is 2 km off (D-140). A lot with several lines keeps the row's own point.
+  // Two spots have neither (D-31), so those fall back to a name search.
+  const pins = spotPins(location.slug)
+  const { latitude, longitude } = location
+  const pin = pins.length !== 1 && latitude !== null && longitude !== null ? { latitude, longitude } : pins[0]
+  const mapsUrl = pin
+    ? `https://google.com/maps/?q=${pin.latitude},${pin.longitude}`
+    : `https://google.com/maps/?q=${encodeURIComponent(`${location.name} ${location.county} VA`)}`
   const communityUrl = getPrimaryFacebookUrlForSpot(location.routeSlug) || location.communityUrl
 
   return (
@@ -81,7 +86,9 @@ export default function SpotDetailLayout({
 
               <div className="p-5">
                 <h1 className="h-display max-w-3xl text-4xl text-[#17202A] md:text-5xl">{location.name}</h1>
-                <p className="mt-4 max-w-3xl text-lg leading-relaxed text-slate-700">{location.description}</p>
+                <p className="mt-4 max-w-3xl text-lg leading-relaxed text-slate-700">
+                  <TextWithLinks text={location.description} />
+                </p>
 
                 <div className="mt-5 flex flex-wrap gap-3">
                   <a
@@ -108,6 +115,8 @@ export default function SpotDetailLayout({
               </div>
             </section>
 
+            <SpotMap location={location} />
+
             <SpotQuickFacts location={location} />
 
             <SpotLines location={location} />
@@ -122,11 +131,7 @@ export default function SpotDetailLayout({
                 <InfoBlock title="Current status" value={location.isActive ? 'Active listing' : 'Currently inactive'} />
                 <InfoBlock
                   title="Map coordinates"
-                  value={
-                    location.latitude !== null && location.longitude !== null
-                      ? `${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`
-                      : 'Not published for this spot'
-                  }
+                  value={pin ? `${pin.latitude.toFixed(4)}, ${pin.longitude.toFixed(4)}` : 'Not published for this spot'}
                 />
               </div>
 
@@ -169,7 +174,9 @@ export default function SpotDetailLayout({
           </div>
 
           <aside className="space-y-4">
-            <SpotPhoto image={location.image} spotName={location.name} />
+            {(location.image || !hasSpotMap(location.slug)) && (
+              <SpotPhoto image={location.image} spotName={location.name} />
+            )}
             {location.moreImages?.map((image) => (
               <SpotPhoto key={image.src} image={image} spotName={location.name} />
             ))}
