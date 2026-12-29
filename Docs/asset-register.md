@@ -127,3 +127,7 @@ This corrects the appendix above: `Franconia-Springfield.jpg`, `Landmark-Mall.jp
 | `New-traffic-pattern-at-the-pentagon-starting-feb-26-2018.jpg`, `Changes-to-Slug-pickup-location-at-the-Pentagon-going-to-Stafford.png` | Pentagon slug station maps over aerial imagery | Maker not named |
 
 The rights record is the owner's statement of 2026-12-28, "all pictures are mine" (D-128), and the owner's choice to add these. Still held out: the 12 Google aerials, `Directions-from-Frontier-Garage-to-I-95-Express-Lanes.png` (a Google Maps screenshot; its steps are on the page as text) and the `21st-Street.jpg` flyer.
+
+## Pickup spot maps, 2026-12-29 (D-140)
+
+`public/spots/maps/*.svg` are our own drawings, made by `scripts/spot-maps/draw.py` from Overture Maps Foundation release 2026-12-16.0, which includes OpenStreetMap data (ODbL). The credit under each map is required. They stand in for the 12 Google aerials and the Frontier Garage screenshot.

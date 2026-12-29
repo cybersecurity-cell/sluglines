@@ -144,7 +144,7 @@ assert.match(detailLayout, /<SpotLines location=\{location\}/)
 assert.equal(/Known destinations/.test(detailLayout + spotLines), false, 'the merged list is gone')
 assert.match(spotLines, /From \{location\.name\}/)
 assert.match(spotLines, /Back to \{location\.name\}, from/)
-assert.match(spotLines, /last updated \{formatDate\(guide\.lastUpdated\)\}/, 'dated instructions show their date')
+assert.match(spotLines, /last updated \{formatDate\(updated\)\}/, 'dated instructions show their date')
 
 const legacyRoutes = JSON.parse(read('src/data/legacy-site-content.json')).routes
 for (const slug of SPOT_LINE_GUIDE_SLUGS) {

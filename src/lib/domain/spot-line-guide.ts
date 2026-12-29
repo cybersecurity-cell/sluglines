@@ -82,19 +82,24 @@ const GUIDES: Record<string, SpotLineGuide> = {
   rosslyn: {
     lastUpdated: '2020-02-01',
     areas: [
-      { name: 'North Kent Street', lines: ['Bobs (Old Keene Mill Rd)', 'Rolling Valley'] },
+      { name: 'North Kent Street', mapUrl: 'https://www.google.com/maps/dir/?api=1&destination=38.894944,-77.069333', lines: ['Bobs (Old Keene Mill Rd)', 'Rolling Valley'] },
       {
         name: 'Lee Highway service road',
+        mapUrl: 'https://www.google.com/maps/dir/?api=1&destination=38.898092,-77.071726',
         lines: ['Horner Rd', 'Potomac Mills [ Inactive ]', 'Old Hechingers [ Inactive ]', 'Stafford'],
       },
     ],
-    notes: ['Lee Highway service road peaks at 4:30 PM, North Kent Street at 4:45–5:15 PM.'],
+    notes: [
+      'Lee Highway service road peaks at 4:30 PM, North Kent Street at 4:45–5:15 PM.',
+      'Parking issues on N. Kent Street or on the service lanes: call 703-558-2222, or report them at https://police.arlingtonva.us/traffic-enforcement-request/',
+    ],
   },
   'lenfant-plaza': {
     lastUpdated: '2019-12-03',
     areas: [
       {
         name: '801 D St SW, on both sides of the GSA building entrance (I-95 lines)',
+        mapUrl: 'https://goo.gl/maps/Ws77JsyxJdU2',
         lines: [
           'Bobs (Old Keene Mill Rd)',
           'Rolling Valley',
@@ -109,6 +114,7 @@ const GUIDES: Record<string, SpotLineGuide> = {
       },
       {
         name: '679 D St SW, opposite the 5A Fairfax County bus stop (I-66 lines)',
+        mapUrl: 'https://goo.gl/5RtKVF',
         lines: ['Vienna Metro South KnR', 'Fairfax Govt', 'Stringfellow PnR', 'Herndon-Monroe PnR', 'Cushing Road'],
       },
     ],
@@ -188,6 +194,75 @@ const GUIDES: Record<string, SpotLineGuide> = {
           'Turn right onto the I-95 N Express Lanes ramp',
         ],
       },
+    ],
+  },
+  '14th-st-and-constitution-ave': {
+    lastUpdated: '2020-02-01',
+    notes: [
+      'Parking issues: text DC311 (32311). More at https://ouc.dc.gov/page/text-dc311-makes-311-easy. They are also very responsive on Twitter: https://twitter.com/311DCgov',
+    ],
+  },
+  '15th-st-and-new-york-ave': {
+    lastUpdated: '2019-12-03',
+    areas: [
+      { name: 'I-95 lines', lines: ['Horner Rd', 'Potomac Mills', 'Old Hechingers', 'Tacketts Mill', 'Telegraph Rd'] },
+      {
+        name: 'I-66 lines',
+        lines: ['Vienna Metro South KnR', 'Fairfax Govt', 'Stringfellow PnR', 'Herndon-Monroe PnR', 'Cushing Road'],
+      },
+    ],
+    notes: ['All I-66 riders share the same line. Check for destinations before getting in a car.'],
+  },
+  '19th-st-and-f-st': {
+    lastUpdated: '2019-12-03',
+    directions: [
+      {
+        title: 'Where the line forms',
+        places: [{ name: 'The George Washington University – Mitchell Hall', mapUrl: 'https://goo.gl/maps/pcxWsRbptiv' }],
+      },
+    ],
+  },
+  'bobs-old-keene-mill-rd': {
+    lastUpdated: '2021-05-15',
+    directions: [
+      {
+        title: 'History',
+        paragraphs: [
+          'Bob’s is one of the oldest slugging lots, believed to have run since 1975 to the Pentagon. It has easy access to the I-95/I-395 HOV lanes. The lot has gone by many names: Old Keene Mill, Springfield Plaza, Springfield Mall, Long John Silver’s and Chi Chi’s. There is a steady flow of drivers and riders, so it moves commuters quickly.',
+        ],
+      },
+    ],
+  },
+  'navy-yard': {
+    lastUpdated: '2020-03-17',
+    directions: [
+      { title: 'Where slugs line up', places: [{ name: '300 M Street SE, Washington DC 20003', mapUrl: 'http://goo.gl/uz95EL' }] },
+    ],
+  },
+  'potomac-mills': {
+    lastUpdated: '2019-12-03',
+    notes: ['The old picture marked the line on Potomac Mills Circle, beside the bus stop near the Costco gas station.'],
+  },
+  'route-123': {
+    lastUpdated: '2019-12-03',
+    notes: ['Rides are available from 6:00 AM to 9:40 AM. The peak is 6:20 AM to 8:15 AM.'],
+  },
+  'route-17': {
+    lastUpdated: '2019-12-03',
+    notes: ['The old picture marked the line at the lot’s entrance from Warrenton Rd.'],
+  },
+  'route-208': {
+    lastUpdated: '2019-12-03',
+    notes: ['The old picture marked the line at the north end of the lot.'],
+  },
+  'route-610-mine-rd': {
+    lastUpdated: '2019-12-03',
+    notes: ['The old picture marked the line at the entrance to the lot from Mine Rd.'],
+  },
+  'telegraph-rd': {
+    lastUpdated: '2019-12-03',
+    notes: [
+      'There are no separate afternoon lines for Telegraph Rd. Riders line up with Horner Rd, and some drivers drop riders at Telegraph Rd on request.',
     ],
   },
 }

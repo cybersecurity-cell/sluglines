@@ -285,7 +285,7 @@ const onDisk = fs.existsSync(spotsDir) ? fs.readdirSync(spotsDir) : []
 const claimed = new Set(pictures.map(({ image }) => path.basename(image.src)))
 
 assert.deepEqual(
-  onDisk.filter((name) => !claimed.has(name)),
+  onDisk.filter((name) => name !== 'maps' && !claimed.has(name)), // tests/spot-maps.test.mjs covers maps/
   [],
   'public/spots holds a file no spot references — an orphan nobody will notice going stale'
 )
