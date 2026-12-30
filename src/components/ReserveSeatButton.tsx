@@ -8,6 +8,8 @@ interface ReserveSeatButtonProps {
   expectedRevision: number
   /** True for the offer's own poster: `offer_reserve_seat` refuses this itself (42501). */
   disabled?: boolean
+  /** The id of the row's time, so a list of "Reserve" buttons can be told apart by ear. */
+  describedBy?: string
 }
 
 /**
@@ -30,7 +32,7 @@ interface ReserveSeatButtonProps {
  *   - anything else (`forbidden`, `invalid_argument`, `not_found`) — shown
  *     plainly, not retried.
  */
-export default function ReserveSeatButton({ offerId, expectedRevision, disabled }: ReserveSeatButtonProps) {
+export default function ReserveSeatButton({ offerId, expectedRevision, disabled, describedBy }: ReserveSeatButtonProps) {
   const router = useRouter()
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState<{ text: string; retryable: boolean } | null>(null)
@@ -58,7 +60,7 @@ export default function ReserveSeatButton({ offerId, expectedRevision, disabled 
         const kind = body?.error?.kind
 
         if (kind === 'conflict' || kind === 'illegal_state') {
-          setMessage({ text: 'This offer changed — the board is refreshing.', retryable: false })
+          setMessage({ text: 'This ride just changed. The board is refreshing.', retryable: false })
           setIdempotencyKey(null)
           router.refresh()
           return
@@ -71,7 +73,7 @@ export default function ReserveSeatButton({ offerId, expectedRevision, disabled 
       // What happens next, in one line (issue #140): the driver confirms the
       // ride before the window; the seat now shows under "Yours" above, with
       // a release control if plans change.
-      setMessage({ text: 'Reserved. The driver confirms before the window; your seat is listed under Yours.', retryable: false })
+      setMessage({ text: 'Reserved. The driver confirms before the window; your seat is at the top of this page.', retryable: false })
       setIdempotencyKey(null)
       router.refresh()
     } catch {
@@ -92,21 +94,22 @@ export default function ReserveSeatButton({ offerId, expectedRevision, disabled 
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="flex flex-col gap-2 sm:items-end">
       <button
         type="button"
         onClick={handleClick}
         disabled={disabled || pending}
+        aria-describedby={describedBy}
         title={disabled ? 'You cannot reserve a seat on your own offer' : undefined}
-        className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg bg-[#0B5A3C] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#084530] disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-display inline-flex min-h-[48px] items-center justify-center self-start whitespace-nowrap rounded-lg bg-[#0B5A3C] px-6 pt-1 text-lg text-white sm:self-auto transition-colors hover:bg-[#084530] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {pending ? 'Reserving...' : disabled ? 'Your offer' : 'Reserve'}
+        {pending ? 'Reserving…' : disabled ? 'Your offer' : 'Reserve'}
       </button>
 
       {message && (
         <p
           role={message.retryable ? 'alert' : 'status'}
-          className="max-w-[16rem] text-right text-xs font-semibold text-slate-700"
+          className="max-w-[18rem] text-base font-semibold leading-snug text-slate-700 sm:text-right"
         >
           {message.text}
           {/*

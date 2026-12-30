@@ -7767,3 +7767,35 @@ The owner asked for mockups of the remaining pages, then chose "Build all five p
 - **Shorter headlines on the cards**, as drawn in the mockup. A card says the article's real headline.
 
 **Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-143 — The signed-in pages get the new look, a Dashboard button and Sign out
+
+**Date:** 2026-12-30
+**Scope:** `src/app/{login,verify,onboarding,board,dashboard}/`, their forms in `src/components/`, `src/components/{SplitPage,FormParts,Navbar}`, `src/lib/domain/{board,corridor,session-cookie}.ts`. Follows D-141 and D-142.
+
+### Decision
+
+The owner saw mockups of these pages and chose "Build them, with Sign out" (2026-12-30).
+
+- **Sign in, Enter code and First sign-in** share one page: the form on white, a photograph beside it on a wide screen, a yellow strip in its place on a phone.
+- **Ride board** has one card for each direction, in the old site's morning red and afternoon blue. The member's own seats and rides are in a yellow card at the top. The post form is buttons, with the exact times behind "Change the times".
+- **Dashboard** opens on the member's check-in. Only lines with somebody on them are in the table; the others are a list by name. With no counts there is no table.
+- **Sign out** is at the foot of the dashboard. It ends the session in this browser only, and it removes the session cookies even when Supabase cannot be reached. It does not end a check-in.
+- **The header's "Sign in" becomes "Dashboard"** once a session cookie is in the browser. The browser reads the cookie's name, so the public pages stay static and ship no Supabase client. The name grants nothing: every page still asks Supabase who the visitor is.
+
+### Corrections made on the way
+
+- "Leaving in 20 min" counted from when the page was opened. It now counts from the press.
+- A retry of "Post my ride" sends the same attempt again. It used to send the old key with whatever the form said by then.
+- First sign-in offered the placeholder `member-1a2b3c4d` as the name. Keeping it brought the member back to that page at every sign-in, so the field now starts empty.
+- The board told a poster to "confirm the ride from the reservation". No page has a control for that, so the sentence is gone. The control itself is still missing.
+
+### Rejected
+
+- **Asking Supabase for the header's label.** It would make every public page dynamic or put a 62 kB client on it (D-46).
+- **Signing out of every device.** Someone leaving a borrowed computer would lose their own phone's session too.
+- **A colour each for riders and drivers in the dashboard table.** Red and blue now mean morning and afternoon.
+
+**Status:** DONE in code. The signed-in pages were seen in a browser against a local stand-in for Supabase, never a real account. PENDING: a signed-in look at the live pages after merge, which needs phone sign-in working (#52).

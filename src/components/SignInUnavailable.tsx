@@ -9,7 +9,7 @@
  */
 export default function SignInUnavailable() {
   return (
-    <div role="status" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+    <div role="status" className="rounded-lg border border-red-200 bg-red-50 p-4 text-lg leading-snug text-red-900">
       <p className="font-bold">Sign-in isn&apos;t available right now.</p>
       <p className="mt-1">We can&apos;t text verification codes at the moment. Please check back later.</p>
     </div>

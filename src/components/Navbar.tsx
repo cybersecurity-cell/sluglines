@@ -3,14 +3,26 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import clsx from 'clsx'
 import SiteLogo from '@/components/SiteLogo'
+import { hasSessionCookie } from '@/lib/domain/session-cookie'
 import { MORE_NAV, PRIMARY_NAV } from '@/lib/site-content'
+
+const SIGN_IN = { href: '/login', label: 'Sign in' }
+const DASHBOARD = { href: '/dashboard', label: 'Dashboard' }
+
+const noSubscription = () => () => {}
 
 export default function Navbar() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
+  // The cookie is read in the browser, so the public pages stay static and ship
+  // no Supabase client. React reads it again on every render, and signing in or
+  // out always changes `pathname`, so nothing has to be subscribed to. It only
+  // picks a label: /dashboard makes its own check (D-143).
+  const signedIn = useSyncExternalStore(noSubscription, () => hasSessionCookie(document.cookie), () => false)
+  const account = signedIn ? DASHBOARD : SIGN_IN
 
   useEffect(() => {
     if (!menuOpen) return
@@ -29,7 +41,7 @@ export default function Navbar() {
   const current = 'border-[#FF8C00]'
   const idle = 'border-transparent hover:border-white/50'
   const sheetItem = 'flex min-h-[44px] items-center border-l-4 pl-3 text-base font-semibold text-white'
-  const signIn =
+  const accountLink =
     'h-display inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-white px-5 pt-0.5 text-sm text-white hover:bg-white hover:text-black'
 
   return (
@@ -50,8 +62,8 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link href="/login" aria-current={isActive('/login') ? 'page' : undefined} className={signIn}>
-            Sign in
+          <Link href={account.href} aria-current={isActive(account.href) ? 'page' : undefined} className={accountLink}>
+            {account.label}
           </Link>
         </div>
 
@@ -85,8 +97,13 @@ export default function Navbar() {
               ))}
             </ul>
           ))}
-          <Link href="/login" onClick={() => setMenuOpen(false)} className={clsx(signIn, 'mt-4 w-full')}>
-            Sign in
+          <Link
+            href={account.href}
+            onClick={() => setMenuOpen(false)}
+            aria-current={isActive(account.href) ? 'page' : undefined}
+            className={clsx(accountLink, 'mt-4 w-full')}
+          >
+            {account.label}
           </Link>
         </div>
       )}

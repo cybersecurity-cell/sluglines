@@ -1,8 +1,8 @@
 import { completeOnboarding } from '@/app/onboarding/actions'
+import { ALERT, FIELD, FIELD_HINT, FIELD_LABEL, SUBMIT } from '@/components/FormParts'
 import type { HomeSpotOption } from '@/lib/onboarding'
 
 interface OnboardingFormProps {
-  currentDisplayName: string
   currentLocationId: string | null
   homeSpots: HomeSpotOption[]
   failed: boolean
@@ -16,6 +16,10 @@ interface OnboardingFormProps {
  * Action, so this page ships no Supabase client to the browser (see
  * `onboarding/actions.ts`).
  *
+ * The name starts empty: the only name a member can have here is the
+ * placeholder `member-1a2b3c4d`, and keeping that would bring them back to this
+ * page at every sign-in (D-143).
+ *
  * The home-spot field is entirely absent, not merely empty, when
  * `homeSpots` is `[]` — grouped by corridor and direction, the same
  * structure the fast board reads. See `lib/onboarding.ts` for why an empty
@@ -23,7 +27,6 @@ interface OnboardingFormProps {
  * than an error, and why the field is optional either way.
  */
 export default function OnboardingForm({
-  currentDisplayName,
   currentLocationId,
   homeSpots,
   failed,
@@ -35,16 +38,18 @@ export default function OnboardingForm({
     <form action={completeOnboarding} className="space-y-6">
       {next && <input type="hidden" name="next" value={next} />}
       {failed && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900">
+        <p role="alert" className={ALERT}>
           That did not save. Check the name below and try again.
         </p>
       )}
 
       <div>
-        <label htmlFor="display_name" className="block text-sm font-bold text-[#17202A]">
-          Display name
+        <label htmlFor="display_name" className={FIELD_LABEL}>
+          Your name
         </label>
-        <p className="mt-1 text-sm text-slate-700">Shown to other members you ride with. 1-40 characters.</p>
+        <p id="display-name-hint" className={FIELD_HINT}>
+          What other members see when you share a ride. Up to 40 characters.
+        </p>
         <input
           id="display_name"
           name="display_name"
@@ -52,24 +57,26 @@ export default function OnboardingForm({
           required
           minLength={1}
           maxLength={40}
-          defaultValue={currentDisplayName}
-          className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
+          autoComplete="nickname"
+          aria-describedby="display-name-hint"
+          className={`${FIELD} mt-3 h-14 text-xl`}
         />
       </div>
 
       {groups.length > 0 && (
         <div>
-          <label htmlFor="location_id" className="block text-sm font-bold text-[#17202A]">
-            Home spot
+          <label htmlFor="location_id" className={FIELD_LABEL}>
+            Your usual spot
           </label>
-          <p className="mt-1 text-sm text-slate-700">
-            Optional. Sets your default line on the board. Only active spots are listed.
+          <p id="location-hint" className={FIELD_HINT}>
+            Optional. You can leave this for later.
           </p>
           <select
             id="location_id"
             name="location_id"
             defaultValue={currentLocationId ?? ''}
-            className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#0B5A3C] focus:outline-none focus:ring-2 focus:ring-[#0B5A3C]"
+            aria-describedby="location-hint"
+            className={`${FIELD} mt-3 h-14 text-xl`}
           >
             <option value="">Not now</option>
             {groups.map((group) => (
@@ -85,11 +92,8 @@ export default function OnboardingForm({
         </div>
       )}
 
-      <button
-        type="submit"
-        className="min-h-[44px] w-full rounded-lg bg-[#0B5A3C] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#084530]"
-      >
-        Continue
+      <button type="submit" className={SUBMIT}>
+        Finish
       </button>
     </form>
   )

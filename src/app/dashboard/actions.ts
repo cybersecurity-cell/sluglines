@@ -1,7 +1,9 @@
 'use server'
 
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { PRESENCE_CLEAR_FUNCTION } from '@/lib/domain/fast-board'
+import { isSessionCookie } from '@/lib/domain/session-cookie'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -51,4 +53,28 @@ export async function clearPresence() {
   // The route is `force-dynamic`, so the redirect alone re-reads presence and
   // the board together; it also drops a stale `?checkout=failed` from the URL.
   redirect(failed ? '/dashboard?checkout=failed' : '/dashboard')
+}
+
+/**
+ * Sign out of this browser (D-143). `local` ends this one session: a member
+ * signing out on a borrowed computer stays signed in on their own phone.
+ *
+ * The cookies are then removed whatever Supabase answered. auth-js keeps them
+ * when its call fails, and someone who presses Sign out on a shared machine must
+ * not be left signed in there because the network dropped. Signing out does not
+ * check anyone out: a check-in ends by itself or with its own button.
+ */
+export async function signOut() {
+  try {
+    await (await createClient()).auth.signOut({ scope: 'local' })
+  } catch {
+    // Unreachable, or not configured. The cookies below are what matters here.
+  }
+
+  const cookieStore = await cookies()
+  for (const { name } of cookieStore.getAll()) {
+    if (isSessionCookie(name)) cookieStore.delete(name)
+  }
+
+  redirect('/')
 }

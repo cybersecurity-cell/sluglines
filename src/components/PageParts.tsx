@@ -8,6 +8,7 @@ const BUTTON = 'h-display inline-flex min-h-[52px] items-center justify-center r
 export const YELLOW_BUTTON = `${BUTTON} bg-[#F7D417] text-[#17202A] hover:bg-[#FFE34D]`
 export const GREEN_BUTTON = `${BUTTON} bg-[#0B5A3C] text-white hover:bg-[#084530]`
 export const OUTLINE_BUTTON = `${BUTTON} border-2 border-[#0B5A3C] bg-white text-[#0B5A3C] hover:bg-[#EAF2ED]`
+export const WHITE_OUTLINE_BUTTON = `${BUTTON} border-2 border-white text-white hover:bg-white hover:text-[#0B5A3C]`
 export const TEXT_LINK = 'font-bold text-[#0B5A3C] underline underline-offset-4 hover:text-[#084530]'
 
 export interface Picture {
