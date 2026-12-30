@@ -106,9 +106,11 @@ for (const relativePath of namedPaths) {
   )
 }
 
-// --- /app: preserved, and says so ------------------------------------------------
+// --- /app says the apps are gone; its archived copy says when it was written ------
 const appPage = read('src/app/app/page.tsx')
-assert.match(appPage, /notice="This page is preserved from the 2018 Sluglines site\. The iOS and Android apps it describes are no longer maintained or available\./, '/app carries a present-tense qualifier')
+assert.match(appPage, /The app has retired\./, '/app opens by saying so')
+assert.match(appPage, /description: DESCRIPTION/, 'and search results do not offer a download')
+assert.match(read('src/app/[...legacyPath]/page.tsx'), /'\/mobile-app\/' \? APP_NOTICE/, 'the archived copy carries a present-tense qualifier')
 const legacyPage = read('src/components/LegacyContentPage.tsx')
 assert.match(legacyPage, /notice\?: string/, 'LegacyContentPage accepts a notice')
 assert.match(legacyPage, /role="note"/, 'and renders it as a note above the preserved body')

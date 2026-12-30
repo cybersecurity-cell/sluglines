@@ -33,7 +33,7 @@ test('the phone menu reaches every page and closes with Escape', async ({ page, 
   await expect(menu).toHaveCount(0)
 })
 
-for (const route of ['/', '/slugging-rules-and-etiquette', '/spots/Rolling-Valley', '/spots/Horner-Rd', '/spots/Landmark-Mall']) {
+for (const route of ['/', '/slugging-rules-and-etiquette', '/spots/Rolling-Valley', '/spots/Horner-Rd', '/spots/Landmark-Mall', '/about-slugging', '/about-us', '/blog', '/blog/2018', '/news', '/app', '/lostfound']) {
   test(`${route} loads its pictures and does not scroll sideways`, async ({ page }) => {
     await page.goto(route, { waitUntil: 'networkidle' })
     for (const image of await page.locator('img:visible').all()) {
@@ -45,3 +45,11 @@ for (const route of ['/', '/slugging-rules-and-etiquette', '/spots/Rolling-Valle
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   })
 }
+
+test('the blog opens one year at a time, and other years are a 404', async ({ page, request }) => {
+  await page.goto('/blog')
+  await page.getByRole('navigation', { name: 'Blog by year' }).getByRole('link', { name: '2018' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Blog, 2018')
+  await expect(page.getByRole('link', { name: /How commuters lookout for each other/i })).toBeVisible()
+  expect((await request.get('/blog/2017')).status()).toBe(404)
+})

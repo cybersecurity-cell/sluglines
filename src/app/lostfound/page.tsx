@@ -1,24 +1,63 @@
 import Link from 'next/link'
-import { PackageSearch } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Photo, PhotoHero, Section, TEXT_LINK, YELLOW_BUTTON } from '@/components/PageParts'
 
 export const metadata = {
   title: 'Lost & Found - Sluglines',
   description:
-    'The Sluglines Lost & Found board for items left in a slug line carpool. The schema is live; there is no board to read or post to yet.',
+    'Left something in a slug line carpool, or found something in your car? How to get it back to its owner.',
 }
+
+const FACEBOOK = 'https://facebook.com/sluglines'
+
+const KEYS = {
+  src: '/images/design/lost-keys.jpg',
+  alt: 'A set of house and car keys left behind in a slug line car',
+  width: 1400,
+  height: 1050,
+}
+
+const SHELTER = {
+  src: '/images/design/gainesville-slug-shelter.jpg',
+  alt: 'Covered slug pickup shelters at a commuter lot',
+  width: 1024,
+  height: 768,
+}
+
+const FACEBOOK_LINK = (
+  <a href={FACEBOOK} className={TEXT_LINK}>
+    Sluglines Facebook page
+  </a>
+)
+
+const LOST_STEPS = [
+  <>Post on the {FACEBOOK_LINK}.</>,
+  <>
+    Post in your line’s own group too. The link is on{' '}
+    <Link href="/spots" className={TEXT_LINK}>
+      your pickup spot page
+    </Link>
+    .
+  </>,
+  'Say which line you took, the day and time, and what kind of car it was.',
+  'Keep one detail to yourself, so you can check that the finder has the right item.',
+]
+
+const FOUND_STEPS = [
+  'Check the back seat and the floor after each ride.',
+  <>Post on the {FACEBOOK_LINK} with the line, the day and the time.</>,
+  'Leave out one detail and ask the owner to describe it.',
+  'Leave a note at the lot where you picked the rider up.',
+]
 
 /**
  * `/lostfound` — the landing target of the legacy forum 301s.
  *
- * M5 owns this board (rev. 5.3 §8 M5). The schema and write path
+ * M5 owns the board (rev. 5.3 §8 M5). Its schema and write path
  * (`0016_lostfound_schema.sql`, `0017_lostfound_functions.sql`) are both
- * `APPLIED: production` — the report -> claim -> reunite lifecycle exists and
- * works — but no UI reads or writes it yet. This page is the **M1 half only**:
- * the route has to resolve, because the §8 M1 redirect policy sends `/forum/`
- * and every legacy Lost & Found URL here, and a 301 into a 404 loses exactly
- * the traffic §3.1 decided to keep. It states what is actually live (schema,
- * functions) and what is not (a board a visitor can read or post to); it does
- * not promise a board this page cannot show.
+ * `APPLIED: production`, but no UI reads or writes them, so the last section
+ * says that nobody can post here yet. Until then the page gives the two things
+ * that do work: the Facebook page and the line's own group.
  *
  * L&F was the last legacy board in use: 116 topics, the newest five months old
  * on 2026-12-28. None of it is migrated into the new schema.
@@ -26,46 +65,78 @@ export const metadata = {
 export default function LostFoundPage() {
   return (
     <div className="bg-white text-[#17202A]">
-      <section className="border-b border-stone-200 bg-[#FAFAF8]">
-        <div className="mx-auto max-w-3xl px-4 py-12">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#0B5A3C]">Lost &amp; Found</p>
-          <h1 className="h-display text-4xl text-[#17202A] md:text-5xl">
-            Left something in a slug line carpool?
-          </h1>
-          <p className="mt-4 text-lg leading-8 text-slate-700">
-            The Lost &amp; Found board is the one part of the old Sluglines forum that carries over. The database
-            behind it is live — reporting, claiming, and reuniting items are all built — but there is no page here
-            yet to read a listing or file one. When there is, anyone will be able to read it without an account, and
-            reporting or claiming an item will need one.
-          </p>
+      <PhotoHero
+        title="Lost and found"
+        text="Left something in a carpool, or found something in your car? Here is how to get it back to its owner."
+        picture={KEYS}
+        position="object-center"
+      >
+        <a href={FACEBOOK} className={YELLOW_BUTTON}>
+          Post on Facebook
+        </a>
+      </PhotoHero>
 
-          <div className="mt-6 rounded-lg border border-stone-200 bg-white p-5">
-            <h2 className="h-display flex items-center gap-2 text-lg text-[#17202A]">
-              <PackageSearch aria-hidden className="h-5 w-5 text-[#0B5A3C]" />
-              What happened to the old board
-            </h2>
-            <p className="mt-2 text-slate-700">
-              This site replaces the old Sluglines forum, and its topics are not carried over. Every old Lost &amp;
-              Found link opens this page.
+      <Section pale>
+        <h2 className="h-display text-3xl md:text-4xl">What to do now</h2>
+        <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:gap-8">
+          <StepCard title="I lost something" color="bg-[#0B5A3C]" steps={LOST_STEPS} />
+          <StepCard title="I found something" color="bg-[#2C5282]" steps={FOUND_STEPS} />
+        </div>
+      </Section>
+
+      <Section>
+        <div className="grid items-center gap-7 lg:grid-cols-2 lg:gap-16">
+          <Photo
+            picture={SHELTER}
+            sizes="(min-width: 1152px) 530px, (min-width: 1024px) 50vw, 100vw"
+            className="h-56 w-full rounded-lg object-cover lg:h-80"
+          />
+          <div>
+            <h2 className="h-display text-3xl md:text-4xl">Keys on the back seat</h2>
+            <p className="mt-4 text-lg">
+              In 2018 a driver’s children spotted a set of keys on the back seat. She sent us a message, we shared it,
+              and she left a note at the lot where she had picked the rider up.
             </p>
-          </div>
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/spots"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#0B5A3C] px-4 py-3 text-sm font-bold text-white hover:bg-[#084530]"
+              href="/how-commuters-lookout-for-each-other"
+              className={`mt-3 inline-flex min-h-[44px] items-center text-lg ${TEXT_LINK}`}
             >
-              Browse slug pickup locations
-            </Link>
-            <Link
-              href="/how-it-works"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-stone-300 px-4 py-3 text-sm font-bold text-[#17202A] hover:bg-stone-100"
-            >
-              How slugging works
+              Read the story
             </Link>
           </div>
         </div>
+      </Section>
+
+      <section className="bg-[#F7D417]">
+        <div className="mx-auto max-w-6xl px-4 py-10 md:py-12">
+          <h2 className="h-display text-3xl md:text-4xl">The board on this site</h2>
+          <p className="mt-3 max-w-3xl text-lg">
+            You cannot post here yet. The old forum has closed and its topics were not moved. When the new board opens,
+            anyone will be able to read it, and you will sign in to report or claim an item.
+          </p>
+        </div>
       </section>
+    </div>
+  )
+}
+
+function StepCard({ title, color, steps }: { title: string; color: string; steps: ReactNode[] }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+      <h3 className={`h-display px-5 pb-3 pt-4 text-2xl text-white md:px-7 md:pt-5 md:text-3xl ${color}`}>{title}</h3>
+      <ol className="divide-y divide-stone-200 px-5 py-2 md:px-7">
+        {steps.map((step, index) => (
+          <li key={index} className="flex items-center gap-4 py-4 text-lg">
+            <span
+              aria-hidden
+              className="h-display flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F7D417] pt-1 text-2xl"
+            >
+              {index + 1}
+            </span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }

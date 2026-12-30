@@ -58,7 +58,7 @@ function runtimeGraph(entry) {
 // The pages that ARE the archive, built once and served as files. Everything else
 // is checked, so a new route is covered without anyone remembering to add it.
 const ARCHIVE_FILES = ['src/app/feed/route.ts', 'src/app/search/articles.json/route.ts']
-const ARCHIVE_PAGES = ['[...legacyPath]', 'about-slugging', 'about-us', 'app', 'blog', 'news'].map(
+const ARCHIVE_PAGES = ['[...legacyPath]', 'about-slugging', 'about-us', 'app', 'blog', 'blog/[year]', 'news', 'news/[year]'].map(
   (route) => `src/app/${route}/page.tsx`
 ).concat('src/app/search/page.tsx', ARCHIVE_FILES)
 

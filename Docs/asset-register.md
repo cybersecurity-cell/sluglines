@@ -145,3 +145,17 @@ The rights record is the owner's statement of 2026-12-28, "all pictures are mine
 | `slugging-etiquette-sign*.png`, `no-*.png` | The Sluglines sign, with the bar on the Photos picture corrected |
 
 `public/images/sluglines-logo.svg` is traced from the wordmark on that sign.
+
+## Pictures for the remaining pages, 2026-12-30 (D-142)
+
+More files in `public/images/design/`, resized from the old site's uploads. The rights record is the same as for D-141.
+
+| File | Note |
+|---|---|
+| `gainesville-pentagon-slugs-sign.jpg`, `gainesville-slug-shelter.jpg` | A commuter lot, no people close enough to recognize |
+| `pentagon-slug-lane-sign.jpg`, `14th-and-new-york-slug-sign.jpg` | Pickup signs |
+| `rosslyn-slug-signs.jpg` | One person, whose face is already blurred in the original |
+| `lost-keys.jpg` | The keys in the 2018 article |
+| `slug-line-map-2020.jpg` | Sluglines' own map, cropped to the lines. The page links to the full one |
+
+The blog and news lists also show the first picture of each article, from the file the article already uses.

@@ -163,7 +163,8 @@ export function classifyLegacyPath(pathname: string): LegacyDisposition {
   // canonical path rather than a 410. The indexes stay — they are real pages in
   // this app. See D-32 for the part of §8's `/blog/**`, `/news/**` rule that is
   // deliberately not applied yet.
-  if ((first === 'blog' || first === 'news') && segments.length > 1) {
+  // A bare year is this app's own page, `/blog/2018` (D-142).
+  if ((first === 'blog' || first === 'news') && segments.length > 1 && !/^\d{4}$/.test(segments[1])) {
     return {
       kind: 'redirect',
       status: MOVED_PERMANENTLY,

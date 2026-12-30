@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('a search from the blog finds an article by a word in its text', async ({ page }) => {
   await page.goto('/blog')
-  await page.getByRole('main').getByRole('searchbox', { name: 'Search articles' }).fill('catalytic')
+  await page.getByRole('main').getByRole('searchbox', { name: 'Search every article' }).fill('catalytic')
   await page.getByRole('main').getByRole('button', { name: 'Search' }).click()
 
   await expect(page).toHaveURL(/\/search\?q=catalytic$/)
