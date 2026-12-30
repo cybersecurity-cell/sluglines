@@ -52,6 +52,10 @@ const REDESIGNED = [
   'src/components/CommunityLinksCard.tsx',
   'src/components/LegacyContentPage.tsx',
   'src/components/PostIndexPage.tsx',
+  'src/components/PageParts.tsx',
+  'src/app/about-slugging/page.tsx',
+  'src/app/about-us/page.tsx',
+  'src/app/app/page.tsx',
   'src/app/search/page.tsx',
   'src/components/ArticleSearch.tsx',
   'src/components/ArticleSearchBox.tsx',
@@ -137,6 +141,10 @@ for (const file of [
   'src/components/CommunityLinksCard.tsx',
   'src/components/LegacyContentPage.tsx',
   'src/components/PostIndexPage.tsx',
+  'src/components/PageParts.tsx',
+  'src/app/about-slugging/page.tsx',
+  'src/app/about-us/page.tsx',
+  'src/app/app/page.tsx',
   'src/app/error.tsx',
 ]) {
   assert.match(source[file], /#17202A/, `${file}: missing the §10 ink`)

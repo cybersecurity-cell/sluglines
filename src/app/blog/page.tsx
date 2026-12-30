@@ -6,12 +6,5 @@ export const metadata = {
 }
 
 export default function BlogPage() {
-  return (
-    <PostIndexPage
-      eyebrow="Sluglines blog"
-      title="Slugging updates and commuter stories"
-      description="Browse the migrated Sluglines archive in a cleaner format, with updates about slug lines, commuting, Metro disruptions, parking, and HOV changes."
-      topic="blog"
-    />
-  )
+  return <PostIndexPage topic="blog" />
 }

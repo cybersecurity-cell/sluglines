@@ -16,7 +16,7 @@ Slugging is casual carpooling: at designated lots on I-95, I-395 and I-66, drive
 
 ## What is not here (yet)
 
-- No mobile app. The `/app` page is preserved from the 2018 site with a note saying so.
+- No mobile app. `/app` says the old ones have retired and where each of their jobs is done now.
 - No live updates. Counts are fresh on page load, and `/board` re-renders itself on a 30-second poll while its tab is visible — a hidden tab stops polling. There is no Supabase Realtime subscription anywhere in this code, and no page pushes anything to the browser.
 - No SMS provider wired in, so sign-in cannot yet send a code in production (issue #52).
 - Every migration after `0035` is written and not applied to production (D-121). See `supabase/migrations/README.md` for what "applied" means here and who may do it. Each file's own `APPLIED:` header is the record that sentence summarises.
@@ -43,7 +43,7 @@ Open work lives in [GitHub Issues](https://github.com/cybersecurity-cell/sluglin
 | `/spots/[slug]` | One spot: counts, directions, parking, the lines it runs, and the check-in control | Public; the check-in itself needs a session |
 | `/how-it-works`, `/slugging-rules`, `/about-slugging`, `/about-us` | Etiquette, rules and the community's own copy | Public |
 | `/blog`, `/news`, `/app`, `/[...legacyPath]` | The WordPress archive, at its original URLs or redirected | Public |
-| `/lostfound` | Where the legacy forum's Lost & Found URLs land. The schema and its functions are live; no board reads or writes them yet, and the page says so | Public |
+| `/lostfound` | Where the legacy forum's Lost & Found URLs land. The schema and its functions are live; no board reads or writes them yet, and the page says so and points to Facebook | Public |
 | `/login` → `/verify` → `/onboarding` | Phone-code sign-in, one step each: number, code, then display name and home spot. `?next=` is carried through all three, onboarding runs once, and the default landing is `/dashboard` | Signed-out |
 | `/dashboard` | The member's own screen: every active line with its counts, busiest first, plus their check-in and a one-tap checkout | Signed-in; a signed-out visitor is redirected to `/login` |
 | `/board` | Coordination for the one pilot corridor: post a seat, reserve one, cancel an offer, release a seat | Signed-in; a signed-out visitor gets a sign-in prompt in place, not a redirect |

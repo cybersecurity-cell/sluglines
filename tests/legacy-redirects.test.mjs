@@ -112,6 +112,9 @@ assert.equal(classifyLegacyPath('/news/extended-slugging-hours/').target, '/exte
 // The indexes themselves are real pages here (tests/public-route-files.test.mjs).
 assert.equal(classifyLegacyPath('/blog/').kind, 'render')
 assert.equal(classifyLegacyPath('/news/').kind, 'render')
+// So are their year pages (D-142).
+assert.equal(classifyLegacyPath('/blog/2018').kind, 'render')
+assert.equal(classifyLegacyPath('/news/2013').kind, 'render')
 
 // Every alias target must be a path this app actually answers, or the 301 lands
 // on a 404 — which is worse than the duplicate content it removes. The test for

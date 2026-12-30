@@ -3,7 +3,7 @@ import { LEGACY_SITE_INVENTORY, PLUGIN_CODE, getLegacyDescription, type LegacyRo
 export function getRecentLegacyPosts(limit = 24): LegacyRoute[] {
   return LEGACY_SITE_INVENTORY.routes
     .filter((route) => route.kind === 'post')
-    .sort((left, right) => getPostTime(right) - getPostTime(left))
+    .sort((left, right) => publishedAt(right).getTime() - publishedAt(left).getTime())
     .slice(0, limit)
 }
 
@@ -77,24 +77,13 @@ export function summarizeLegacyPost(post: LegacyRoute, maxLength = 180) {
   return `${summary.slice(0, maxLength).replace(/\s+\S*$/, '')}...`
 }
 
+/** The day the post came out, not the day it was last edited. */
 export function formatLegacyPostDate(post: LegacyRoute) {
-  if (!post.modified) {
-    return 'Sluglines archive'
-  }
-
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date(post.modified))
+  return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(publishedAt(post))
 }
 
 /** `modified` is the last edit; the day a post came out is printed in its body. */
 export function publishedAt(post: LegacyRoute): Date {
   const printed = /<div>([A-Z][a-z]+ \d{1,2}, \d{4})<\/div>/.exec(post.contentHtml)?.[1]
   return new Date(printed ? `${printed} 12:00 UTC` : `${post.modified}Z`)
-}
-
-function getPostTime(post: LegacyRoute) {
-  return post.modified ? new Date(post.modified).getTime() : 0
 }

@@ -1,5 +1,7 @@
 import { strict as assert } from 'node:assert'
+import fs from 'node:fs'
 import {
+  formatLegacyPostDate,
   getLegacyPostHref,
   getRecentLegacyPosts,
   getRelatedLegacyPosts,
@@ -7,6 +9,7 @@ import {
 } from '../src/lib/legacy-posts.ts'
 import { LEGACY_SITE_INVENTORY, buildLegacyMetadata, getLegacyHeadline, getLegacyPageByPath } from '../src/lib/legacy-content.ts'
 import { feedPosts, renderFeed } from '../src/lib/legacy-feed.ts'
+import { articlePicture } from '../src/lib/legacy-pictures.ts'
 import { renderLegacyContentHtml } from '../src/lib/legacy-render.ts'
 
 const recentPosts = getRecentLegacyPosts()
@@ -85,3 +88,15 @@ for (const post of posts) {
 }
 // A card opens with the article, not with its title, breadcrumb and byline again.
 assert.match(summarizeLegacyPost(getLegacyPageByPath('/new-slug-pickup-location-at-rosslyn-starting-monday-april-26-2021/')), /^The Rosslyn slug pickup/)
+
+// --- the lists show each article's own picture and the day it came out (D-142) --
+
+const pictures = posts.map(articlePicture).filter(Boolean)
+assert.ok(pictures.length >= 71, `${pictures.length} articles have a picture`)
+for (const { src } of pictures) assert.ok(fs.existsSync(`public${decodeURIComponent(src)}`), `${src} is not in the repo`)
+assert.equal(articlePicture(getLegacyPageByPath('/expansion-of-i-66/')), null, 'an article without one gets the road sign')
+assert.equal(
+  formatLegacyPostDate(posts.find((post) => post.path.startsWith('/sluglines-during-the-national-emergency'))),
+  'March 15, 2020',
+  'not August 8, the day it was last edited'
+)

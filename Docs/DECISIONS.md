@@ -7739,3 +7739,31 @@ The owner called the new site messy, squeezed and badly set, with the old graphi
 **Keeping the wordmark on a white header.** The white letters disappear.
 
 **Status:** DONE in code. The owner confirmed on 2026-12-29 that the two photographs with recognizable people (`driver-calling-destination.jpg`, `carpool-ride.jpg`) may be used. PENDING: a look at the live pages after merge.
+
+---
+
+## D-142 — The remaining pages get the new look: About slugging, About us, Blog, News, App, Lost and found
+
+**Date:** 2026-12-30
+**Scope:** `src/app/{about-slugging,about-us,app,lostfound}/page.tsx`, `src/app/{blog,news}/`, `src/app/[...legacyPath]/page.tsx`, `src/components/{PostIndexPage,PageParts}.tsx`, `src/lib/{legacy-posts,legacy-pictures,legacy-redirects}.ts`, `public/images/design/`. Follows D-141.
+
+### Decision
+
+The owner asked for mockups of the remaining pages, then chose "Build all five pages" (2026-12-30).
+
+- **About slugging, About us and App** are now written pages with photographs, and no longer print the archived text. The owner saw the new wording in the mockups. `legacy-site-content.json` is unchanged, and the pages keep their archived titles and addresses.
+- **App** says the apps have retired and where each of their jobs is done now. Its search description no longer offers a download. `/mobile-app`, the archived copy, keeps the old text and now carries the note `/app` had.
+- **Blog** shows each article's own picture, which the list never did. An article without one gets a road sign with its month. Each year has its own page, such as `/blog/2018`, built once. The rule that sends `/blog/<article>` to the article skips four-digit years.
+- **News** shares the blog's layout, so it changes too.
+- **Lost and found** says what to do today: the Facebook page and the line's own group. It still says that nobody can post on this site yet (M5).
+
+### Corrections made on the way
+
+- Lists printed the day an article was last edited. They now print and sort by the day it came out, on the home page too.
+
+### Rejected
+
+- **Loading older articles with a button.** It needs a script and leaves those articles without an address.
+- **Shorter headlines on the cards**, as drawn in the mockup. A card says the article's real headline.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
