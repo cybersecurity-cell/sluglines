@@ -22,7 +22,7 @@ import { test, expect } from '@playwright/test'
  * out" is ever decided. `tests/e2e/console.spec.ts` already tolerates the same
  * root cause (its `IGNORED` list names `supabaseUrl is required` explicitly).
  * A real deployment with credentials configured would show "Sign in to see
- * the board" here instead — that branch is exercised without a browser, in
+ * the ride board" here instead — that branch is exercised without a browser, in
  * `tests/corridor-board.test.mjs`'s IO-layer assertions and by inspection of
  * `getCorridorBoardOffers()`'s auth-first control flow. What this test can
  * assert in *either* environment, and does, is the property that actually
@@ -53,6 +53,6 @@ test('the board shows no offer data signed out', async ({ page }) => {
   // form, no reserve control, whichever of the two honest branches rendered.
   // Scoped to these two controls rather than every `<form>` on the page —
   // `layout.tsx` ships an unrelated footer search form on every route.
-  await expect(page.getByLabel('Direction')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Post my ride' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /reserve/i })).toHaveCount(0)
 })

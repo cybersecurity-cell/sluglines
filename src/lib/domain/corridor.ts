@@ -158,3 +158,15 @@ export function corridorDirectionLabel(
   if (origin === undefined || destination === undefined) return undefined
   return `${origin} -> ${destination}`
 }
+
+/** Which way a row runs on the resolved pair, or `undefined` off it (D-143: the board groups by this). */
+export function corridorDirectionOf(
+  corridor: ResolvedPilotCorridor,
+  originLocationId: string,
+  destinationLocationId: string
+): CorridorDirection | undefined {
+  return CORRIDOR_DIRECTIONS.find((direction) => {
+    const ids = corridorLocationIdsForDirection(corridor, direction)
+    return ids.originId === originLocationId && ids.destinationId === destinationLocationId
+  })
+}

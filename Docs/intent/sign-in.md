@@ -13,6 +13,8 @@ The wedge principle: reading is free, acting needs an account, and the account m
 - **`next` is a same-origin path or nothing**, sanitised once in `lib/domain/auth-return.ts` and again at every consumer (D-86). *Rejected:* any absolute URL on the site's host.
 - **Onboarding runs once.** A member whose display name is no longer `handle_new_member()`'s placeholder skips it (D-86).
 - **Refusals are honest.** `unavailable` says the fault is ours; the same generic message covers a number that has and has not signed in before (anti-enumeration); the resend cooldown is visible, not discovered.
+- **Sign out is for this browser**, from the foot of the dashboard, and forgets the session here even when Supabase cannot be reached (D-143). *Rejected:* ending every device's session.
+- **The header reads the session cookie's name** to say "Dashboard" in place of "Sign in", and decides nothing else from it (D-143). *Rejected:* a session check on every public page.
 - **Every code sent passes a Cloudflare Turnstile check, verified by Supabase Auth alone** (issue #120), on `/login` and on resend. No `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, no widget. A submit waits for a check in progress, so a normal member takes no extra step. *Rejected:* verifying the token in this app too (tokens are single-use, and it would put a secret here); `interaction-only` appearance (the box would appear mid-form and move the button); a React wrapper package.
 
 ## Invariants

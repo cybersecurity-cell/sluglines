@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import SignInUnavailable from '@/components/SignInUnavailable'
+import SplitPage, { SLUG_LINE_PICTURE } from '@/components/SplitPage'
 import VerifyForm from '@/components/VerifyForm'
 import { isPhoneAuthEnabled } from '@/lib/api/phone-auth-availability.ts'
 import { OTP_PHONE_COOKIE, safeNextPath } from '@/lib/domain/auth-return.ts'
@@ -36,18 +37,13 @@ export default async function VerifyPage({ searchParams }: { searchParams?: Prom
   const available = await isPhoneAuthEnabled()
 
   return (
-    <div className="bg-white text-[#17202A]">
-      <section className="border-b border-stone-200 bg-[#FAFAF8]">
-        <div className="mx-auto max-w-xl px-4 py-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0B5A3C]">Sign in</p>
-          <h1 className="text-3xl font-bold tracking-tight text-[#17202A] md:text-4xl">Enter your code</h1>
-          <p className="mt-4 text-base leading-7 text-slate-600">Check your texts for a 6-digit code.</p>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-xl px-4 py-8">
-        {available ? <VerifyForm phone={phone} next={next} /> : <SignInUnavailable />}
-      </div>
-    </div>
+    <SplitPage
+      title="Enter your code"
+      text="Check your texts. The code can take a minute to arrive."
+      picture={SLUG_LINE_PICTURE}
+      position="object-[50%_60%]"
+    >
+      {available ? <VerifyForm phone={phone} next={next} /> : <SignInUnavailable />}
+    </SplitPage>
   )
 }

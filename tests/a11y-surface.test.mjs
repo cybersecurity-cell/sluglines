@@ -45,18 +45,18 @@ const css = read('src/app/globals.css')
 assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?html \{ scroll-behavior: auto; \}[\s\S]*?\.animate-fade-up \{ animation: none;[\s\S]*?\.live-dot \{ animation: none; \}/, 'every decorative motion is off under prefers-reduced-motion')
 
 // --- form-control contrast: the borders and rings named in #141 ------------------
-for (const file of [
-  'src/components/LoginForm.tsx',
-  'src/components/VerifyForm.tsx',
-  'src/components/OnboardingForm.tsx',
-  'src/components/PostSeatForm.tsx',
-  'src/components/SpotSearch.tsx',
-]) {
+for (const file of ['src/components/FormParts.ts', 'src/components/SpotSearch.tsx']) {
   const source = stripComments(read(file))
   assert.equal(/border-(slate|stone)-300 (px|bg)/.test(source), false, `${file}: no ~1.5:1 control border`)
   assert.equal(/focus:ring-sky-200|focus:ring-\[#EAF2ED\]/.test(source), false, `${file}: no ~1.3:1 focus ring`)
   assert.match(source, /focus:ring-\[#0B5A3C\]/, `${file}: a focus ring that clears 3:1 on white`)
-  assert.match(source, /border border-(slate|stone)-500/, `${file}: a control border that clears 3:1 on white`)
+  assert.match(source, /border(-2)? border-(slate|stone)-500/, `${file}: a control border that clears 3:1 on white`)
+}
+// The four member forms take their fields from `FormParts` (D-143).
+for (const file of ['LoginForm', 'VerifyForm', 'OnboardingForm', 'PostSeatForm']) {
+  const source = stripComments(read(`src/components/${file}.tsx`))
+  assert.match(source, /\$\{FIELD\}/, `${file}: the shared field`)
+  assert.equal(/border-(slate|stone)-\d00|focus:ring/.test(source), false, `${file}: and no border or ring of its own`)
 }
 // ...and the pairs are pinned in the contrast gate, at the ratios they must hold.
 for (const name of ['slate-500 (input border)', 'stone-500 (input border)', 'accent (focus ring)']) {
@@ -69,7 +69,7 @@ for (const name of ['slate-500 (input border)', 'stone-500 (input border)', 'acc
 const directory = read('src/components/SpotDirectorySection.tsx')
 assert.match(directory, /block py-2\.5 font-semibold leading-6/, 'directory rows are 44px tall')
 const reserve = read('src/components/ReserveSeatButton.tsx')
-assert.match(reserve, /inline-flex min-h-\[44px\] items-center whitespace-nowrap rounded-lg bg-\[#0B5A3C\]/, 'the Reserve button is 44px, not 32px')
+assert.match(reserve, /inline-flex min-h-\[48px\] [^"]*whitespace-nowrap rounded-lg bg-\[#0B5A3C\]/, 'the Reserve button is 48px, not 32px')
 
 // --- label sizes ----------------------------------------------------------------
 assert.equal(/text-\[11px\]/.test(read('src/components/SiteHero.tsx')), false, 'no 11px mono labels on the hero; the floor is 12px')

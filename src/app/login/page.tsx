@@ -1,5 +1,8 @@
+import Link from 'next/link'
+import { FORM_LINK } from '@/components/FormParts'
 import LoginForm from '@/components/LoginForm'
 import SignInUnavailable from '@/components/SignInUnavailable'
+import SplitPage, { SLUG_LINE_PICTURE } from '@/components/SplitPage'
 import { isPhoneAuthEnabled } from '@/lib/api/phone-auth-availability.ts'
 import { safeNextPath } from '@/lib/domain/auth-return.ts'
 
@@ -32,24 +35,26 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
   const next = safeNextPath(resolvedSearchParams?.next)
 
   return (
-    <div className="bg-white text-[#17202A]">
-      <section className="border-b border-stone-200 bg-[#FAFAF8]">
-        <div className="mx-auto max-w-xl px-4 py-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0B5A3C]">Sign in</p>
-          <h1 className="text-3xl font-bold tracking-tight text-[#17202A] md:text-4xl">
-            Sign in with your phone
-          </h1>
-          <p className="mt-4 text-base leading-7 text-slate-600">
-            No password. We text a 6-digit code to confirm it&apos;s you.
-          </p>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            Other sluggers never see your number. It stays with sign-in; members see only the display name you
-            choose.
-          </p>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-xl px-4 py-8">{available ? <LoginForm next={next} /> : <SignInUnavailable />}</div>
-    </div>
+    <SplitPage
+      title="Sign in with your phone"
+      text="There is no password to remember."
+      picture={SLUG_LINE_PICTURE}
+      position="object-[50%_60%]"
+    >
+      {available ? <LoginForm next={next} /> : <SignInUnavailable />}
+      <div className="mt-6 space-y-3 border-t border-stone-300 pt-5 text-lg text-slate-700">
+        <p>
+          <strong className="text-[#17202A]">Your number stays private.</strong> Other sluggers see only the name you
+          choose.
+        </p>
+        <p>
+          Just looking?{' '}
+          <Link href="/spots" className={FORM_LINK}>
+            Pickup spots
+          </Link>{' '}
+          are open to everyone.
+        </p>
+      </div>
+    </SplitPage>
   )
 }

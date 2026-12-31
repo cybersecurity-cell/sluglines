@@ -80,6 +80,6 @@ assert.match(serviceRole, /if \(!serviceRoleKey\) \{\s*throw new ServiceRoleKeyM
 assert.equal(/SUPABASE_SERVICE_ROLE_KEY!/.test(serviceRole), false, 'no non-null assertion on the key')
 
 // --- the §10 login reassurance ----------------------------------------------------
-assert.match(read('src/app/login/page.tsx'), /Other sluggers never see your number/, 'the login page says what happens to the number')
+assert.match(read('src/app/login/page.tsx'), /Your number stays private\./, 'the login page says what happens to the number')
 
 console.log('observability: ok')

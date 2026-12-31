@@ -112,6 +112,8 @@ const ui = {
   morning: '#B8303B',
   afternoon: '#2C5282',
   pale: '#F2F5F2',
+  // D-143: the member's own row on the dashboard.
+  'pale-yellow': '#FDF6D3',
   black: '#000000',
   'stone-100': '#f5f5f4',
   'amber-800': '#92400e',
@@ -199,12 +201,17 @@ export const PAIRS = [
   { theme: 'light', fg: ['blue-900 (--driver panel)', ui['blue-900']], bg: ['blue-50', ui['blue-50']] },
   { theme: 'light', fg: ['amber-800 (--rider plate)', ui['amber-800']], bg: ['amber-50', ui['amber-50']] },
   { theme: 'light', fg: ['blue-800 (--driver plate)', ui['blue-800']], bg: ['blue-50', ui['blue-50']] },
-  // §10 on the AUTHENTICATED surface — `/login`, `/verify`, `/onboarding` and
-  // `/dashboard`. These are the pairs the public slice (D-63) could not pin
-  // because the screens that render them were still sky-blue: the fast board's
-  // role-tone numerals sit on white and, for the member's own row, on the accent
-  // tint that marks it, and the board's neutral total cell prints slate-800 on
-  // the §10 ground.
+  // §10 on the AUTHENTICATED surface — `/login`, `/verify`, `/onboarding`,
+  // `/dashboard` and `/board`, as D-143 draws them.
+  ...['ink', 'slate-700', 'slate-600'].map((name) => ({
+    theme: 'light',
+    fg: [name, tw[name] ?? ui[name]],
+    bg: ['pale yellow (you-are-here row)', ui['pale-yellow']],
+  })),
+  { theme: 'light', fg: ['slate-700', tw['slate-700']], bg: ['pale band', ui.pale] },
+  { theme: 'light', fg: ['morning red (cancel button)', ui.morning], bg: ['white', tw.white] },
+  { theme: 'light', fg: ['morning red (cancel button)', ui.morning], bg: ['red-50', ui['red-50']] },
+  { theme: 'light', fg: ['white', tw.white], bg: ['ink (table head)', ui.ink] },
   { theme: 'light', fg: ['amber-900 (--rider numeral)', ui['amber-900']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['blue-900 (--driver numeral)', ui['blue-900']], bg: ['white', tw.white] },
   { theme: 'light', fg: ['amber-900 (--rider numeral)', ui['amber-900']], bg: ['accent-tint (you-are-here row)', ui['accent-tint']] },
