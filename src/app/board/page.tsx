@@ -159,7 +159,7 @@ function posterNote(offer: CorridorBoardOffer): string {
     case 'OPEN':
       return 'Nobody has reserved a seat yet.'
     case 'PARTIALLY_RESERVED':
-      return 'You can confirm once every seat is taken. If your plans change, cancel so your riders can find another ride.'
+      return 'Confirm when you have enough people. That closes the ride, so nobody else can join.'
     case 'RESERVED':
       return 'Every seat is taken. Confirm, so the others know the ride is on.'
     case 'CONFIRMED':
@@ -176,7 +176,7 @@ function seatNote(offer: CorridorBoardOffer): string {
   }
   return offer.state === 'RESERVED'
     ? `Every seat is taken. Waiting for the ${offer.posterRole} to confirm.`
-    : `The ${offer.posterRole} can confirm once every seat is taken.`
+    : `Waiting for the ${offer.posterRole} to confirm.`
 }
 
 function OwnRide({ offer }: { offer: CorridorBoardOffer }) {
@@ -188,13 +188,13 @@ function OwnRide({ offer }: { offer: CorridorBoardOffer }) {
       <RideRow
         offer={offer}
         title={
-          offer.state === 'CONFIRMED' ? 'Your ride, confirmed' : `Your ride, ${taken} of ${seatCount(offer.seatsTotal, 'taken')}`
+          `Your ride, ${offer.state === 'CONFIRMED' ? 'confirmed, ' : ''}${taken} of ${seatCount(offer.seatsTotal, 'taken')}`
         }
         detail={route}
         note={posterNote(offer)}
       >
         <div className="flex flex-wrap gap-2">
-          {offer.state === 'RESERVED' && (
+          {(offer.state === 'PARTIALLY_RESERVED' || offer.state === 'RESERVED') && (
             <form action={confirmOwnRide}>
               <OfferFields offer={offer} />
               <BoardActionButton label="Confirm ride" pendingLabel="Confirming…" tone="primary" />

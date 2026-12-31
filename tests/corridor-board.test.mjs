@@ -27,6 +27,7 @@ import {
   seatsRemaining,
   buildCorridorBoard,
 } from '../src/lib/domain/index.ts'
+import { OFFER_TRANSITION_OPERATIONS } from '../src/lib/domain/offer-transitions.ts'
 import { BOARD_TIME_ZONE, FULL_RIDE_LINGER_MS, FULL_RIDE_STATES, offerWindow } from '../src/lib/domain/board.ts'
 import { corridorDirectionOf } from '../src/lib/domain/corridor.ts'
 import { SPOT_LOCATIONS } from '../src/lib/domain/locations.ts'
@@ -351,7 +352,8 @@ assert.match(boardPage, /href="#post-seat-form"/, 'the empty state still anchors
 
   assert.match(corridorBoardIo, /state\.in\.\(\$\{BOARD_VISIBLE_STATES\.join\(','\)\}\)/, 'the read takes every open ride')
   assert.match(corridorBoardIo, /and\(state\.in\.\(\$\{FULL_RIDE_STATES\.join\(','\)\}\),window_end\.gte\."\$\{stillShown\}"\)/, 'and full ones until they are past')
-  assert.match(boardPage, /offer\.state === 'RESERVED' && \(\s*<form action=\{confirmOwnRide\}>/, 'the poster confirms from the one state the database allows')
+  assert.match(boardPage, /\(offer\.state === 'PARTIALLY_RESERVED' \|\| offer\.state === 'RESERVED'\) && \(\s*<form action=\{confirmOwnRide\}>/, 'the button is on exactly the states the database confirms from')
+  assert.deepEqual(OFFER_TRANSITION_OPERATIONS.find((op) => op.fn === 'offer_confirm').edges.map(([from]) => from).sort(), ['PARTIALLY_RESERVED', 'RESERVED'])
   assert.match(boardPage, /offer\.state !== 'ARRIVING' && \(\s*<form action=\{withdrawConfirmedSeat\}>/, 'no withdrawal is offered that the database would refuse')
 }
 

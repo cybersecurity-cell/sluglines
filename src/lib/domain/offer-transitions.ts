@@ -211,7 +211,10 @@ export const OFFER_TRANSITION_OPERATIONS: readonly OfferTransitionOperation[] = 
   },
   {
     fn: 'offer_confirm',
-    edges: [['RESERVED', 'CONFIRMED']],
+    edges: [
+      ['RESERVED', 'CONFIRMED'],
+      ['PARTIALLY_RESERVED', 'CONFIRMED'],
+    ],
     actor: 'poster',
     clientCallable: true,
     source: '§8 M3 + POST /api/offers/confirm',
