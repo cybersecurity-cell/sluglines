@@ -46,7 +46,7 @@ Open work lives in [GitHub Issues](https://github.com/cybersecurity-cell/sluglin
 | `/lostfound` | Where the legacy forum's Lost & Found URLs land. The schema and its functions are live; no board reads or writes them yet, and the page says so and points to Facebook | Public |
 | `/login` → `/verify` → `/onboarding` | Phone-code sign-in, one step each: number, code, then display name and home spot. `?next=` is carried through all three, onboarding runs once, and the default landing is `/dashboard` | Signed-out |
 | `/dashboard` | The member's own screen: every active line with its counts, busiest first, plus their check-in, a one-tap checkout and Sign out | Signed-in; a signed-out visitor is redirected to `/login` |
-| `/board` | Coordination for the one pilot corridor: post a seat, reserve one, cancel an offer, release a seat | Signed-in; a signed-out visitor gets a sign-in prompt in place, not a redirect |
+| `/board` | Coordination for the one pilot corridor: post a seat, reserve one, confirm a full ride, cancel an offer, release a seat | Signed-in; a signed-out visitor gets a sign-in prompt in place, not a redirect |
 | `/api/*` | The write path — offers, reservations, recurring offers, OTP send/verify — plus `/api/health`. Every write goes through a SECURITY DEFINER function; no client holds a table grant | Called from this app's own forms — sign-in, post a seat, reserve a seat |
 
 `/dashboard` and `/board` are two different screens and not two names for one: `/dashboard` reads the public aggregates and the viewer's presence row, and it writes nothing but a checkout and a sign-out; `/board` reads `offers` and `reservations` for the pilot corridor and is the only surface that drives the state machine.

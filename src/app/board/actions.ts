@@ -5,7 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 import { parseTransitionInput, transitionFailure } from '@/lib/api/transition-http.ts'
 
 /**
- * The member-owned board controls: a poster cancels their own offer or
+ * The member-owned board controls: a poster confirms a full ride (D-144),
+ * cancels their own offer or
  * deliberately offers a newly open seat to the FIFO waitlist head; a rider
  * gives back an ACTIVE seat or withdraws their own CONFIRMED seat before the
  * driver advances to ARRIVING. Server actions,
@@ -16,6 +17,9 @@ import { parseTransitionInput, transitionFailure } from '@/lib/api/transition-ht
  *
  * WHICH WRITER, AND WHO IT REFUSES
  * ---------------------------------------------------------------------------
+ * `offer_confirm(uuid, integer, text)` — the poster alone, and only once every
+ * seat is taken (RESERVED). It moves every ACTIVE seat on the ride to CONFIRMED
+ * in the same transaction.
  * `offer_cancel(uuid, integer, text)` — the poster (or a moderator, once
  * `0027` lands; a rider is refused 42501 by the function itself, never by
  * `offer_release_seat(uuid, integer, text)` — the rider holding an ACTIVE
@@ -39,9 +43,10 @@ import { parseTransitionInput, transitionFailure } from '@/lib/api/transition-ht
  * OUTCOMES RETURN IN THE URL. `redirect()` stays outside the `try`.
  */
 
-export type BoardActionOutcome = 'cancelled' | 'released' | 'withdrawn' | 'waitlist_checked'
+export type BoardActionOutcome = 'confirmed' | 'cancelled' | 'released' | 'withdrawn' | 'waitlist_checked'
 
 const DONE = {
+  confirm: 'confirmed',
   cancel: 'cancelled',
   release: 'released',
   withdraw: 'withdrawn',
@@ -49,8 +54,8 @@ const DONE = {
 } as const
 
 async function transition(
-  operation: 'cancel' | 'release' | 'withdraw' | 'promote',
-  fn: 'offer_cancel' | 'offer_release_seat' | 'offer_promote_waitlist',
+  operation: 'confirm' | 'cancel' | 'release' | 'withdraw' | 'promote',
+  fn: 'offer_confirm' | 'offer_cancel' | 'offer_release_seat' | 'offer_promote_waitlist',
   formData: FormData
 ): Promise<never> {
   const offerId = formData.get('offer_id')
@@ -82,6 +87,10 @@ async function transition(
   // `force-dynamic` re-reads the board on the redirect, so the row the member
   // acted on is gone (or moved) by the time they see the banner.
   redirect(failureKind ? `/board?error=${encodeURIComponent(failureKind)}` : `/board?done=${DONE[operation]}`)
+}
+
+export async function confirmOwnRide(formData: FormData) {
+  return transition('confirm', 'offer_confirm', formData)
 }
 
 export async function cancelOwnOffer(formData: FormData) {

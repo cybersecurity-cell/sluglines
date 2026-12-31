@@ -18,19 +18,21 @@ export default function BoardActionButton({
 }: {
   label: string
   pendingLabel: string
-  tone?: 'secondary' | 'danger'
+  tone?: 'primary' | 'secondary' | 'danger'
 }) {
   const { pending } = useFormStatus()
   const toneClass =
-    tone === 'danger'
-      ? 'border-[#B8303B] text-[#B8303B] hover:bg-red-50'
-      : 'border-[#0B5A3C] text-[#0B5A3C] hover:bg-[#EAF2ED]'
+    tone === 'primary'
+      ? 'border-[#0B5A3C] bg-[#0B5A3C] text-white hover:bg-[#084530]'
+      : tone === 'danger'
+        ? 'border-[#B8303B] bg-white text-[#B8303B] hover:bg-red-50'
+        : 'border-[#0B5A3C] bg-white text-[#0B5A3C] hover:bg-[#EAF2ED]'
 
   return (
     <button
       type="submit"
       disabled={pending}
-      className={`h-display inline-flex min-h-[48px] items-center justify-center rounded-lg border-2 bg-white px-5 pt-1 text-lg transition-colors disabled:opacity-60 ${toneClass}`}
+      className={`h-display inline-flex min-h-[48px] items-center justify-center rounded-lg border-2 px-5 pt-1 text-lg transition-colors disabled:opacity-60 ${toneClass}`}
     >
       {pending ? pendingLabel : label}
     </button>

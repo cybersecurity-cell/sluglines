@@ -7799,3 +7799,31 @@ The owner saw mockups of these pages and chose "Build them, with Sign out" (2026
 - **A colour each for riders and drivers in the dashboard table.** Red and blue now mean morning and afternoon.
 
 **Status:** DONE in code. The signed-in pages were seen in a browser against a local stand-in for Supabase, never a real account. PENDING: a signed-in look at the live pages after merge, which needs phone sign-in working (#52).
+
+---
+
+## D-144 — A driver can confirm a full ride on the board
+
+**Date:** 2026-12-31
+**Scope:** `src/app/board/`, `src/components/BoardActionButton.tsx`, `src/lib/corridor-board.ts`, `src/lib/domain/board.ts`. Closes the gap D-143 recorded. No migration.
+
+### Decision
+
+The owner chose "Merge, then add driver confirm" (2026-12-31).
+
+- **"Confirm ride"** is on the poster's own ride once every seat is taken. It calls `offer_confirm`, the same function as `/api/offers/confirm`, which confirms every seat on the ride at once.
+- **A full ride stays on the board for its own people.** The board read only OPEN and PARTIALLY_RESERVED rides, so a ride disappeared for its poster and its riders at the moment it could be confirmed. They now keep it until two hours after pickup ends. Nobody else sees it: row-level security already withholds it, and the board filters it too.
+- **Each side reads where the ride stands:** how many seats are taken, whether it is waiting to be confirmed, and that it is confirmed.
+- "Offer next waiting rider" is hidden on a full ride, and "Withdraw confirmed seat" once the ride is under way. The database refuses both.
+
+### Left as it is
+
+- **A part-full ride cannot be confirmed.** `offer_transition_edges` reaches CONFIRMED only from RESERVED. A driver with three seats and one rider has no confirm button, and the page says why. Allowing it needs a new migration, and is the owner's choice. PENDING.
+- No page moves a ride on from CONFIRMED to picked up and completed. Only `/api/offers/advance` does. The two-hour limit keeps such rides from staying on the board.
+
+### Rejected
+
+- **Showing the button on every ride.** On a part-full one it could only fail.
+- **Confirming automatically when the last seat goes.** Then "confirmed" would say nothing the seat count does not.
+
+**Status:** DONE in code. The whole flow (post, two riders reserve, confirm, withdraw, cancel) was run in a browser against a local Postgres holding every migration in this repo, with row-level security on. PENDING: a signed-in look at the live page, which needs phone sign-in working (#52).

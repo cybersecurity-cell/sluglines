@@ -20,6 +20,19 @@ import type { CorridorDirection, ResolvedPilotCorridor } from './corridor.ts'
 /** The states `/board` lists. Re-exported so a caller building the query has one source for it. */
 export const BOARD_VISIBLE_STATES: readonly OfferState[] = OPEN_OFFER_STATES
 
+/**
+ * The states a ride goes through once its last seat is taken. Only the poster
+ * and the riders holding a seat may read these (`offers_select_visible_for_caller`,
+ * 0002), and the board shows them only among the viewer's own rides (D-144).
+ */
+export const FULL_RIDE_STATES: readonly OfferState[] = ['RESERVED', 'CONFIRMED', 'ARRIVING']
+
+/**
+ * How long a full ride stays on its own people's board after pickup ends. No
+ * sweep closes these states, so without a limit an old ride would stay for good.
+ */
+export const FULL_RIDE_LINGER_MS = 2 * 60 * 60 * 1000
+
 /** Column list `src/lib/corridor-board.ts` selects. Kept here so the shape and the reader travel together. */
 export const CORRIDOR_OFFER_COLUMNS =
   'id,poster_id,poster_role,origin_location_id,destination_location_id,window_start,window_end,seats_total,seats_taken,state,revision'
@@ -55,6 +68,7 @@ export interface CorridorBoardOffer {
   readonly windowStart: string
   readonly windowEnd: string
   readonly seatsRemaining: number
+  readonly seatsTotal: number
   readonly state: OfferState
   readonly revision: number
   /** The offer's own poster is refused a reservation on it by `offer_reserve_seat` itself (42501); this lets the UI grey the button instead of round-tripping to learn that. */
@@ -98,6 +112,7 @@ export function buildCorridorBoard(
       windowStart: row.window_start,
       windowEnd: row.window_end,
       seatsRemaining: seatsRemaining(row),
+      seatsTotal: row.seats_total,
       state: row.state as OfferState,
       revision: row.revision,
       isMine: row.poster_id === options.viewerId,
@@ -105,9 +120,13 @@ export function buildCorridorBoard(
     }
   })
   const yours = offers.filter((offer) => offer.isMine || offer.mySeat !== undefined)
-  const others = offers.filter((offer) => !offer.isMine && offer.mySeat === undefined)
+  // The states are checked here too: if the viewer's seats could not be read, a
+  // full ride of theirs must not turn up among the ones to reserve.
+  const others = offers.filter(
+    (offer) => !offer.isMine && offer.mySeat === undefined && BOARD_VISIBLE_STATES.includes(offer.state)
+  )
 
-  return { offers, empty: offers.length === 0, yours, others }
+  return { offers, empty: yours.length + others.length === 0, yours, others }
 }
 
 /** The one zone every corridor spot is in. A server component has no viewer clock to read. */
