@@ -27,7 +27,7 @@ import {
   seatsRemaining,
   buildCorridorBoard,
 } from '../src/lib/domain/index.ts'
-import { BOARD_TIME_ZONE, offerWindow } from '../src/lib/domain/board.ts'
+import { BOARD_TIME_ZONE, FULL_RIDE_LINGER_MS, FULL_RIDE_STATES, offerWindow } from '../src/lib/domain/board.ts'
 import { corridorDirectionOf } from '../src/lib/domain/corridor.ts'
 import { SPOT_LOCATIONS } from '../src/lib/domain/locations.ts'
 
@@ -332,12 +332,36 @@ assert.match(boardPage, /offer\.mySeat\?\.state === 'ACTIVE' \?/, 'release is of
 assert.match(boardPage, /searchParams\?: Promise<\{ done\?: string; error\?: string \}>/, 'outcomes come back in the URL')
 assert.match(boardPage, /href="#post-seat-form"/, 'the empty state still anchors to the form')
 
+// D-144: a ride leaves the open list when its last seat is taken, and that is the
+// one state its poster can confirm it from. So its own people must still see it.
+{
+  assert.deepEqual([...FULL_RIDE_STATES], ['RESERVED', 'CONFIRMED', 'ARRIVING'])
+  assert.equal(FULL_RIDE_STATES.some((state) => BOARD_VISIBLE_STATES.includes(state)), false, 'a ride is open or full, never both')
+  assert.equal(FULL_RIDE_LINGER_MS, 7_200_000, 'and it leaves the board two hours after pickup ends')
+
+  const full = { state: 'RESERVED', seats_total: 3, seats_taken: 3 }
+  const board = buildCorridorBoard(
+    [row({ id: 'mine', poster_id: VIEWER, ...full }), row({ id: 'seat', ...full }), row({ id: 'unknown', ...full })],
+    { viewerId: VIEWER, corridor, reservations: [{ offer_id: 'seat', state: 'ACTIVE', seats: 1 }] }
+  )
+  assert.deepEqual(board.yours.map((o) => o.id), ['mine', 'seat'], 'the poster and the riders keep a full ride')
+  assert.deepEqual(board.others, [], 'and nobody is offered a seat on one')
+  assert.equal(board.yours[0].seatsTotal, 3)
+  assert.equal(buildCorridorBoard([row(full)], { viewerId: VIEWER, corridor }).empty, true, 'a ride nobody may see leaves the board empty')
+
+  assert.match(corridorBoardIo, /state\.in\.\(\$\{BOARD_VISIBLE_STATES\.join\(','\)\}\)/, 'the read takes every open ride')
+  assert.match(corridorBoardIo, /and\(state\.in\.\(\$\{FULL_RIDE_STATES\.join\(','\)\}\),window_end\.gte\."\$\{stillShown\}"\)/, 'and full ones until they are past')
+  assert.match(boardPage, /offer\.state === 'RESERVED' && \(\s*<form action=\{confirmOwnRide\}>/, 'the poster confirms from the one state the database allows')
+  assert.match(boardPage, /offer\.state !== 'ARRIVING' && \(\s*<form action=\{withdrawConfirmedSeat\}>/, 'no withdrawal is offered that the database would refuse')
+}
+
 // The actions: server-only, both writers by name, deterministic keys derived
 // from (offer, revision) so a double tap replays rather than repeats, parsed
 // through the same validator the fetch routes use, no actor parameter.
 const boardActions = fs.readFileSync(path.join(root, 'src/app/board/actions.ts'), 'utf8')
 assert.match(boardActions, /'use server'/)
 assert.match(boardActions, /'offer_cancel'/)
+assert.match(boardActions, /transition\('confirm', 'offer_confirm', formData\)/, 'the same writer both confirm routes call')
 assert.match(boardActions, /'offer_release_seat'/)
 assert.match(boardActions, /parseTransitionInput\(/, 'the same validation the routes apply')
 assert.match(boardActions, /idempotency_key: `board-\$\{operation\}:\$\{String\(offerId\)\}:\$\{String\(expectedRevision\)\}`/, 'the key is derived from what is being asked, so a double tap replays')

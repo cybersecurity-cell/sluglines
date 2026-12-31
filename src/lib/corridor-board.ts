@@ -14,7 +14,7 @@
  * failed read.
  */
 
-import { BOARD_VISIBLE_STATES, CORRIDOR_OFFER_COLUMNS } from '@/lib/domain/board.ts'
+import { BOARD_VISIBLE_STATES, CORRIDOR_OFFER_COLUMNS, FULL_RIDE_LINGER_MS, FULL_RIDE_STATES } from '@/lib/domain/board.ts'
 import type { CorridorOfferRow } from '@/lib/domain/board.ts'
 import type { ResolvedPilotCorridor } from '@/lib/domain/corridor.ts'
 import { readPilotCorridor } from '@/lib/corridor-locations.ts'
@@ -51,10 +51,17 @@ export async function getCorridorBoardOffers(): Promise<CorridorBoardRead> {
 
     const { hornerRdId: originId, lenfantPlazaId: destinationId } = corridor.corridor
 
+    const stillShown = new Date(Date.now() - FULL_RIDE_LINGER_MS).toISOString()
+
     const { data, error } = await supabase
       .from('offers')
       .select(CORRIDOR_OFFER_COLUMNS)
-      .in('state', BOARD_VISIBLE_STATES)
+      // Open rides, and the viewer's own full ones (D-144): row-level security
+      // returns a full ride only to its poster and the riders on it.
+      .or(
+        `state.in.(${BOARD_VISIBLE_STATES.join(',')}),` +
+          `and(state.in.(${FULL_RIDE_STATES.join(',')}),window_end.gte."${stillShown}")`
+      )
       .or(
         `and(origin_location_id.eq.${originId},destination_location_id.eq.${destinationId}),` +
           `and(origin_location_id.eq.${destinationId},destination_location_id.eq.${originId})`

@@ -6,7 +6,7 @@ import LiveUpdated from '@/components/LiveUpdated'
 import { YELLOW_BUTTON } from '@/components/PageParts'
 import PostSeatForm from '@/components/PostSeatForm'
 import ReserveSeatButton from '@/components/ReserveSeatButton'
-import { cancelOwnOffer, promoteWaitlist, releaseOwnSeat, withdrawConfirmedSeat } from '@/app/board/actions'
+import { cancelOwnOffer, confirmOwnRide, promoteWaitlist, releaseOwnSeat, withdrawConfirmedSeat } from '@/app/board/actions'
 import { getCorridorBoardOffers } from '@/lib/corridor-board.ts'
 import { readViewerReservations } from '@/lib/board-reservations.ts'
 import { BOARD_TIME_ZONE, buildCorridorBoard, offerWindow } from '@/lib/domain/board.ts'
@@ -68,6 +68,7 @@ export const metadata = {
 }
 
 const DONE_COPY: Record<string, string> = {
+  confirmed: 'Your ride is confirmed. Everyone with a seat sees that on this page.',
   cancelled: 'Your ride is cancelled. Anyone holding a seat on it has been released.',
   released: 'Your seat is released. The driver sees one more seat open.',
   withdrawn: 'Your confirmed seat is withdrawn. The driver sees one more seat open.',
@@ -152,22 +153,53 @@ function OfferFields({ offer }: { offer: CorridorBoardOffer }) {
   )
 }
 
+/** What the poster needs to know, or do, about their own ride. */
+function posterNote(offer: CorridorBoardOffer): string {
+  switch (offer.state) {
+    case 'OPEN':
+      return 'Nobody has reserved a seat yet.'
+    case 'PARTIALLY_RESERVED':
+      return 'You can confirm once every seat is taken. If your plans change, cancel so your riders can find another ride.'
+    case 'RESERVED':
+      return 'Every seat is taken. Confirm, so the others know the ride is on.'
+    case 'CONFIRMED':
+      return 'You confirmed this ride. Everyone with a seat sees that here.'
+    default:
+      return 'This ride is under way.'
+  }
+}
+
+/** The same for a member holding a seat on somebody else's ride. */
+function seatNote(offer: CorridorBoardOffer): string {
+  if (offer.mySeat?.state === 'CONFIRMED') {
+    return `The ${offer.posterRole} confirmed. Be at the line when pickup starts.`
+  }
+  return offer.state === 'RESERVED'
+    ? `Every seat is taken. Waiting for the ${offer.posterRole} to confirm.`
+    : `The ${offer.posterRole} can confirm once every seat is taken.`
+}
+
 function OwnRide({ offer }: { offer: CorridorBoardOffer }) {
   const route = offer.directionLabel.replace(' -> ', ' to ')
+  const taken = offer.seatsTotal - offer.seatsRemaining
 
   if (offer.isMine) {
     return (
       <RideRow
         offer={offer}
-        title={`Your ride, ${seatCount(offer.seatsRemaining, 'open')}`}
-        detail={route}
-        note={
-          offer.state === 'PARTIALLY_RESERVED'
-            ? 'Someone has reserved a seat. Cancel if your plans change, so they can find another ride.'
-            : 'Nobody has reserved a seat yet.'
+        title={
+          offer.state === 'CONFIRMED' ? 'Your ride, confirmed' : `Your ride, ${taken} of ${seatCount(offer.seatsTotal, 'taken')}`
         }
+        detail={route}
+        note={posterNote(offer)}
       >
         <div className="flex flex-wrap gap-2">
+          {offer.state === 'RESERVED' && (
+            <form action={confirmOwnRide}>
+              <OfferFields offer={offer} />
+              <BoardActionButton label="Confirm ride" pendingLabel="Confirming…" tone="primary" />
+            </form>
+          )}
           <form action={cancelOwnOffer}>
             <OfferFields offer={offer} />
             <BoardActionButton label="Cancel ride" pendingLabel="Cancelling…" tone="danger" />
@@ -189,7 +221,7 @@ function OwnRide({ offer }: { offer: CorridorBoardOffer }) {
       offer={offer}
       title={seatCount(offer.mySeat?.seats ?? 1, confirmed ? 'confirmed' : 'reserved')}
       detail={route}
-      note={confirmed ? 'The driver has your seat. Be at the line when pickup starts.' : 'Waiting for the driver to confirm.'}
+      note={seatNote(offer)}
     >
       {offer.mySeat?.state === 'ACTIVE' ? (
         <form action={releaseOwnSeat}>
@@ -197,10 +229,13 @@ function OwnRide({ offer }: { offer: CorridorBoardOffer }) {
           <BoardActionButton label="Release seat" pendingLabel="Releasing…" />
         </form>
       ) : offer.mySeat?.state === 'CONFIRMED' ? (
-        <form action={withdrawConfirmedSeat}>
-          <OfferFields offer={offer} />
-          <BoardActionButton label="Withdraw confirmed seat" pendingLabel="Withdrawing…" tone="danger" />
-        </form>
+        // The database refuses this once the driver is on the way.
+        offer.state !== 'ARRIVING' && (
+          <form action={withdrawConfirmedSeat}>
+            <OfferFields offer={offer} />
+            <BoardActionButton label="Withdraw confirmed seat" pendingLabel="Withdrawing…" tone="danger" />
+          </form>
+        )
       ) : null}
     </RideRow>
   )
