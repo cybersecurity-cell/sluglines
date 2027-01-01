@@ -12,6 +12,7 @@ import path from 'node:path'
 import { COUNTS_FRESHNESS_NOTE } from '../src/lib/domain/public-counts.ts'
 import { publicLocationFromDirectory, publicLocationFromRow } from '../src/lib/domain/public-location.ts'
 import { SPOT_LOCATIONS, findSpotLocation, isSafeExternalLinkUrl, isShownExternalLinkUrl } from '../src/lib/domain/locations.ts'
+import { spotUpdate } from '../src/lib/domain/spot-updates.ts'
 import { SPOT_LINE_GUIDE_SLUGS, spotLineGuide } from '../src/lib/domain/spot-line-guide.ts'
 
 const root = process.cwd()
@@ -127,7 +128,7 @@ for (const location of SPOT_LOCATIONS) {
 // The row mapping dropped these two fields, so only inactive spots showed them.
 for (const location of SPOT_LOCATIONS) {
   const fromRow = publicLocationFromRow({ slug: location.slug, route_slug: location.routeSlug })
-  assert.deepEqual(fromRow.publicTransportation, location.publicTransportation, `${location.slug}: transit`)
+  assert.deepEqual(fromRow.publicTransportation, spotUpdate(location.slug)?.facts?.publicTransportation ?? location.publicTransportation, `${location.slug}: transit`)
   assert.deepEqual(fromRow.externalLinks, location.externalLinks, `${location.slug}: external links`)
   const urls = (location.externalLinks ?? []).map((link) => link.url)
   assert.equal(new Set(urls).size, urls.length, `${location.slug}: a repeated link url is a repeated React key`)
@@ -144,7 +145,7 @@ assert.match(detailLayout, /<SpotLines location=\{location\}/)
 assert.equal(/Known destinations/.test(detailLayout + spotLines), false, 'the merged list is gone')
 assert.match(spotLines, /From \{location\.name\}/)
 assert.match(spotLines, /Back to \{location\.name\}, from/)
-assert.match(spotLines, /last updated \{formatDate\(updated\)\}/, 'dated instructions show their date')
+assert.match(spotLines, /\{formatIsoDate\(updated\)\}/, 'dated instructions show their date')
 
 const legacyRoutes = JSON.parse(read('src/data/legacy-site-content.json')).routes
 for (const slug of SPOT_LINE_GUIDE_SLUGS) {

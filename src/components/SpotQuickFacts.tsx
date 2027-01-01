@@ -3,6 +3,7 @@ import { Bus, Car, Clock, Info, MapPin, ParkingCircle } from 'lucide-react'
 import TextWithLinks, { OUTBOUND_LINK } from '@/components/TextWithLinks'
 import type { SpotFactState } from '@/lib/domain/locations'
 import { transitLines } from '@/lib/domain/spot-old-page'
+import { spotUpdate } from '@/lib/domain/spot-updates'
 import type { PublicLocation } from '@/lib/public-directory'
 
 interface SpotQuickFactsProps {
@@ -87,6 +88,7 @@ function FreshnessNote({ location }: { location: PublicLocation }) {
     <p className="mt-3 flex gap-2 border-t border-stone-200 pt-3 text-xs text-slate-600">
       <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
       <span>
+        {spotUpdate(location.slug) && 'This is about everything except “Latest we could find” above. '}
         {FRESHNESS_COPY[state]}
         {/* Only ever a real check date. Never back-filled with the import date —
             that would make an untouched record look attended to. */}

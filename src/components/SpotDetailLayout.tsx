@@ -8,6 +8,7 @@ import SpotLiveCounts from '@/components/SpotLiveCounts'
 import SpotMap from '@/components/SpotMap'
 import SpotPhoto from '@/components/SpotPhoto'
 import SpotQuickFacts from '@/components/SpotQuickFacts'
+import SpotUpdates from '@/components/SpotUpdates'
 import TextWithLinks from '@/components/TextWithLinks'
 import { getPrimaryFacebookUrlForSpot } from '@/lib/community-channels'
 import { isShownExternalLinkUrl } from '@/lib/domain/locations'
@@ -145,6 +146,8 @@ export default function SpotDetailLayout({
           </div>
         </div>
       </section>
+
+      <SpotUpdates slug={location.slug} />
 
       {longDescription && (
         <section className="mx-auto max-w-6xl px-4 pt-12 md:pt-16">
