@@ -16,6 +16,7 @@ const PUBLIC_ROUTES = [
   '/spots/Horner-Rd',
   '/how-it-works',
   '/slugging-rules',
+  '/privacy',
   '/login',
 ]
 

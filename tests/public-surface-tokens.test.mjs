@@ -45,6 +45,7 @@ const REDESIGNED = [
   'src/app/lostfound/page.tsx',
   'src/app/slugging-rules/page.tsx',
   'src/app/how-it-works/page.tsx',
+  'src/app/privacy/page.tsx',
   'src/components/SpotSearch.tsx',
   'src/components/SpotDetailLayout.tsx',
   'src/components/SpotQuickFacts.tsx',
@@ -136,6 +137,7 @@ for (const file of [
   'src/app/lostfound/page.tsx',
   'src/app/slugging-rules/page.tsx',
   'src/app/how-it-works/page.tsx',
+  'src/app/privacy/page.tsx',
   'src/components/SpotSearch.tsx',
   'src/components/SpotDetailLayout.tsx',
   'src/components/SpotQuickFacts.tsx',
@@ -423,6 +425,7 @@ assert.match(
 // The CTAs and links this slice migrated, all of which were under 44px.
 for (const file of [
   'src/app/lostfound/page.tsx',
+  'src/app/privacy/page.tsx',
   'src/components/SpotDetailLayout.tsx',
   'src/components/SpotLiveCounts.tsx',
   'src/components/LegacyContentPage.tsx',

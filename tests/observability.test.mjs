@@ -1,8 +1,8 @@
 // Issue #144 — the observability basics: `unavailable` outcomes are logged as
 // one structured line with no PII; the in-memory rate limiter evicts; the two
 // service-role factories throw the same typed error; the login page carries
-// the §10 reassurance. What this file does not claim: retention, a privacy
-// page, or a consent text for the AI route — D-93 lists those as still open.
+// the §10 reassurance. What this file does not claim: retention. The privacy
+// page and the AI consent text are in `tests/privacy-page.test.mjs`.
 
 import { strict as assert } from 'node:assert'
 import fs from 'node:fs'

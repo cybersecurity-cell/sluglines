@@ -5,6 +5,7 @@ import SignInUnavailable from '@/components/SignInUnavailable'
 import SplitPage, { SLUG_LINE_PICTURE } from '@/components/SplitPage'
 import { isPhoneAuthEnabled } from '@/lib/api/phone-auth-availability.ts'
 import { safeNextPath } from '@/lib/domain/auth-return.ts'
+import { PRIVACY_PUBLISHED } from '@/lib/privacy-policy'
 
 /**
  * `/login` — rev. 5.3 §8 M2. Phone entry only; the code goes to `/verify`.
@@ -46,6 +47,14 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
         <p>
           <strong className="text-[#17202A]">Your number stays private.</strong> Other sluggers see only the name you
           choose.
+          {PRIVACY_PUBLISHED && (
+            <>
+              {' '}
+              <Link href="/privacy" className={FORM_LINK}>
+                How we handle your data
+              </Link>
+            </>
+          )}
         </p>
         <p>
           Just looking?{' '}

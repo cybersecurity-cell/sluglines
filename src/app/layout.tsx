@@ -6,6 +6,7 @@ import SiteLogo from '@/components/SiteLogo'
 import VisitCounter from '@/components/VisitCounter'
 import Link from 'next/link'
 import { CONTACT_EMAIL } from '@/lib/contact'
+import { PRIVACY_PUBLISHED } from '@/lib/privacy-policy'
 import { SHARE_PICTURE } from '@/lib/share-picture'
 import { TERMS_PUBLISHED } from '@/lib/terms'
 
@@ -51,6 +52,7 @@ const FOOTER_COLUMNS = [
       { label: 'About slugging', href: '/about-slugging' },
       { label: 'About us', href: '/about-us' },
       { label: 'The old app', href: '/app' },
+      ...(PRIVACY_PUBLISHED ? [{ label: 'Privacy', href: '/privacy' }] : []),
       ...(TERMS_PUBLISHED ? [{ label: 'Terms of use', href: '/terms' }] : []),
     ],
   },

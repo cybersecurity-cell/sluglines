@@ -7881,3 +7881,24 @@ The ten busiest spots were compared with published sources (2027-01-01). The own
 - **Pages for the two I-66 lines, Monument Drive and University Boulevard.** Their paid challenge ended on November 20, 2026, and nothing found since says they run.
 
 **Status:** DONE in code. PENDING: a local rider confirms the Pentagon, 15th St, Mine Rd, Rolling Valley and the hours of the Springfield lines.
+
+---
+
+## D-149 — The privacy page is brought up to date, and stays off the live site until it is approved
+
+**Date:** 2027-01-01
+**Scope:** `src/app/{privacy/page,login/page,layout}.tsx`, `src/lib/{privacy-policy,assistant-consent}.ts`. No migration.
+
+### Decision
+
+The page drafted for issue #144 predates the redesign and D-147. The owner chose "Get the privacy page ready".
+
+- **The live site has no such page yet.** As with `/terms` (D-147), it answers 404 there, and the footer and `/login` link to it only once `PRIVACY_EFFECTIVE_DATE` is set.
+- **Visit counting is described.** The draft said the site has no analytics, which D-147 made untrue.
+- **Questions go to `CONTACT_EMAIL`** (D-134), not `admin@sluglines.com`.
+- **The archive's pictures from other sites** still load from Google, Facebook, Gravatar and news sites. The page names the news sites too.
+- **The AI consent text** is ready for the first screen that calls `/api/agent`. No screen does.
+
+The owner approved the earlier wording on 2026-12-26. These changes need a new approval.
+
+**Status:** DONE in code. PENDING: the owner approves the wording; migration `0036` and the deletion schedules (#109, #144) run on production, because the page promises deletion dates. `tests/privacy-page.test.mjs` refuses a date before `0036` is there.
