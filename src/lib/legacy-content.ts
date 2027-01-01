@@ -1,4 +1,5 @@
 import inventory from '../data/legacy-site-content.json' with { type: 'json' }
+import { SHARE_PICTURE } from './share-picture.ts'
 
 export interface LegacyLink {
   text: string
@@ -163,27 +164,50 @@ export function normalizeLegacyPath(path: string) {
   return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`
 }
 
+/**
+ * The page's headline (D-139). The archive's `title` is the browser-tab title: it
+ * ends in the site's name, and a long one is cut short with dots, so for those
+ * the headline printed on the page is used.
+ */
+export function getLegacyHeadline(page: LegacyRoute): string {
+  const title = page.title.replace(/ [|-] Sluglines$/, '')
+  if (!/\.{3}$/.test(title)) return title
+  return page.headings.find((heading) => heading.level === 1)?.text ?? title
+}
+
+/** Code for a WordPress plugin that five posts print as text (D-139). */
+export const PLUGIN_CODE = /\[insert_php\][\s\S]*?\[\/insert_php\]/g
+
+export function getLegacyDescription(page: LegacyRoute): string {
+  return page.seo.description.replace(PLUGIN_CODE, '').trim()
+}
+
 export function buildLegacyMetadata(page: LegacyRoute) {
   const title = page.seo.title || `${page.title} - Sluglines`
-  const description = page.seo.description || page.bodyText.slice(0, 155)
+  const description =
+    getLegacyDescription(page) || (page.seo.description ? getLegacyHeadline(page) : page.bodyText.slice(0, 155))
 
   return {
     title,
     description,
     alternates: {
       canonical: page.seo.canonical || `https://sluglines.com${page.path}`,
+      // Next replaces the layout's `alternates` with this one, so it repeats the feed.
+      types: { 'application/rss+xml': 'https://sluglines.com/feed' },
     },
     openGraph: {
       title: page.seo.openGraph.title || title,
-      description: page.seo.openGraph.description || description,
+      description: page.seo.openGraph.description.replace(PLUGIN_CODE, '').trim() || description,
       url: `https://sluglines.com${page.path}`,
       siteName: 'Sluglines',
       type: page.kind === 'post' ? 'article' : 'website',
+      images: [SHARE_PICTURE],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title: page.seo.openGraph.title || title,
-      description: page.seo.openGraph.description || description,
+      description: page.seo.openGraph.description.replace(PLUGIN_CODE, '').trim() || description,
+      images: [SHARE_PICTURE],
     },
   }
 }
@@ -303,11 +327,11 @@ function buildArchiveRoute(path: string): LegacyRoute {
   const title = buildArchiveTitle(path)
   const matchingPosts = findArchivePosts(path)
   const postLinks = matchingPosts.length > 0
-    ? matchingPosts.map((post) => `<li><a href="${post.path}">${escapeHtml(post.title)}</a></li>`).join('')
+    ? matchingPosts.map((post) => `<li><a href="${post.path}">${escapeHtml(getLegacyHeadline(post))}</a></li>`).join('')
     : LEGACY_SITE_INVENTORY.routes
         .filter((route) => route.kind === 'post')
         .slice(0, 12)
-        .map((post) => `<li><a href="${post.path}">${escapeHtml(post.title)}</a></li>`)
+        .map((post) => `<li><a href="${post.path}">${escapeHtml(getLegacyHeadline(post))}</a></li>`)
         .join('')
 
   return {
@@ -333,7 +357,7 @@ function buildArchiveRoute(path: string): LegacyRoute {
     bodyText: `${title} Legacy Sluglines archive.`,
     contentHtml: `<h1>${escapeHtml(title.replace(' - Sluglines', ''))}</h1><p>Legacy Sluglines archive page preserved from the original site structure.</p><ul>${postLinks}</ul>`,
     ctas: [],
-    links: matchingPosts.map((post) => ({ text: post.title, href: post.path })),
+    links: matchingPosts.map((post) => ({ text: getLegacyHeadline(post), href: post.path })),
     assets: [],
     forms: [],
   }

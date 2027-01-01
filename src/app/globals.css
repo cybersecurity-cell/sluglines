@@ -19,7 +19,7 @@
   --border:    #E7E5E4;
   --text:      #17202A;
   --muted:     #475569;
-  --accent:    #2E7D46;
+  --accent:    #0B5A3C;
   --driver:    #1E40AF;
   --rider:     #92400E;
   --urgent:    #991B1B;
@@ -43,9 +43,9 @@ html { scroll-behavior: smooth; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-outfit), system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.65;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -65,8 +65,8 @@ body {
    * hover goes DARKER rather than lighter: white on sky-500 was ~2.9:1 and axe
    * reported it as a `serious` color-contrast violation the first time
    * tests/e2e/accessibility.spec.ts ran (#35), on the primary call to action of
-   * the whole site. White on the §10 accent #2E7D46 is 5.07:1, and on the
-   * #245F37 hover it is 7.28:1 — both pinned in scripts/contrast-check.mjs,
+   * the whole site. White on the §10 accent #0B5A3C is 8.26:1, and on the
+   * #084530 hover it is 11.03:1 — both pinned in scripts/contrast-check.mjs,
    * which is the table that did not cover this pair when #35 found it.
    *
    * `.btn-secondary` mattered more than a recolour. It was `text-sky-400` on a
@@ -79,10 +79,10 @@ body {
    * never rendered. `shadow-lg` below was doing the visible work all along.
    */
   .btn-primary {
-    @apply inline-flex items-center gap-2 min-h-[44px] bg-[#2E7D46] hover:bg-[#245F37] text-white font-semibold py-3 px-7 rounded-xl transition-all duration-200 shadow-lg;
+    @apply inline-flex items-center gap-2 min-h-[44px] bg-[#0B5A3C] hover:bg-[#084530] text-white font-semibold py-3 px-7 rounded-xl transition-all duration-200 shadow-lg;
   }
   .btn-secondary {
-    @apply inline-flex items-center gap-2 min-h-[44px] border border-[#2E7D46]/40 text-[#2E7D46] hover:bg-[#EAF2ED] font-semibold py-3 px-7 rounded-xl transition-all duration-200;
+    @apply inline-flex items-center gap-2 min-h-[44px] border border-[#0B5A3C]/40 text-[#0B5A3C] hover:bg-[#EAF2ED] font-semibold py-3 px-7 rounded-xl transition-all duration-200;
   }
   .card {
     @apply rounded-2xl border p-6;
@@ -91,7 +91,7 @@ body {
   }
   .card-hover {
     @apply transition-all duration-200 hover:-translate-y-0.5;
-    &:hover { box-shadow: 0 8px 32px rgba(23,32,42,0.12), 0 0 0 1px rgba(46,125,70,0.15); }
+    &:hover { box-shadow: 0 8px 32px rgba(23,32,42,0.12), 0 0 0 1px rgba(11,90,60,0.15); }
   }
   .badge {
     @apply text-xs font-semibold px-2.5 py-1 rounded-full;
@@ -101,17 +101,28 @@ body {
     animation: pulse-dot 2s ease-in-out infinite;
   }
   /*
-   * The §10 accent and the mono face every other eyebrow on the public surface
-   * uses. This label only ever renders on `/how-it-works`.
+   * The §10 accent. This label only ever renders on `/how-it-works`.
    */
   .section-label {
-    @apply font-mono text-xs font-semibold tracking-widest uppercase;
-    color: #2E7D46;
+    @apply text-xs font-semibold tracking-widest uppercase;
+    color: #0B5A3C;
+  }
+  /*
+   * The home page's line lists fold on a phone and always show on a wide screen
+   * (D-141). A browser without ::details-content keeps a tappable heading.
+   */
+  @supports selector(::details-content) {
+    @media (min-width: 1024px) {
+      .line-card::details-content { content-visibility: visible; block-size: auto; }
+      .line-card > summary { list-style: none; pointer-events: none; }
+      .line-card > summary::-webkit-details-marker { display: none; }
+    }
   }
   .h-display {
-    font-family: var(--font-syne), sans-serif;
+    font-family: var(--font-heading), sans-serif;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: balance;
   }
 }
 
@@ -146,7 +157,7 @@ body {
 .legacy-content h3,
 .legacy-content h4 {
   color: #17202A;
-  font-family: var(--font-syne), system-ui, sans-serif;
+  font-family: var(--font-heading), system-ui, sans-serif;
   line-height: 1.2;
   margin: 1.5rem 0 0.75rem;
 }
@@ -178,7 +189,7 @@ body {
  * article whose frame is already §10.
  */
 .legacy-content a {
-  color: #2E7D46;
+  color: #0B5A3C;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -216,8 +227,8 @@ body {
 
 .legacy-content input[type='submit'],
 .legacy-content button {
-  background: #2E7D46;
-  border-color: #2E7D46;
+  background: #0B5A3C;
+  border-color: #0B5A3C;
   color: #fff;
   cursor: pointer;
   font-weight: 700;

@@ -1,15 +1,20 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-import { ArrowLeft, ExternalLink, MapPinned, Navigation, Users } from 'lucide-react'
+import { ExternalLink, MapPinned, Navigation, Users } from 'lucide-react'
 import CommunityLinksCard from '@/components/CommunityLinksCard'
+import EtiquetteBand from '@/components/EtiquetteBand'
 import SpotCheckInCard from '@/components/SpotCheckInCard'
+import SpotLines from '@/components/SpotLines'
 import SpotLiveCounts from '@/components/SpotLiveCounts'
+import SpotMap from '@/components/SpotMap'
 import SpotPhoto from '@/components/SpotPhoto'
 import SpotQuickFacts from '@/components/SpotQuickFacts'
+import SpotUpdates from '@/components/SpotUpdates'
+import TextWithLinks from '@/components/TextWithLinks'
 import { getPrimaryFacebookUrlForSpot } from '@/lib/community-channels'
-import { isSafeExternalLinkUrl } from '@/lib/domain/locations'
+import { isShownExternalLinkUrl } from '@/lib/domain/locations'
 import type { MemberPresence } from '@/lib/domain/fast-board'
 import type { PublicCountsAvailability, PublicSpotCounts } from '@/lib/domain/public-counts'
+import { hasSpotMap, spotPins } from '@/lib/domain/spot-maps'
 import type { PublicLocation } from '@/lib/public-directory'
 import type { CheckInOutcome, CheckOutOutcome } from '@/app/spots/actions'
 
@@ -23,6 +28,7 @@ interface SpotDetailLayoutProps {
    * fabricated "not checked in".
    */
   presence?: MemberPresence
+  signInOpen?: boolean
   checkIn?: CheckInOutcome
   checkOut?: CheckOutOutcome
 }
@@ -43,120 +49,149 @@ export default function SpotDetailLayout({
   counts,
   availability,
   presence = PRESENCE_NOT_READ,
+  signInOpen = true,
   checkIn,
   checkOut,
 }: SpotDetailLayoutProps) {
-  // Four legacy-only spots publish no coordinates (Docs/DECISIONS.md D-31); a
-  // maps link built from `null,null` would land in the Gulf of Guinea, so those
-  // fall back to a name search.
-  const mapsUrl =
-    location.latitude !== null && location.longitude !== null
-      ? `https://google.com/maps/?q=${location.latitude},${location.longitude}`
-      : `https://google.com/maps/?q=${encodeURIComponent(`${location.name} ${location.county} VA`)}`
-  const lines = location.linesTo.length > 0 ? location.linesTo : location.linesFrom
+  // Where one pin marks the spot it is the better point: Montclair Northgate's
+  // row is 2 km off (D-140). A lot with several lines keeps the row's own point.
+  // Two spots have neither (D-31), so those fall back to a name search.
+  const pins = spotPins(location.slug)
+  const { latitude, longitude } = location
+  const pin = pins.length !== 1 && latitude !== null && longitude !== null ? { latitude, longitude } : pins[0]
+  const mapsUrl = pin
+    ? `https://google.com/maps/?q=${pin.latitude},${pin.longitude}`
+    : `https://google.com/maps/?q=${encodeURIComponent(`${location.name} ${location.county} VA`)}`
   const communityUrl = getPrimaryFacebookUrlForSpot(location.routeSlug) || location.communityUrl
 
+  // Some old descriptions are a full set of directions. Those get their own
+  // section, so the header stays short enough to read at a curb.
+  const longDescription = location.description.length > 320
+  const mapped = hasSpotMap(location.slug)
+  const facts = [
+    { label: 'Best time', value: location.peakHours?.replace(/^Peak rides: /, '') },
+    { label: 'Going to', value: location.destination },
+    { label: 'Parking', value: /^[\d,]+ (parking )?spaces\.$/i.test(location.parking ?? '') ? location.parking?.replace(/\.$/, '') : undefined },
+  ].filter((fact) => fact.value)
+
   return (
-    <div className="bg-[#FAFAF8]">
-      <div className="mx-auto max-w-6xl px-4 py-8 lg:py-10">
-        <Link
-          href="/spots"
-          className="mb-6 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-slate-700 hover:text-[#2E7D46]"
-        >
-          <ArrowLeft aria-hidden className="h-4 w-4" />
-          Slug pickup locations
-        </Link>
+    <div className="bg-white">
+      <section className="bg-[#0B5A3C] text-white">
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-4 md:pb-14 md:pt-6">
+          <Link
+            href="/spots"
+            className="inline-flex min-h-[44px] items-center text-sm font-semibold underline underline-offset-4 hover:no-underline"
+          >
+            All pickup spots
+          </Link>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-          {/* Not a <main>: the root layout already has one, and a nested landmark is an axe finding (issue #141). */}
-          <div className="space-y-5">
-            <section className="rounded-lg border border-stone-200 bg-white">
-              <div className="border-b border-stone-200 px-5 py-4">
-                <div className="flex flex-wrap gap-2">
-                  <Badge>{location.corridor}</Badge>
-                  <Badge>{location.direction} line</Badge>
-                  <Badge>{location.isActive ? 'Active' : 'Inactive'}</Badge>
-                </div>
-              </div>
+          <div className="mt-2 grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
+            <div>
+              <p className="font-semibold">
+                {location.corridor}, {location.direction.toLowerCase()} line
+              </p>
+              <h1 className="h-display mt-1 text-4xl md:text-6xl">{location.name}</h1>
+              {!location.isActive && (
+                <p className="mt-4 inline-block rounded-md bg-[#F7D417] px-3 py-1.5 font-semibold text-[#17202A]">
+                  Inactive: no line is believed to be running here
+                </p>
+              )}
+              {!longDescription && (
+                <p className="mt-5 max-w-xl text-lg">
+                  <TextWithLinks text={location.description} linkClassName="break-words underline hover:no-underline" />
+                </p>
+              )}
 
-              <div className="p-5">
-                <h1 className="h-display max-w-3xl text-4xl text-[#17202A] md:text-5xl">{location.name}</h1>
-                <p className="mt-4 max-w-3xl text-lg leading-relaxed text-slate-700">{location.description}</p>
+              <dl className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:gap-x-10">
+                {facts.map((fact) => (
+                  <div key={fact.label} className="max-w-xs">
+                    <dt className="text-sm">{fact.label}</dt>
+                    <dd className="h-display text-xl">{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
 
-                <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3">
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-display inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg bg-[#F7D417] px-6 text-base text-[#17202A] hover:bg-[#FFE34D]"
+                >
+                  <Navigation aria-hidden className="h-5 w-5" />
+                  Open in Maps
+                </a>
+                {communityUrl && (
                   <a
-                    href={mapsUrl}
+                    href={communityUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#2E7D46] px-4 py-3 text-sm font-bold text-white hover:bg-[#245F37]"
+                    className="h-display inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg border-2 border-white px-6 text-base text-white hover:bg-white hover:text-[#0B5A3C]"
                   >
-                    <Navigation aria-hidden className="h-4 w-4" />
-                    Open in Maps
+                    <Users aria-hidden className="h-5 w-5" />
+                    Facebook group
                   </a>
-                  {communityUrl && (
-                    <a
-                      href={communityUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-3 text-sm font-bold text-[#17202A] hover:border-[#2E7D46] hover:text-[#2E7D46]"
-                    >
-                      <Users aria-hidden className="h-4 w-4" />
-                      Community Group
-                    </a>
-                  )}
-                </div>
+                )}
               </div>
-            </section>
+            </div>
 
+            <div className="space-y-4">
+              <SpotMap location={location} />
+              {!mapped && (
+                <div className="rounded-lg bg-white p-3">
+                  <SpotPhoto image={location.image} spotName={location.name} />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <SpotUpdates slug={location.slug} />
+
+      {longDescription && (
+        <section className="mx-auto max-w-6xl px-4 pt-12 md:pt-16">
+          <h2 className="h-display text-3xl text-[#17202A] md:text-4xl">About this spot</h2>
+          <p className="mt-4 max-w-3xl text-slate-700">
+            <TextWithLinks text={location.description} />
+          </p>
+        </section>
+      )}
+
+      <SpotLines location={location} />
+
+      <div className="bg-[#F2F5F2]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_380px]">
+          {/* Not a <main>: the root layout already has one, and a nested landmark is an axe finding (issue #141). */}
+          <div className="space-y-6">
             <SpotQuickFacts location={location} />
 
             <CommunityLinksCard spotSlug={location.routeSlug} fallbackUrl={location.communityUrl} />
 
             <section className="rounded-lg border border-stone-200 bg-white p-5">
-              <h2 className="h-display text-xl text-[#17202A]">Location details</h2>
-              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-                <InfoBlock title="Line direction" value={`${location.direction} route`} />
-                <InfoBlock title="Corridor" value={location.corridor} />
-                <InfoBlock title="Current status" value={location.isActive ? 'Active listing' : 'Currently inactive'} />
-                <InfoBlock
-                  title="Map coordinates"
-                  value={
-                    location.latitude !== null && location.longitude !== null
-                      ? `${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`
-                      : 'Not published for this spot'
-                  }
-                />
-              </div>
-
-              {lines.length > 0 && (
-                <div className="mt-5">
-                  <h3 className="mb-3 font-mono text-xs font-bold uppercase tracking-wide text-slate-600">Known destinations</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {lines.map((line) => (
-                      <span key={line} className="rounded-full border border-stone-200 bg-[#FAFAF8] px-3 py-1 text-sm font-semibold text-slate-700">
-                        {line}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <h2 className="h-display text-xl text-[#17202A]">More about this spot</h2>
+              <p className="mt-3 text-sm text-slate-700">
+                Map coordinates:{' '}
+                {pin ? `${pin.latitude.toFixed(4)}, ${pin.longitude.toFixed(4)}` : 'Not published for this spot'}
+              </p>
 
               {location.externalLinks && location.externalLinks.length > 0 && (
                 <div className="mt-5 rounded-lg border border-stone-200 bg-[#FAFAF8] p-4">
-                  <h3 className="mb-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wide text-slate-600">
+                  <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-[#17202A]">
                     <ExternalLink aria-hidden className="h-4 w-4" />
                     External links
                   </h3>
+                  <p className="mb-2 text-xs text-slate-600">From the old Sluglines page. Some may no longer work.</p>
                   <ul className="space-y-1 text-sm">
                     {location.externalLinks
-                      .filter((link) => isSafeExternalLinkUrl(link.url))
+                      .filter((link) => isShownExternalLinkUrl(link.url))
                       .map((link) => (
                         <li key={link.url}>
                           <a
                             href={link.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[#2E7D46] underline hover:text-[#245F37]"
+                            className="text-[#0B5A3C] underline hover:text-[#084530]"
                           >
                             {link.label}
                           </a>
@@ -168,7 +203,7 @@ export default function SpotDetailLayout({
 
               {location.notes && (
                 <div className="mt-5 rounded-lg border border-stone-200 bg-[#FAFAF8] p-4">
-                  <h3 className="mb-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wide text-slate-600">
+                  <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-[#17202A]">
                     <MapPinned aria-hidden className="h-4 w-4" />
                     Notes
                   </h3>
@@ -178,8 +213,7 @@ export default function SpotDetailLayout({
             </section>
           </div>
 
-          <aside className="space-y-4">
-            <SpotPhoto image={location.image} spotName={location.name} />
+          <aside className="space-y-6">
             <SpotCheckInCard
               spot={{
                 slug: location.slug,
@@ -189,6 +223,7 @@ export default function SpotDetailLayout({
                 isActive: location.isActive,
               }}
               presence={presence}
+              signInOpen={signInOpen}
               checkIn={checkIn}
               checkOut={checkOut}
             />
@@ -199,26 +234,17 @@ export default function SpotDetailLayout({
               isActive={location.isActive}
               peakHours={location.peakHours}
             />
+            {mapped && location.image && (
+              <SpotPhoto image={location.image} spotName={location.name} />
+            )}
+            {location.moreImages?.map((image) => (
+              <SpotPhoto key={image.src} image={image} spotName={location.name} />
+            ))}
           </aside>
         </div>
       </div>
-    </div>
-  )
-}
 
-function Badge({ children }: { children: ReactNode }) {
-  return (
-    <span className="rounded-full border border-stone-200 bg-[#FAFAF8] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wide text-slate-700">
-      {children}
-    </span>
-  )
-}
-
-function InfoBlock({ title, value }: { title: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-stone-200 bg-[#FAFAF8] p-4">
-      <div className="font-mono text-xs font-bold uppercase tracking-wide text-slate-600">{title}</div>
-      <div className="mt-1 font-semibold text-[#17202A]">{value}</div>
+      <EtiquetteBand title="First time slugging?" linkText="Read the rules and etiquette" />
     </div>
   )
 }

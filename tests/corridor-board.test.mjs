@@ -27,6 +27,8 @@ import {
   seatsRemaining,
   buildCorridorBoard,
 } from '../src/lib/domain/index.ts'
+import { BOARD_TIME_ZONE, FULL_RIDE_LINGER_MS, FULL_RIDE_STATES, offerWindow } from '../src/lib/domain/board.ts'
+import { corridorDirectionOf } from '../src/lib/domain/corridor.ts'
 import { SPOT_LOCATIONS } from '../src/lib/domain/locations.ts'
 
 const root = process.cwd()
@@ -141,6 +143,24 @@ assert.equal(
   'an id outside the one pair gets no invented label'
 )
 
+// The board groups rides by direction (D-143), so every row it can fetch has one.
+assert.equal(corridorDirectionOf(corridor, HORNER_ID, LENFANT_ID), 'horner-to-lenfant')
+assert.equal(corridorDirectionOf(corridor, LENFANT_ID, HORNER_ID), 'lenfant-to-horner')
+assert.equal(corridorDirectionOf(corridor, 'not-a-real-id', LENFANT_ID), undefined)
+
+// A pickup window is always written on the corridor's clock, whatever the server's
+// is (issue #134): these are 11:50Z and 20:15Z.
+assert.equal(BOARD_TIME_ZONE, 'America/New_York', 'the board zone is Eastern, pinned')
+assert.deepEqual(offerWindow('2027-01-07T11:50:00Z', '2027-01-07T12:20:00Z'), { time: '6:50 to 7:20', half: 'AM', date: 'Thu, Jan 7' })
+assert.deepEqual(offerWindow('2026-07-07T20:15:00Z', '2026-07-07T20:45:00Z'), { time: '4:15 to 4:45', half: 'PM', date: 'Tue, Jul 7' }, 'in summer time too')
+assert.deepEqual(
+  offerWindow('2027-01-07T16:45:00Z', '2027-01-07T17:15:00Z'),
+  { time: '11:45 AM to 12:15 PM', half: '', date: 'Thu, Jan 7' },
+  'across noon, each end says which half it is in'
+)
+assert.equal(offerWindow('2027-01-08T03:30:00Z', '2027-01-08T04:00:00Z').date, 'Thu, Jan 7', "the day is the corridor's, not UTC's")
+assert.equal(offerWindow('nonsense', '2027-01-07T12:20:00Z').time, 'Unknown time')
+
 // -----------------------------------------------------------------------------
 // board.ts — seat math and the view model, over rows nobody fetched
 // -----------------------------------------------------------------------------
@@ -200,6 +220,7 @@ function row(overrides = {}) {
   assert.equal(offer.id, 'offer-1')
   assert.equal(offer.posterRole, 'driver')
   assert.equal(offer.directionLabel, "Horner Rd -> L'Enfant Plaza")
+  assert.equal(offer.direction, 'horner-to-lenfant')
   assert.equal(offer.seatsRemaining, 2)
   assert.equal(offer.state, 'OPEN')
   assert.equal(offer.revision, 1)
@@ -311,12 +332,36 @@ assert.match(boardPage, /offer\.mySeat\?\.state === 'ACTIVE' \?/, 'release is of
 assert.match(boardPage, /searchParams\?: Promise<\{ done\?: string; error\?: string \}>/, 'outcomes come back in the URL')
 assert.match(boardPage, /href="#post-seat-form"/, 'the empty state still anchors to the form')
 
+// D-144: a ride leaves the open list when its last seat is taken, and that is the
+// one state its poster can confirm it from. So its own people must still see it.
+{
+  assert.deepEqual([...FULL_RIDE_STATES], ['RESERVED', 'CONFIRMED', 'ARRIVING'])
+  assert.equal(FULL_RIDE_STATES.some((state) => BOARD_VISIBLE_STATES.includes(state)), false, 'a ride is open or full, never both')
+  assert.equal(FULL_RIDE_LINGER_MS, 7_200_000, 'and it leaves the board two hours after pickup ends')
+
+  const full = { state: 'RESERVED', seats_total: 3, seats_taken: 3 }
+  const board = buildCorridorBoard(
+    [row({ id: 'mine', poster_id: VIEWER, ...full }), row({ id: 'seat', ...full }), row({ id: 'unknown', ...full })],
+    { viewerId: VIEWER, corridor, reservations: [{ offer_id: 'seat', state: 'ACTIVE', seats: 1 }] }
+  )
+  assert.deepEqual(board.yours.map((o) => o.id), ['mine', 'seat'], 'the poster and the riders keep a full ride')
+  assert.deepEqual(board.others, [], 'and nobody is offered a seat on one')
+  assert.equal(board.yours[0].seatsTotal, 3)
+  assert.equal(buildCorridorBoard([row(full)], { viewerId: VIEWER, corridor }).empty, true, 'a ride nobody may see leaves the board empty')
+
+  assert.match(corridorBoardIo, /state\.in\.\(\$\{BOARD_VISIBLE_STATES\.join\(','\)\}\)/, 'the read takes every open ride')
+  assert.match(corridorBoardIo, /and\(state\.in\.\(\$\{FULL_RIDE_STATES\.join\(','\)\}\),window_end\.gte\."\$\{stillShown\}"\)/, 'and full ones until they are past')
+  assert.match(boardPage, /offer\.state === 'RESERVED' && \(\s*<form action=\{confirmOwnRide\}>/, 'the poster confirms from the one state the database allows')
+  assert.match(boardPage, /offer\.state !== 'ARRIVING' && \(\s*<form action=\{withdrawConfirmedSeat\}>/, 'no withdrawal is offered that the database would refuse')
+}
+
 // The actions: server-only, both writers by name, deterministic keys derived
 // from (offer, revision) so a double tap replays rather than repeats, parsed
 // through the same validator the fetch routes use, no actor parameter.
 const boardActions = fs.readFileSync(path.join(root, 'src/app/board/actions.ts'), 'utf8')
 assert.match(boardActions, /'use server'/)
 assert.match(boardActions, /'offer_cancel'/)
+assert.match(boardActions, /transition\('confirm', 'offer_confirm', formData\)/, 'the same writer both confirm routes call')
 assert.match(boardActions, /'offer_release_seat'/)
 assert.match(boardActions, /parseTransitionInput\(/, 'the same validation the routes apply')
 assert.match(boardActions, /idempotency_key: `board-\$\{operation\}:\$\{String\(offerId\)\}:\$\{String\(expectedRevision\)\}`/, 'the key is derived from what is being asked, so a double tap replays')
@@ -338,10 +383,29 @@ assert.match(postForm, /LEAVING_IN_PRESETS_MINUTES = \[10, 20, 30, 45\]/, '"leav
 assert.match(postForm, /WINDOW_MINUTES = 30/, 'a fixed pickup window')
 assert.match(postForm, /DEFAULT_SEATS = 3/, 'seats default to a car, not one')
 assert.match(postForm, /useState\(initialWindow\.start\)/, 'the start is pre-filled')
-assert.match(postForm, /aria-pressed=\{leavingIn === minutes\}/, 'the chosen preset is announced')
+assert.match(postForm, /aria-pressed=\{chosen === option\.value\}/, 'the chosen button of each group is announced')
 assert.match(postForm, /const windowInvalid =/, 'end-after-start is checked client-side')
 assert.match(postForm, /disabled=\{pending \|\| windowInvalid\}/, 'and blocks the submit')
 assert.match(postForm, /min=\{toLocalInputValue\(new Date\(\)\)\}/, 'the start cannot be in the past')
+
+// #203: the confirmation said "on the board below" — true when the form sat
+// above the offers, false from #140 onward, which moved the open list above it.
+// Nothing is below that message but the footer. The direction it now names is
+// only correct because of the page order asserted above ("Yours" above the open
+// list, both above the post form), so the two belong in the same file: a future
+// reordering fails there, and this says what the copy then owes.
+assert.match(postForm, /at the top of this page, under Your rides\./, 'the confirmation points up the page, at the card')
+assert.match(boardPage, /\{oneSeat \? 'Your seat' : 'Your rides'\}/, 'which has that name whenever it holds an offer')
+assert.match(boardPage, /const oneSeat = board\.yours\.length === 1 && !board\.yours\[0\]\.isMine/)
+assert.equal(/board (above|below)/.test(postForm), false, 'the form is beside the board on a wide screen, not under it (#203, D-143)')
+
+// D-143. The pickers sit in a closed <details>, and a browser cannot point at a
+// field in there: left to itself it refuses the press and says nothing. So the form
+// checks its own window, and "leaving in" counts from the press.
+assert.match(postForm, /<form onSubmit=\{handleSubmit\} noValidate/, 'the browser does not refuse a press in silence')
+assert.match(postForm, /const refusal = windowProblem\(window\)/, 'the form says what is wrong with the window')
+assert.match(postForm, /if \(leavingIn !== null\) \{\s*window = windowFromNow\(leavingIn\)/, 'a preset is counted from the press')
+assert.match(postForm, /if \(attempt\) void submit\(attempt\)/, 'a retry repeats the attempt, key included')
 
 // After "Reserved." the rider is told what happens next.
 const reserveButton = fs.readFileSync(path.join(root, 'src/components/ReserveSeatButton.tsx'), 'utf8')
@@ -358,12 +422,12 @@ assert.equal(/useState\(/.test(liveUpdated), false, 'no client state to hydrate;
 // window label is pinned to Eastern time, and the 404 is branded.
 assert.match(boardPage, /bg-white text-\[#17202A\]/, '/board must paint its own §10 ground and ink')
 assert.equal(
-  (boardPage.match(/<BoardShell>/g) ?? []).length,
-  3,
-  'all three branches (signed-out, unavailable, board) must render inside the light shell'
+  (boardPage.match(/<BoardShell\n/g) ?? []).length,
+  4,
+  'all four branches (sign-in closed, signed-out, unavailable, board) must render inside the light shell'
 )
-assert.match(boardPage, /BOARD_TIME_ZONE = 'America\/New_York'/, 'the board zone is Eastern, pinned')
-assert.match(boardPage, /timeZone: BOARD_TIME_ZONE/, 'windowLabel must format in the pinned zone, never the server\'s')
+assert.match(boardPage, /offerWindow\(offer\.windowStart, offer\.windowEnd\)/, 'every row is written by the pinned formatter above')
+assert.match(boardPage, /timeZone: BOARD_TIME_ZONE/, 'and "Updated" is formatted in the same zone, never the server\'s')
 assert.match(boardPage, /timeZoneName: 'short'/, 'the label must name the zone so a reader knows whose clock it is')
 
 const notFoundPage = fs.readFileSync(path.join(root, 'src/app/not-found.tsx'), 'utf8')

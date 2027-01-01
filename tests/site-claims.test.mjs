@@ -106,9 +106,11 @@ for (const relativePath of namedPaths) {
   )
 }
 
-// --- /app: preserved, and says so ------------------------------------------------
+// --- /app says the apps are gone; its archived copy says when it was written ------
 const appPage = read('src/app/app/page.tsx')
-assert.match(appPage, /notice="This page is preserved from the 2018 Sluglines site\. The iOS and Android apps it describes are no longer maintained or available\./, '/app carries a present-tense qualifier')
+assert.match(appPage, /The app has retired\./, '/app opens by saying so')
+assert.match(appPage, /description: DESCRIPTION/, 'and search results do not offer a download')
+assert.match(read('src/app/[...legacyPath]/page.tsx'), /'\/mobile-app\/' \? APP_NOTICE/, 'the archived copy carries a present-tense qualifier')
 const legacyPage = read('src/components/LegacyContentPage.tsx')
 assert.match(legacyPage, /notice\?: string/, 'LegacyContentPage accepts a notice')
 assert.match(legacyPage, /role="note"/, 'and renders it as a note above the preserved body')
@@ -118,15 +120,15 @@ assert.match(legacyPage, /dangerouslySetInnerHTML=\{\{ __html: safeContentHtml \
 const layout = read('src/app/layout.tsx')
 assert.equal(/REGISTER/.test(layout), false, 'phone sign-in has no separate registration; the footer must not advertise one')
 assert.equal(/metroshutdown-2019/.test(layout), false, 'a 2019 event is not a quick link')
-assert.match(layout, /href="\/lostfound"/, 'Lost & Found is the quick link in its place')
-assert.match(layout, /href="mailto:admin@sluglines\.com"/, 'the contact address is a mailto link')
-assert.match(layout, /SIGN IN/, 'the footer names the one identity action the site has')
+assert.match(layout, /href: '\/lostfound'/, 'Lost & Found is the quick link in its place')
+assert.match(layout, /href=\{`mailto:\$\{CONTACT_EMAIL\}`\}/, 'the contact address is a mailto link')
+assert.match(layout, /label: 'Sign in', href: '\/login'/, 'the footer names the one identity action the site has')
 
 // Every outbound link the footer offers is https. The legacy inventory's
 // `socialLinks` carried `http://facebook.com/sluglines` and the rebuilt footer
 // inherited it, alone among the three. The inventory keeps its original value;
 // this footer is current copy and does not ship an http:// link.
-const footerOutbound = [...layout.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => m[1])
+const footerOutbound = [...layout.matchAll(/href: '(https?:\/\/[^']+)'/g)].map((m) => m[1])
 assert.ok(footerOutbound.length >= 3, 'the footer still carries its outbound links')
 assert.deepEqual(
   footerOutbound.filter((url) => url.startsWith('http://')),

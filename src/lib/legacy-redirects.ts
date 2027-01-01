@@ -44,11 +44,13 @@ export type LegacyRedirectReason =
   | 'forum-lost-and-found'
   | 'legacy-spot-page'
   | 'legacy-post-alias'
+  | 'unread-page'
 
 export type LegacyGoneReason =
   | 'forum-topic'
   | 'forum-account'
   | 'unknown-spot-page'
+  | 'unread-page'
 
 export type LegacyDisposition =
   | { kind: 'render' }
@@ -56,6 +58,17 @@ export type LegacyDisposition =
   | { kind: 'gone'; status: 410; reason: LegacyGoneReason }
 
 const RENDER: LegacyDisposition = { kind: 'render' }
+
+/**
+ * The three pages the old site answered 500 for, so the archive holds an error
+ * message instead of their content (D-137). Two have a clear successor. Nothing
+ * records what `/form/` was, so it is gone rather than sent to a guess.
+ */
+const UNREAD_PAGES: ReadonlyMap<string, LegacyDisposition> = new Map([
+  ['/lost-and-found/', { kind: 'redirect', status: MOVED_PERMANENTLY, target: LOSTFOUND_PATH, reason: 'unread-page' }],
+  ['/maps/', { kind: 'redirect', status: MOVED_PERMANENTLY, target: SPOTS_PATH, reason: 'unread-page' }],
+  ['/form/', { kind: 'gone', status: GONE, reason: 'unread-page' }],
+])
 
 /** Canonical `/spots/<routeSlug>` for each legacy `/slug_pickup/<slug>/`. */
 const SPOT_ROUTE_BY_SLUG: ReadonlyMap<string, string> = new Map(
@@ -110,6 +123,9 @@ export function classifyLegacyPath(pathname: string): LegacyDisposition {
   const segments = segmentsOf(path)
   const [first, second] = segments
 
+  const unread = UNREAD_PAGES.get(path)
+  if (unread) return unread
+
   if (first === 'forum') {
     // The forum root is where the legacy site's own navigation pointed, and
     // §3.1 makes the L&F board the landing target of that traffic.
@@ -147,7 +163,8 @@ export function classifyLegacyPath(pathname: string): LegacyDisposition {
   // canonical path rather than a 410. The indexes stay — they are real pages in
   // this app. See D-32 for the part of §8's `/blog/**`, `/news/**` rule that is
   // deliberately not applied yet.
-  if ((first === 'blog' || first === 'news') && segments.length > 1) {
+  // A bare year is this app's own page, `/blog/2018` (D-142).
+  if ((first === 'blog' || first === 'news') && segments.length > 1 && !/^\d{4}$/.test(segments[1])) {
     return {
       kind: 'redirect',
       status: MOVED_PERMANENTLY,

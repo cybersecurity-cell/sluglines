@@ -8,14 +8,15 @@
  * that job runs.
  */
 
-/** The address the site footer already shows. */
-export const PRIVACY_CONTACT_EMAIL = 'admin@sluglines.com'
-
 /**
- * `null` until the owner approves the wording. While it is null the page shows
- * a draft notice; set it to the approval date, e.g. 'January 5, 2027'.
+ * `null` until the owner approves the wording and the deletion jobs run. Until
+ * then the live site has no such page and nothing links to it, and a preview
+ * shows it with a draft notice. Set the date, e.g. 'January 15, 2027', to
+ * publish the page and its links.
  */
 export const PRIVACY_EFFECTIVE_DATE: string | null = null
+
+export const PRIVACY_PUBLISHED = PRIVACY_EFFECTIVE_DATE !== null
 
 export interface PrivacyEntry {
   readonly term: string
@@ -33,13 +34,14 @@ export const PRIVACY_SUMMARY: readonly string[] = [
   'Other members never see your phone number, unless you type it somewhere they can read.',
   'Any signed-in member can see an open ride post, including its spots and times.',
   'We don’t use your device’s location. You pick your spot yourself.',
-  'We don’t run ads or analytics trackers.',
+  'We don’t run ads. We count visits without cookies, and the counts don’t say who you are.',
 ]
 
 export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
   {
     id: 'collect',
     title: 'What we collect',
+    intro: 'If you only read the guide and never sign in, just the last two apply to you.',
     entries: [
       {
         term: 'Phone number',
@@ -76,6 +78,11 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
         term: 'Cookies',
         detail:
           'Only the ones that sign you in. One holds your phone number for up to 10 minutes while you enter your code.',
+      },
+      {
+        term: 'Visit counts',
+        detail:
+          'Which page was opened and when, the site you came from, your rough location (such as your city), and your type of browser and device. We leave out anything you typed into a search.',
       },
       {
         term: 'Technical data',
@@ -132,13 +139,14 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       },
       {
         term: 'Vercel',
-        detail: 'Hosts the site. Everything you send us passes through it, and it keeps technical logs.',
+        detail:
+          'Hosts the site. Everything you send us passes through it, and it keeps technical logs. It also counts visits for us. To tell visitors apart it uses a code made from your request, not a cookie, and discards the code after 24 hours.',
       },
       { term: 'Anthropic', detail: 'Runs the AI behind the assistant. It gets data only when the assistant is used.' },
       {
         term: 'Websites in our archive',
         detail:
-          'Some pages saved from the old Sluglines site load pictures from other websites, such as Google, Facebook and Gravatar. Those websites can see your IP address when you open one of those pages.',
+          'Some pages saved from the old Sluglines site load pictures from other websites, such as Google, Facebook, Gravatar and news sites. Those websites can see your IP address when you open one of those pages.',
       },
     ],
   },

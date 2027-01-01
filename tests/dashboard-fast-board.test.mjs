@@ -27,6 +27,7 @@ import {
   presenceFromRow,
 } from '../src/lib/domain/fast-board.ts'
 import { SPOT_LOCATIONS, activeSpotLocations, findSpotLocation } from '../src/lib/domain/locations.ts'
+import { hasSessionCookie } from '../src/lib/domain/session-cookie.ts'
 import { COUNTS_FRESHNESS_NOTE, UNAVAILABLE_SNAPSHOT } from '../src/lib/domain/public-counts.ts'
 
 const root = process.cwd()
@@ -223,8 +224,7 @@ assert.equal(
   false,
   'the sentence is imported from lib/domain, not re-typed in the component'
 )
-assert.match(fastBoard, /Nothing on this page updates on its own/, 'and says that nothing refreshes it for you')
-assert.match(fastBoard, /\{isLive \?/, 'the claim is made only in the branch that has counts to claim it for')
+assert.match(fastBoard, /\{isLive && <p [^>]*>Busiest first\. \{COUNTS_FRESHNESS_NOTE\}/, 'the claim is made only when there are counts to claim it for')
 
 for (const pushed of ['LiveUpdated', 'setInterval', 'router.refresh', 'realtime', 'channel(', 'subscribe']) {
   for (const [label, source] of [['src/app/dashboard/page.tsx', dashboardPage], ['src/components/FastBoard.tsx', fastBoard]]) {
@@ -347,8 +347,29 @@ assert.match(boardPage, /href="\/spots"[^>]*>\s*Check in at your spot/, "/board'
 assert.equal(/href="\/dashboard"[^>]*>\s*Check in\b/.test(boardPage), false, '/board no longer sends riders to /dashboard to check in')
 
 // And the Board is reachable from the nav, with a sign-in control beside it.
-assert.match(navbar, /href="\/login"/, 'the nav exposes sign-in')
-assert.match(navbar, /Sign in/, 'labelled as such')
+assert.match(navbar, /SIGN_IN = \{ href: '\/login', label: 'Sign in' \}/, 'the nav exposes sign-in')
+
+// D-143: once signed in, the same button is the way to the dashboard. It is
+// decided in the browser from the cookie's name, so the public pages stay static.
+assert.match(navbar, /DASHBOARD = \{ href: '\/dashboard', label: 'Dashboard' \}/, 'and the dashboard after it')
+assert.match(navbar, /hasSessionCookie\(document\.cookie\), \(\) => false\)/, 'the server always renders "Sign in"')
+assert.equal((navbar.match(/href=\{account\.href\}/g) || []).length, 2, 'in the header and in the phone menu')
+assert.equal(/supabase/i.test(stripComments(navbar)), false, 'the header ships no Supabase client')
+
+const COOKIE = 'sb-abcdefgh-auth-token'
+assert.equal(hasSessionCookie(`theme=x; ${COOKIE}=base64-abc`), true)
+assert.equal(hasSessionCookie(`${COOKIE}.0=a; ${COOKIE}.1=b`), true, 'a long session arrives in chunks')
+assert.equal(hasSessionCookie(''), false)
+assert.equal(hasSessionCookie(`${COOKIE}-code-verifier=x`), false, 'a started sign-in is not a session')
+assert.equal(hasSessionCookie(`theme=${COOKIE}`), false, 'the name counts, not the value')
+
+// Sign out (D-143): a server action, for this browser only, that forgets the
+// session here even when Supabase cannot be reached.
+const signOutAction = action.slice(action.indexOf('export async function signOut()'))
+assert.match(dashboardPage, /<form action=\{signOut\}/, 'the dashboard has a Sign out that works without JavaScript')
+assert.match(signOutAction, /auth\.signOut\(\{ scope: 'local' \}\)/, 'signing out here leaves the member\'s other devices alone')
+assert.match(signOutAction, /if \(isSessionCookie\(name\)\) cookieStore\.delete\(name\)/, 'the session cookies are removed by us, not left to the call')
+assert.ok(signOutAction.indexOf('} catch {') < signOutAction.indexOf('cookieStore.delete'), 'after the call, whether or not it failed')
 
 // The Supabase browser client is 62 kB of the dashboard's first load, shipped to
 // parse one button press. It stays off this page.
@@ -372,7 +393,7 @@ assert.equal(/'use client'/.test(panel), false, 'the panel is server-rendered to
 assert.match(
   read('src/components/CheckOutButton.tsx'),
   /'use client'/,
-  'the pending-state button is the only client component on this page'
+  'the check-out button shows that the press landed'
 )
 
 // The presence select is column-explicit, for the same reason `LOCATION_COLUMNS`
@@ -389,17 +410,21 @@ assert.deepEqual(PRESENCE_CHECKIN_COLUMNS.split(','), [
 
 // --- accessibility: colour is never the only carrier (§10, WCAG 1.4.1) ------
 
-for (const componentFile of ['src/components/FastBoard.tsx', 'src/components/CheckInStatusPanel.tsx']) {
+for (const componentFile of ['src/components/FastBoard.tsx', 'src/components/CheckOutButton.tsx']) {
   const component = read(componentFile)
   assert.equal(/aria-hidden/.test(component), true, `${componentFile}: decorative icons are hidden from AT`)
 }
 
-assert.match(board_, /Riders waiting/, 'the rider count is labelled in text')
-assert.match(board_, /Driver offers/, 'the driver count is labelled in text')
+assert.match(panel, /label="Riders waiting"/, 'the rider total is labelled in text')
+assert.match(panel, /label="Driver offers"/, 'the driver total is labelled in text')
+assert.match(dashboardPage, /totals=\{board\.availability === 'live' \? board\.totals : undefined\}/, 'and neither is shown when nobody counted')
 assert.match(board_, /scope="col"/, 'the count columns are headed, not loose digits')
 assert.match(board_, /You are here/, 'the pinned row is marked in text, not only by a highlight')
 assert.match(board_, /Quiet right now/, '§10 empty state: a measured zero says so')
 assert.match(board_, /not switched on yet/, '§10: and is distinguishable from an unmeasured one')
 assert.match(panel, /aria-labelledby="check-in-status-heading"/)
+// The four states stay four states: two of them must not say "not checked in".
+assert.match(panel, /You are signed out, so your check-in is not visible here\./)
+assert.match(panel, /could not be read just now, so this page is not saying whether you are checked in/)
 
 console.log('dashboard-fast-board: ok')

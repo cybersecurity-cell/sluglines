@@ -295,11 +295,11 @@ assert.equal(/searchParams\)\?\.phone|phone\?: string/.test(verifyPage), false, 
 // The resend cooldown is visible and the button cannot be double-tapped; a
 // rate-limited verify is a terminal state; start over is always offered.
 assert.match(verifyForm, /OTP_RESEND_COOLDOWN_SECONDS/, 'the cooldown is the published D-8 figure')
-assert.match(verifyForm, /Resend code in \$\{cooldown\}s/, 'the cooldown is shown as a countdown')
+assert.match(verifyForm, /new code in \{cooldown\} \{cooldown === 1 \? 'second' : 'seconds'\}/, 'the cooldown is shown as a countdown')
 assert.match(verifyForm, /disabled=\{resendDisabled\}/, 'resend is disabled during the cooldown and while in flight')
 assert.match(verifyForm, /if \(resending \|\| cooldown > 0\) return/, 'a second tap during either is a no-op')
 assert.match(verifyForm, /kind === 'rate_limited'\) setLockedOut\(true\)/, 'a rate-limited verify locks the field')
-assert.match(verifyForm, /Start over/, 'a way back to /login is always offered')
+assert.match(verifyForm, /withNext\('\/login', next\)[\s\S]{0,60}Wrong number\?/, 'a way back to /login is always offered')
 
 // /dashboard: a client that cannot be constructed is not "signed out", and it
 // is not a 500 either.

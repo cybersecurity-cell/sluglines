@@ -1,13 +1,12 @@
 import Link from 'next/link'
 import {
   ArrowRight,
-  BadgeCheck,
   Car,
   MapPin,
-  Route,
-  SlidersHorizontal,
   Users,
 } from 'lucide-react'
+
+import { optimizedImageProps } from '@/lib/image-props'
 
 export const metadata = {
   title: 'How It Works - Sluglines',
@@ -15,37 +14,29 @@ export const metadata = {
 }
 
 /**
- * These three cards used to hotlink decorative photographs from
- * `sluglines.com/wp-content/uploads/` — the legacy WordPress host.
- *
- * That was a live production dependency on the site being decommissioned. At the
- * #25 DNS cutover `sluglines.com` points here, those URLs stop resolving, and the
- * page silently loses its images. It also violated this app's own CSP
- * (`img-src 'self' data: blob:`, D-48), so enforcing that policy would have
- * broken them anyway — and re-hosting them instead is blocked on the third-party
- * rights review in #39, which covers exactly these `wp-content` assets.
- *
- * Found by `tests/e2e/console.spec.ts` on its first run (#35): three
- * `ERR_TUNNEL_CONNECTION_FAILED` entries, one per image.
- *
- * The images were decorative — `alt=""` — so removing them loses no information.
- * The circular frame and the icon it contains carry the design on their own.
+ * The old page's three round photographs. They were hotlinked from the legacy
+ * WordPress host, then removed (#35, D-48), and are now served from this app;
+ * the owner confirmed their use on 2026-12-29 (D-141). Never link them from
+ * `sluglines.com/wp-content` again: those URLs stop at the DNS cutover (#25).
  */
 const visualSteps = [
   {
     title: 'Line up',
     caption: 'Riders line up at known pickup spots.',
-    icon: SlidersHorizontal,
+    src: '/images/design/stafford-lot-sign.jpg',
+    alt: 'A green Pentagon - NOVA sign in a Stafford commuter lot',
   },
   {
     title: 'Match destination',
     caption: 'Drivers call out or display their destination.',
-    icon: Route,
+    src: '/images/design/driver-calling-destination.jpg',
+    alt: 'A driver beside a car, calling a destination to riders',
   },
   {
     title: 'Ride together',
     caption: 'Riders heading that way get in and everyone saves time.',
-    icon: BadgeCheck,
+    src: '/images/design/carpool-ride.jpg',
+    alt: 'A driver and two riders in a car',
   },
 ]
 
@@ -131,27 +122,23 @@ export default function HowItWorksPage() {
             <p className="section-label mb-3">What is slugging?</p>
             <h2 className="h-display text-3xl text-[#17202A]">A simple three-part exchange</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
-              The original Sluglines site explained the flow with real commuter photos. This version keeps that same
-              authenticity and makes the process easier to scan on phones and desktops.
+              Riders get a free trip, and the driver gets enough people to use the express lanes.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {visualSteps.map((item) => {
-              const Icon = item.icon
-
-              return (
-                <article key={item.title} className="text-center">
-                  <div className="relative mx-auto aspect-square max-w-[18rem] overflow-hidden rounded-full border border-stone-200 bg-[#EAF2ED]">
-                    <div className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-[#2E7D46] shadow-lg">
-                      <Icon className="h-7 w-7" aria-hidden="true" />
-                    </div>
-                  </div>
-                  <h3 className="h-display mt-5 text-lg text-[#17202A]">{item.title}</h3>
-                  <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-slate-600">{item.caption}</p>
-                </article>
-              )
-            })}
+            {visualSteps.map((item) => (
+              <article key={item.title} className="text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element -- props from getImageProps; see lib/image-props */}
+                <img
+                  {...optimizedImageProps({ src: item.src, alt: item.alt, width: 280, height: 280 })}
+                  alt={item.alt}
+                  className="mx-auto aspect-square w-[250px] rounded-full object-cover lg:w-[280px]"
+                />
+                <h3 className="h-display mt-5 text-lg text-[#17202A]">{item.title}</h3>
+                <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-slate-600">{item.caption}</p>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -162,11 +149,11 @@ export default function HowItWorksPage() {
             return (
               <article key={item.step} className="rounded-lg border border-stone-200 bg-white p-5">
                 <div className="flex gap-4">
-                  <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-[#EAF2ED] text-[#2E7D46]">
+                  <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-[#EAF2ED] text-[#0B5A3C]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="mb-1 font-mono text-xs font-semibold text-[#2E7D46]">{item.step}</div>
+                    <div className="mb-1 text-xs font-semibold text-[#0B5A3C]">{item.step}</div>
                     <h3 className="h-display mb-2 text-lg text-[#17202A]">{item.title}</h3>
                     <p className="text-sm leading-7 text-slate-600">{item.desc}</p>
                   </div>

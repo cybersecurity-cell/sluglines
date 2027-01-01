@@ -25,20 +25,20 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
   return (
     <div className="bg-white text-[#17202A]">
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#2E7D46]">Error</p>
+        <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0B5A3C]">Error</p>
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">This page hit a problem on our end</h1>
         <p className="mt-4 text-base leading-7 text-slate-700">
           Nothing you did caused it, and nothing you posted or reserved was lost. You can try the page again,
           or go back to the spots directory, which needs no account.
         </p>
         {error.digest && (
-          <p className="mt-2 font-mono text-xs text-slate-500">Reference: {error.digest}</p>
+          <p className="mt-2 text-xs text-slate-500">Reference: {error.digest}</p>
         )}
         <div className="mt-6 flex flex-wrap gap-3">
           <button
             type="button"
             onClick={reset}
-            className="inline-flex min-h-[44px] items-center rounded-lg bg-[#2E7D46] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#245F37]"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-[#0B5A3C] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#084530]"
           >
             Try again
           </button>

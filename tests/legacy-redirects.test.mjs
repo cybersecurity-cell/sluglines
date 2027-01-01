@@ -112,6 +112,9 @@ assert.equal(classifyLegacyPath('/news/extended-slugging-hours/').target, '/exte
 // The indexes themselves are real pages here (tests/public-route-files.test.mjs).
 assert.equal(classifyLegacyPath('/blog/').kind, 'render')
 assert.equal(classifyLegacyPath('/news/').kind, 'render')
+// So are their year pages (D-142).
+assert.equal(classifyLegacyPath('/blog/2018').kind, 'render')
+assert.equal(classifyLegacyPath('/news/2013').kind, 'render')
 
 // Every alias target must be a path this app actually answers, or the 301 lands
 // on a 404 — which is worse than the duplicate content it removes. The test for
@@ -156,15 +159,22 @@ assert.equal(
   'every inventory route has exactly one disposition'
 )
 
-// The forum root is the only inventory route that is redirected off the forum,
+// The forum root is the only forum route here,
 // because the topic URLs were never in the inventory — they are the generated
 // paths covered above.
-assert.deepEqual(byKind.gone, [], 'no page in the inventory is 410ed today')
+assert.deepEqual(byKind.gone, ['/form/'], 'only the page nobody could read and nothing replaced')
 assert.deepEqual(
   byKind.redirect.filter((routePath) => !routePath.startsWith('/slug_pickup/')),
-  ['/forum/']
+  ['/forum/', '/lost-and-found/', '/maps/']
 )
-assert.equal(byKind.redirect.length, 43, '42 legacy spot pages + the forum root')
+assert.equal(byKind.redirect.length, 45, '42 legacy spot pages, the forum root and two unread pages')
+
+// A page the crawl could not read holds an error message, not content (D-137).
+assert.equal(classifyLegacyPath('/lost-and-found').target, LOSTFOUND_PATH)
+assert.equal(classifyLegacyPath('/maps').target, '/spots')
+for (const route of LEGACY_SITE_INVENTORY.routes.filter((each) => each.fetchError)) {
+  assert.notEqual(classifyLegacyPath(route.path).kind, 'render', `${route.path} would show a migration error`)
+}
 
 // A redirect must not be issued for a path this app renders as a real page.
 for (const appRoute of ['/', '/spots/', '/lostfound/', '/how-it-works/', '/about-us/', '/blog/', '/news/', '/slug_pickup/']) {

@@ -1,6 +1,9 @@
 import { redirect } from 'next/navigation'
+import BoardActionButton from '@/components/BoardActionButton'
 import CheckInStatusPanel from '@/components/CheckInStatusPanel'
 import FastBoard from '@/components/FastBoard'
+import { Section } from '@/components/PageParts'
+import { signOut } from '@/app/dashboard/actions'
 import { buildFastBoard } from '@/lib/domain/fast-board'
 import { getMemberPresence, getPublicSpotCounts } from '@/lib/dashboard'
 import { createClient } from '@/lib/supabase/server'
@@ -10,7 +13,7 @@ import { createClient } from '@/lib/supabase/server'
  *
  * One screen for the frequent commuter: their own check-in and its one-tap
  * checkout at the top, every active line with live counts underneath, ordered
- * busiest first.
+ * busiest first, and Sign out at the foot of the page (D-143).
  *
  * Rendered per request, and rendered on the *server*. The page it replaces was a
  * client component that mounted, opened a realtime channel, and issued two
@@ -49,9 +52,9 @@ import { createClient } from '@/lib/supabase/server'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Fast Board - Sluglines',
+  title: 'Dashboard - Sluglines',
   description:
-    'Every active Northern Virginia slug line with rider and driver counts, your current check-in, and one-tap checkout.',
+    'Every active Northern Virginia slug line with rider and driver counts, and your own check-in.',
 }
 
 export default async function DashboardPage({
@@ -87,23 +90,17 @@ export default async function DashboardPage({
 
   return (
     <div className="bg-white text-[#17202A]">
-      <section className="border-b border-stone-200 bg-[#FAFAF8]">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#2E7D46]">Fast board</p>
-          <h1 className="text-4xl font-bold tracking-tight text-[#17202A] md:text-5xl">
-            Every line, one screen
-          </h1>
-          <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600">
-            Built for the commuter who checks the same board twice a day: counts for all active spots,
-            busiest first, plus your current check-in and a single tap to clear it.
-          </p>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-        <CheckInStatusPanel presence={presence} checkoutFailed={resolvedSearchParams?.checkout === 'failed'} />
+      <CheckInStatusPanel
+        presence={presence}
+        checkoutFailed={resolvedSearchParams?.checkout === 'failed'}
+        totals={board.availability === 'live' ? board.totals : undefined}
+      />
+      <Section pale>
         <FastBoard board={board} />
-      </div>
+        <form action={signOut} className="mt-7">
+          <BoardActionButton label="Sign out" pendingLabel="Signing out…" />
+        </form>
+      </Section>
     </div>
   )
 }

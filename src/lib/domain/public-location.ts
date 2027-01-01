@@ -16,6 +16,7 @@
 
 import type { SpotExternalLink, SpotImage, SpotLocation, SpotProvenance } from './locations.ts'
 import { findSpotLocation, spotImage } from './locations.ts'
+import { spotUpdate } from './spot-updates.ts'
 
 export type PublicLocationSource = 'database' | 'directory'
 
@@ -38,17 +39,13 @@ export interface PublicLocation {
   linesFrom: string[]
   linesTo: string[]
   /**
-   * Resolved from the committed directory only (issue #77). `locations` gained
-   * `public_transportation`/`external_links` columns in `0013`, but
-   * `get_public_location` -- 0010, `APPLIED: production` -- was not re-defined
-   * to return them: that needs its own migration, preserving the function's
-   * exact signature per `supabase/migrations/README.md`'s correction rule, and
-   * its own review of what an anonymous visitor gains. Until then the database
-   * branch of `getPublicLocation` never sets these two fields, even once the
-   * columns are populated; only `publicLocationFromDirectory` does. TODO(#77).
+   * Resolved from the committed directory in both mappings (D-135). `0013` added
+   * the columns, but `get_public_location` (0010, `APPLIED: production`) does not
+   * return them, and `0013` was generated from this same directory, so the row
+   * could say nothing different.
    */
   publicTransportation?: string[]
-  /** See `publicTransportation` above -- same gap, same TODO(#77). */
+  /** See `publicTransportation` above. */
   externalLinks?: SpotExternalLink[]
   communityUrl?: string
   notes?: string
@@ -59,6 +56,8 @@ export interface PublicLocation {
    * supply it, and the two mappings must still produce the same record.
    */
   image?: SpotImage
+  /** Same source and same rule as `image`. */
+  moreImages?: SpotImage[]
   /**
    * Where this record's operational facts came from and how current they are
    * (issue #36). Like `image`, deliberately not a `locations` column, so both
@@ -127,16 +126,28 @@ export function publicLocationFromRow(row: LocationRow): PublicLocation {
     linesTo: row.lines_to ?? [],
     ...(row.community_url ? { communityUrl: row.community_url } : {}),
     ...(row.notes ? { notes: row.notes } : {}),
+    ...transitAndLinksFor(findSpotLocation(row.slug)),
     ...imageFor(row.slug),
     provenance: provenanceFor(row.slug),
     source: 'database',
+    ...spotUpdate(row.slug)?.facts,
   }
 }
 
-/** The one field the table cannot answer, so both mappings ask the directory. */
-function imageFor(slug: string): { image?: SpotImage } {
+function transitAndLinksFor(
+  location: SpotLocation | undefined
+): Pick<PublicLocation, 'publicTransportation' | 'externalLinks'> {
+  return {
+    ...(location?.publicTransportation ? { publicTransportation: location.publicTransportation } : {}),
+    ...(location?.externalLinks ? { externalLinks: location.externalLinks } : {}),
+  }
+}
+
+/** Not a column, so both mappings ask the directory. */
+function imageFor(slug: string): Pick<PublicLocation, 'image' | 'moreImages'> {
   const image = spotImage(slug)
-  return image ? { image } : {}
+  const moreImages = findSpotLocation(slug)?.moreImages
+  return { ...(image ? { image } : {}), ...(moreImages ? { moreImages } : {}) }
 }
 
 /**
@@ -175,12 +186,13 @@ export function publicLocationFromDirectory(location: SpotLocation): PublicLocat
     ...(location.parking ? { parking: location.parking } : {}),
     linesFrom: location.linesFrom ?? [],
     linesTo: location.linesTo ?? [],
-    ...(location.publicTransportation ? { publicTransportation: location.publicTransportation } : {}),
-    ...(location.externalLinks ? { externalLinks: location.externalLinks } : {}),
+    ...transitAndLinksFor(location),
     ...(location.fbUrl ? { communityUrl: location.fbUrl } : {}),
     ...(location.notes ? { notes: location.notes } : {}),
     ...(location.image ? { image: location.image } : {}),
+    ...(location.moreImages ? { moreImages: location.moreImages } : {}),
     provenance: location.provenance,
     source: 'directory',
+    ...spotUpdate(location.slug)?.facts,
   }
 }

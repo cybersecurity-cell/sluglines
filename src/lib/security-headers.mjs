@@ -163,9 +163,26 @@ export function securityHeaders() {
     // #33's list. NOTE for whoever ships the §9 voice feature: `microphone=()`
     // denies the Web Speech API outright, so that feature must revisit this line
     // rather than discover it at runtime.
+    //
+    // `interest-cohort=()` was the sixth entry until #207. It was the FLoC
+    // opt-out, and FLoC no longer exists: Chromium 161 does not list the feature
+    // (`document.featurePolicy.features()` knows the other five and not that
+    // one), so it logged
+    //
+    //   Error with Permissions-Policy header: Unrecognized feature: 'interest-cohort'.
+    //
+    // on every page load. The rest of the header was still honoured — measured
+    // with `document.featurePolicy.allowsFeature()` on Chromium 161, which
+    // denied all five with the token present and all five without it — so the
+    // token protected nothing and bought one console line per navigation, which
+    // is noise in the one instrument that reads the console for real faults
+    // (`tests/e2e/console.spec.ts`, which misses it only because it is logged at
+    // warning level). Topics — FLoC's successor — is `browsing-topics`, and this
+    // list does not name it; denying that is a separate decision from dropping a
+    // token no browser parses.
     {
       key: 'Permissions-Policy',
-      value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+      value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
     },
   ]
 }

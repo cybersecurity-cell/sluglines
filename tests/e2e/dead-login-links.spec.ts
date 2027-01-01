@@ -45,9 +45,9 @@ test('no page reachable from the home page links to /wp-login.php', async ({ req
   expect(offenders).toEqual([])
 })
 
-test('LOGIN on /app opens the sign-in page', async ({ page }) => {
+test('Sign in on /app opens the sign-in page', async ({ page }) => {
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
-  await page.locator('main').getByRole('link', { name: 'LOGIN', exact: true }).click()
+  await page.locator('main').getByRole('link', { name: 'Sign in', exact: true }).click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })

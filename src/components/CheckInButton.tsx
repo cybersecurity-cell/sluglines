@@ -12,7 +12,7 @@ import { MapPin } from 'lucide-react'
  *
  * §10 tokens: the spot page is a public, redesigned surface
  * (`tests/public-surface-tokens.test.mjs`), so this is the highway-green
- * primary, 44px tall, white on `#2E7D46` (5.07:1).
+ * primary, 44px tall, white on `#0B5A3C` (8.26:1).
  */
 export default function CheckInButton({ spotName }: { spotName: string }) {
   const { pending } = useFormStatus()
@@ -21,7 +21,7 @@ export default function CheckInButton({ spotName }: { spotName: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#2E7D46] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#245F37] disabled:opacity-60"
+      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#0B5A3C] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#084530] disabled:opacity-60"
     >
       <MapPin aria-hidden className="h-4 w-4" />
       {pending ? 'Checking in…' : `Check in at ${spotName}`}

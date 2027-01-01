@@ -29,7 +29,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test'
  * WHAT IT ASSERTS THAT THE SOURCE GATE CANNOT
  * ---------------------------------------------------------------------------
  * Computed colour and computed size. The source gate reads class names; it
- * cannot tell whether Tailwind emitted a rule for `text-[#2E7D46]`, whether a
+ * cannot tell whether Tailwind emitted a rule for `text-[#0B5A3C]`, whether a
  * later utility in the same string wins the cascade, or whether a 44px floor
  * survives the line-height it is actually rendered with. An arbitrary-value
  * utility that Tailwind's content scan misses is a real failure mode here —
@@ -41,7 +41,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test'
  */
 
 const INK = 'rgb(23, 32, 42)' // #17202A
-const ACCENT = 'rgb(46, 125, 70)' // #2E7D46
+const ACCENT = 'rgb(11, 90, 60)' // #0B5A3C
 const GROUND = 'rgb(250, 250, 248)' // #FAFAF8
 
 /** Every retired sky-* value these screens used to paint, as Chromium reports them. */
@@ -96,10 +96,11 @@ test('/login renders the §10 palette and a 44px submit signed out', async ({ pa
   await expect(heading).toBeVisible()
   expect((await styles(heading, ['color'])).color, 'the h1 is §10 ink').toBe(INK)
 
-  const eyebrow = page.getByText('Sign in', { exact: true }).first()
-  expect((await styles(eyebrow, ['color'])).color, 'the eyebrow is the §10 accent').toBe(ACCENT)
+  // The photograph is for wide screens; a phone opens on the form (D-143).
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024
+  await expect(page.getByRole('img', { name: /yellow Slug Pickup sign/ })).toBeVisible({ visible: wide })
 
-  const submit = page.getByRole('button', { name: 'Send code' })
+  const submit = page.getByRole('button', { name: 'Text me a code' })
   const button = await styles(submit, ['background-color'])
   expect(button['background-color'], 'the submit is the §10 accent, not sky-700').toBe(ACCENT)
 
@@ -134,21 +135,14 @@ test('/dashboard paints the §10 board in its signed-out state', async ({ page }
   expect(landed, 'the only other honest landing is the dashboard itself').toBe('/dashboard')
 
   const heading = page.locator('h1').first()
-  await expect(heading).toHaveText(/Every line, one screen/)
-  expect((await styles(heading, ['color'])).color, 'the h1 is §10 ink').toBe(INK)
+  await expect(heading).toHaveText('Your dashboard')
+  const header = page.locator('main section').first()
+  expect((await styles(header, ['background-color']))['background-color'], 'the header is the §10 accent').toBe(ACCENT)
 
-  const eyebrow = page.getByText('Fast board', { exact: true }).first()
-  expect((await styles(eyebrow, ['color'])).color, 'the eyebrow is the §10 accent').toBe(ACCENT)
-
-  // The hero band is §10's ground, which is what replaced `bg-slate-50`.
-  const band = page.locator('section').first()
-  expect((await styles(band, ['background-color']))['background-color'], 'the hero band is the §10 ground').toBe(GROUND)
-
-  // The board renders, with its column headers — the rider/driver distinction
-  // survives colour being ignored (WCAG 1.4.1), which is the half the recolour
-  // of `--driver` from sky to blue must not have cost.
-  await expect(page.getByRole('columnheader', { name: 'Riders waiting' })).toBeVisible()
-  await expect(page.getByRole('columnheader', { name: 'Driver offers' })).toBeVisible()
+  // Nobody counted here, so there is a list of lines and no numbers at all.
+  await expect(page.getByText('live counts are not switched on yet')).toBeVisible()
+  await expect(page.getByRole('table')).toHaveCount(0)
+  await expect(page.getByText('Riders waiting')).toHaveCount(0)
 
   // No member data reaches a page that cannot identify a member — the same
   // property `board.spec.ts` asserts for `/board`, and the one that actually
@@ -159,20 +153,50 @@ test('/dashboard paints the §10 board in its signed-out state', async ({ page }
 })
 
 /**
+ * The header's button and Sign out (D-143). Both depend on the session cookie's
+ * name alone, so a made-up cookie is enough and no account is needed. It grants
+ * nothing: the pages ask Supabase who the visitor is, and here there is none.
+ */
+test('the header leads to the dashboard while signed in, and Sign out ends that', async ({ page, context, baseURL }) => {
+  const openMenu = async () => {
+    const toggle = page.getByRole('button', { name: 'Toggle navigation' })
+    if (await toggle.isVisible()) await toggle.click()
+  }
+  const header = page.getByRole('navigation', { name: 'Main' })
+
+  await context.addCookies([
+    { name: 'sb-test-auth-token.0', value: 'x', url: baseURL! },
+    { name: 'sb-test-auth-token.1', value: 'x', url: baseURL! },
+  ])
+  await page.goto('/how-it-works', { waitUntil: 'networkidle' })
+  await openMenu()
+  await expect(header.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
+  await header.getByRole('link', { name: 'Dashboard' }).click()
+  await page.waitForURL('**/dashboard')
+
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.waitForURL((url) => url.pathname === '/')
+  expect((await context.cookies()).filter(({ name }) => name.startsWith('sb-'))).toEqual([])
+  await openMenu()
+  await expect(header.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await expect(header.getByRole('link', { name: 'Dashboard' })).toHaveCount(0)
+})
+
+/**
  * Issue #134: what shows below a page shorter than the screen. `<main>` is
  * `min-h-screen` and paints nothing, so that area is the body's own ground, and
  * the legacy dark shell filled it on all four of these.
  */
 for (const route of ['/board', '/login', '/lostfound', '/this-page-does-not-exist']) {
-  test(`${route} has the §10 ground below its content, and a light footer`, async ({ page }) => {
+  test(`${route} has the §10 ground below its content, and the black footer`, async ({ page }) => {
     await page.goto(route, { waitUntil: 'networkidle' })
 
     expect((await styles(page.locator('body'), ['background-color']))['background-color']).toBe(GROUND)
     expect((await styles(page.locator('main'), ['background-color']))['background-color'], '<main> lets it through').toBe('rgba(0, 0, 0, 0)')
 
     const footer = page.locator('footer')
-    expect((await styles(footer, ['background-color']))['background-color']).toBe('rgb(255, 255, 255)')
-    expect((await styles(footer.getByRole('heading').first(), ['color'])).color, 'footer headings are ink').toBe(INK)
+    expect((await styles(footer, ['background-color']))['background-color']).toBe('rgb(0, 0, 0)')
+    expect((await styles(footer.getByRole('heading').first(), ['color'])).color, 'footer headings are white').toBe('rgb(255, 255, 255)')
 
     await expectNoRetiredPalette(page, route)
   })

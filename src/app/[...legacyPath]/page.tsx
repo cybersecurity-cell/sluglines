@@ -12,6 +12,10 @@ interface LegacyRoutePageProps {
   }>
 }
 
+/** The archived `/app` page asks readers to download apps that no longer exist; `/app` itself was rewritten (D-142). */
+const APP_NOTICE =
+  'This page is preserved from the 2018 Sluglines site. The iOS and Android apps it describes are no longer maintained or available. Checking in and finding a ride now happen on this website.'
+
 export function generateStaticParams() {
   return getLegacyStaticParams()
 }
@@ -35,5 +39,5 @@ export default async function LegacyRoutePage({ params }: LegacyRoutePageProps) 
     notFound()
   }
 
-  return <LegacyContentPage page={page} />
+  return <LegacyContentPage page={page} notice={page.path === '/mobile-app/' ? APP_NOTICE : undefined} />
 }

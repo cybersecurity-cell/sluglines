@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { ALERT, FIELD, FIELD_HINT, FIELD_LABEL, SUBMIT } from '@/components/FormParts'
 import TurnstileWidget, { type TurnstileHandle } from '@/components/TurnstileWidget'
 import { otpError } from '@/lib/api/otp-http.ts'
 import { withNext } from '@/lib/domain/auth-return.ts'
@@ -83,12 +84,14 @@ export default function LoginForm({ next }: { next?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <label htmlFor="phone" className="block text-sm font-bold text-[#17202A]">
+        <label htmlFor="phone" className={FIELD_LABEL}>
           Phone number
         </label>
-        <p className="mt-1 text-sm text-slate-700">We&apos;ll text you a 6-digit code. Standard rates apply.</p>
+        <p id="phone-hint" className={FIELD_HINT}>
+          We text you a 6-digit code. Standard rates apply.
+        </p>
         <input
           id="phone"
           name="phone"
@@ -96,26 +99,23 @@ export default function LoginForm({ next }: { next?: string }) {
           autoComplete="tel"
           required
           placeholder="(555) 555-0100"
+          aria-describedby="phone-hint"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-stone-500 px-3 py-2 text-base text-[#17202A] focus:border-[#2E7D46] focus:outline-none focus:ring-2 focus:ring-[#2E7D46]"
+          className={`${FIELD} mt-3 h-14 text-xl`}
         />
       </div>
 
       <TurnstileWidget ref={captcha} />
 
       {error && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900">
+        <p role="alert" className={ALERT}>
           {error}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="min-h-[44px] w-full rounded-lg bg-[#2E7D46] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#245F37] disabled:opacity-60"
-      >
-        {pending ? 'Sending…' : 'Send code'}
+      <button type="submit" disabled={pending} className={SUBMIT}>
+        {pending ? 'Sending…' : 'Text me a code'}
       </button>
     </form>
   )

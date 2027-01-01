@@ -91,3 +91,75 @@ aerials.
 2. The live site now references one asset the 2026-07-11 snapshot missed: `sydenstricker-rd` also loads `Saratoga.jpg`, the same file the `saratoga` page uses. Not a new photograph — the same schematic on two pages.
 
 **10 legacy pages carry an `lh5.googleusercontent.com` avatar**: `bobs-old-keene-mill-rd`, `landmark-mall`, `mark-center`, `navy-yard`, `rosslyn`, `route-234`, `route-3-gordon-rd`, `route-610-mine-rd`, `state-department`, `the-pentagon`. These are commenters' faces. They are never migrated, and the test in `tests/spot-photos.test.mjs` refuses any image whose source is not under `slugging_locations/`.
+
+## Old-site pictures, 2026-12-28 (D-128)
+
+The owner reviewed the pictures the archived pages use and declared all of them their own. They are served from `public/wp-content/uploads/` and `public/images/`. That statement is the rights record for every file there. Where the picture itself suggests another source, it is noted here so a later complaint can be answered quickly:
+
+| Signs of another source | Files |
+|---|---|
+| Google map or imagery | `2013/06/Sluglines-2Bdot-2Bcom*`, `2018/10/Staffordboro-Slug-lines*`, `2019/05/Bobs-Springfield-sluglines-Relocation-plan.jpg`, `2019/07/OmniRide.jpg`, `2019/09/Drivers-Dropping-off-Slugs-at-the-Pentagon.jpg`, `2019/11/Potomac-Neabsco-Mills-Commuter-Garage.jpg`, `2020/03/I-395-Express-Lanes-Closure-1024x552.png` |
+| Agency or company name or logo | `2014/11/Staffordboro_Boulevard_Park_Ride_Map*` (VDOT), `2015/11/PRTC*`, `2018/08/prtc.png`, `2019/08/OmniRide.jpg`, `2019/11/New-Omniride-Commuter-Bus-from-Stafford.jpg` (OmniRide), `2018/09/Sydenstricker-Hooes-Road-Parking-Map.png` (Fairfax County), `2019/09/express-lanes-395-carpool.png` (Express Lanes), `2020/02/Parking-Lot-Closures-at-Orange-Line-Metro-Stations.jpg` (Metro), `2015/10/Pope*` (D.C. government), `2019/01/2019-Commuter-Benefits-1024x422.png` (IRS), `2019/05/{facebook,twitter,youtube}-70x70*` |
+| The page credits a contributor | `2018/08/15th-and-NY.jpg`, `2018/09/I-66-Tolls-09052018-0830*`, `2019/08/Accident-on-I-395-08152019.jpg` |
+| File name of a stock photo site | `StockSnap_*`, `2012/09/office-1209640_1280-600x400.jpg` |
+
+This is the exception to "WordPress generated thumbnails: do not import": where a page names a resized copy, that exact address has to answer.
+
+## Old-site PDFs, 2026-12-28 (D-131)
+
+Nine PDFs that pages link to, served at their old addresses. Five are Sluglines' own flyers. The other four came from others, and the owner's statement about pictures does not cover them:
+
+| Source | File under `public/wp-content/uploads/` |
+|---|---|
+| VDOT, WHS and Express Lanes | `2019/01/WHS_2019_I395express-{AM,PM}.pdf` |
+| Transurban (Express Lanes) | `2019/11/395-Express-Lanes-One-Pager-Fall-2019.pdf`; one employee's contact line removed |
+| Map with a Virginia state seal, maker not named | `2017/11/Mine-Road-and-Staffordboro-Commuter-Lot-Slug-Pickup-Signs.pdf` |
+
+## Pickup page pictures, 2026-12-28 (D-136)
+
+This corrects the appendix above: `Franconia-Springfield.jpg`, `Landmark-Mall.jpg` and `Van-Dorn-St.jpg` are **photographs taken at the spot**, not Google aerials. No faces or readable plates.
+
+| File under `public/spots/` | What it is | Signs of another source |
+|---|---|---|
+| `Franconia-Springfield.jpg`, `Landmark-Mall.jpg`, `Van-Dorn-St.jpg` | Photographs with a Sluglines label | None |
+| `Springfield-Town-Center-Slug-Line.jpg` | Map | "Fairfax County, Virginia" printed on it |
+| `Route-3-Gordon-Rd.jpg`, `Staffordboro_Blvd.jpg` | Road planning maps over aerial imagery | Maker not named |
+| `New-traffic-pattern-at-the-pentagon-starting-feb-26-2018.jpg`, `Changes-to-Slug-pickup-location-at-the-Pentagon-going-to-Stafford.png` | Pentagon slug station maps over aerial imagery | Maker not named |
+
+The rights record is the owner's statement of 2026-12-28, "all pictures are mine" (D-128), and the owner's choice to add these. Still held out: the 12 Google aerials, `Directions-from-Frontier-Garage-to-I-95-Express-Lanes.png` (a Google Maps screenshot; its steps are on the page as text) and the `21st-Street.jpg` flyer.
+
+## Pickup spot maps, 2026-12-29 (D-140)
+
+`public/spots/maps/*.svg` are our own drawings, made by `scripts/spot-maps/draw.py` from Overture Maps Foundation release 2026-12-16.0, which includes OpenStreetMap data (ODbL). The credit under each map is required. They stand in for the 12 Google aerials and the Frontier Garage screenshot.
+
+## Redesign pictures, 2026-12-29 (D-141)
+
+`public/images/design/` holds pictures from the old home page, rules page and articles, resized. The rights record is the owner's statement of 2026-12-28 (D-128) and the owner's choice of the design that shows them.
+
+| File | Note |
+|---|---|
+| `slug-line-vienna.jpg` | Faces and the plate are already blurred in the original |
+| `i-395-traffic.jpg` | Releases the "Hold" above: at 1024px no plate can be read |
+| `stafford-lot-sign.jpg` | A sign in a commuter lot, no people |
+| `driver-calling-destination.jpg`, `carpool-ride.jpg` | Recognizable people. The owner confirmed on 2026-12-29 that both may be used |
+| `slugging-etiquette-sign*.png`, `no-*.png` | The Sluglines sign, with the bar on the Photos picture corrected |
+
+`public/images/sluglines-logo.svg` is traced from the wordmark on that sign.
+
+## Pictures for the remaining pages, 2026-12-30 (D-142)
+
+More files in `public/images/design/`, resized from the old site's uploads. The rights record is the same as for D-141.
+
+| File | Note |
+|---|---|
+| `gainesville-pentagon-slugs-sign.jpg`, `gainesville-slug-shelter.jpg` | A commuter lot, no people close enough to recognize |
+| `pentagon-slug-lane-sign.jpg`, `14th-and-new-york-slug-sign.jpg` | Pickup signs |
+| `rosslyn-slug-signs.jpg` | One person, whose face is already blurred in the original |
+| `lost-keys.jpg` | The keys in the 2018 article |
+| `slug-line-map-2020.jpg` | Sluglines' own map, cropped to the lines. The page links to the full one |
+
+The blog and news lists also show the first picture of each article, from the file the article already uses.
+
+## Shared-link picture, 2027-01-01 (D-147)
+
+`public/images/share.jpg` is `slug-line-vienna.jpg` beside the site's logo and a headline. Faces and the plate are blurred, as in the source.

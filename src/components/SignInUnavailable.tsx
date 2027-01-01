@@ -9,9 +9,9 @@
  */
 export default function SignInUnavailable() {
   return (
-    <div role="status" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-      <p className="font-bold">Sign-in isn&apos;t available right now.</p>
-      <p className="mt-1">We can&apos;t text verification codes at the moment. Please check back later.</p>
+    <div role="status" className="rounded-lg border border-stone-300 bg-[#F2F5F2] p-4 text-lg leading-snug text-[#17202A]">
+      <p className="font-bold">Sign-in is coming soon.</p>
+      <p className="mt-1">It will open the ride board and check-in. Until then, everything else on Sluglines is free to use without an account.</p>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import OnboardingForm from '@/components/OnboardingForm'
+import SplitPage from '@/components/SplitPage'
 import { isPlaceholderDisplayName, safeNextPath, signedInDestination } from '@/lib/domain/auth-return'
 import { getActiveHomeSpotOptions, getAuthenticatedUserId, getMemberProfile } from '@/lib/onboarding'
 
@@ -56,26 +57,23 @@ export default async function OnboardingPage({
   }
 
   return (
-    <div className="bg-white text-[#17202A]">
-      <section className="border-b border-stone-200 bg-[#FAFAF8]">
-        <div className="mx-auto max-w-xl px-4 py-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#2E7D46]">Almost there</p>
-          <h1 className="text-3xl font-bold tracking-tight text-[#17202A] md:text-4xl">Finish setting up</h1>
-          <p className="mt-4 text-base leading-7 text-slate-600">
-            You&apos;re signed in. Pick a name other members will see and, if you want, a home spot.
-          </p>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-xl px-4 py-8">
-        <OnboardingForm
-          currentDisplayName={profile?.displayName ?? ''}
-          currentLocationId={profile?.locationId ?? null}
-          homeSpots={homeSpots}
-          failed={resolvedSearchParams?.onboarding === 'failed'}
-          next={next}
-        />
-      </div>
-    </div>
+    <SplitPage
+      title={`You are signed in. ${homeSpots.length > 0 ? 'Two quick things.' : 'One quick thing.'}`}
+      text="This is the only time we ask."
+      picture={{
+        src: '/images/design/gainesville-pentagon-slugs-sign.jpg',
+        alt: 'A blue Pentagon Slugs sign on a covered waiting area at a commuter lot in Gainesville',
+        width: 1400,
+        height: 1050,
+      }}
+      position="object-[50%_40%]"
+    >
+      <OnboardingForm
+        currentLocationId={profile?.locationId ?? null}
+        homeSpots={homeSpots}
+        failed={resolvedSearchParams?.onboarding === 'failed'}
+        next={next}
+      />
+    </SplitPage>
   )
 }

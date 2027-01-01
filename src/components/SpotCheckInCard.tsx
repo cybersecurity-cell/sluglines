@@ -16,6 +16,8 @@ interface SpotCheckInCardProps {
     isActive: boolean
   }
   presence: MemberPresence
+  /** False while phone sign-in is off: nobody can sign in, so the card does not ask. */
+  signInOpen: boolean
   checkIn?: CheckInOutcome
   checkOut?: CheckOutOutcome
 }
@@ -31,7 +33,7 @@ interface SpotCheckInCardProps {
  * `app/spots/actions.ts`. The states follow `CheckInStatusPanel`'s rule that
  * `signed-out` and `unavailable` never claim "you are not checked in".
  */
-export default function SpotCheckInCard({ spot, presence, checkIn, checkOut }: SpotCheckInCardProps) {
+export default function SpotCheckInCard({ spot, presence, signInOpen, checkIn, checkOut }: SpotCheckInCardProps) {
   const direction = toPresenceDirection(spot.direction)
   const checkedInHere = presence.state === 'checked-in' && presence.spotSlug === spot.slug
   const checkedInElsewhere = presence.state === 'checked-in' && presence.spotSlug !== spot.slug
@@ -43,7 +45,7 @@ export default function SpotCheckInCard({ spot, presence, checkIn, checkOut }: S
       </h2>
 
       {checkIn === 'ok' && (
-        <p role="status" className="mt-3 rounded-lg border border-[#2E7D46]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#1F5C33]">
+        <p role="status" className="mt-3 rounded-lg border border-[#0B5A3C]/30 bg-[#EAF2ED] p-3 text-sm font-semibold text-[#084530]">
           Checked in. Drivers now see one more rider waiting here.
         </p>
       )}
@@ -72,6 +74,10 @@ export default function SpotCheckInCard({ spot, presence, checkIn, checkOut }: S
         <p className="mt-3 text-sm leading-relaxed text-slate-700">
           This line is not believed to be running, so there is no check-in here.
         </p>
+      ) : presence.state === 'signed-out' && !signInOpen ? (
+        <p className="mt-3 text-sm leading-relaxed text-slate-700">
+          Coming soon: check in here, so drivers can see how many riders are waiting. They will never see who you are.
+        </p>
       ) : presence.state === 'signed-out' ? (
         <div className="mt-3">
           <p className="text-sm leading-relaxed text-slate-700">
@@ -79,7 +85,7 @@ export default function SpotCheckInCard({ spot, presence, checkIn, checkOut }: S
           </p>
           <Link
             href={`/login?next=${encodeURIComponent(`/spots/${spot.routeSlug}`)}`}
-            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#2E7D46] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#245F37]"
+            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#0B5A3C] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#084530]"
           >
             Sign in to check in
           </Link>

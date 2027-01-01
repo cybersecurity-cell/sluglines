@@ -1,8 +1,11 @@
 import Link from 'next/link'
+import { FORM_LINK } from '@/components/FormParts'
 import LoginForm from '@/components/LoginForm'
 import SignInUnavailable from '@/components/SignInUnavailable'
+import SplitPage, { SLUG_LINE_PICTURE } from '@/components/SplitPage'
 import { isPhoneAuthEnabled } from '@/lib/api/phone-auth-availability.ts'
 import { safeNextPath } from '@/lib/domain/auth-return.ts'
+import { PRIVACY_PUBLISHED } from '@/lib/privacy-policy'
 
 /**
  * `/login` — rev. 5.3 §8 M2. Phone entry only; the code goes to `/verify`.
@@ -33,29 +36,34 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
   const next = safeNextPath(resolvedSearchParams?.next)
 
   return (
-    <div className="bg-white text-[#17202A]">
-      <section className="border-b border-stone-200 bg-[#FAFAF8]">
-        <div className="mx-auto max-w-xl px-4 py-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#2E7D46]">Sign in</p>
-          <h1 className="text-3xl font-bold tracking-tight text-[#17202A] md:text-4xl">
-            Sign in with your phone
-          </h1>
-          <p className="mt-4 text-base leading-7 text-slate-600">
-            No password. We text a 6-digit code to confirm it&apos;s you.
-          </p>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            Other sluggers never see your number. We use it to sign you in.
-          </p>
-          <Link
-            href="/privacy"
-            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#2E7D46] underline underline-offset-4 hover:text-[#1F5C33]"
-          >
-            How we handle your data
-          </Link>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-xl px-4 py-8">{available ? <LoginForm next={next} /> : <SignInUnavailable />}</div>
-    </div>
+    <SplitPage
+      title="Sign in with your phone"
+      text="There is no password to remember."
+      picture={SLUG_LINE_PICTURE}
+      position="object-[50%_60%]"
+    >
+      {available ? <LoginForm next={next} /> : <SignInUnavailable />}
+      <div className="mt-6 space-y-3 border-t border-stone-300 pt-5 text-lg text-slate-700">
+        <p>
+          <strong className="text-[#17202A]">Your number stays private.</strong> Other sluggers see only the name you
+          choose.
+          {PRIVACY_PUBLISHED && (
+            <>
+              {' '}
+              <Link href="/privacy" className={FORM_LINK}>
+                How we handle your data
+              </Link>
+            </>
+          )}
+        </p>
+        <p>
+          Just looking?{' '}
+          <Link href="/spots" className={FORM_LINK}>
+            Pickup spots
+          </Link>{' '}
+          are open to everyone.
+        </p>
+      </div>
+    </SplitPage>
   )
 }

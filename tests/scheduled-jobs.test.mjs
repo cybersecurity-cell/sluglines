@@ -14,6 +14,7 @@
 // with no database and no clock dependency.
 
 import { strict as assert } from 'node:assert'
+import fs from 'node:fs'
 import {
   EXPECTED_SWEEP_JOBS,
   SCHEDULED_JOB_HEALTH_FUNCTION,
@@ -35,7 +36,50 @@ const row = (over = {}) => ({
 
 // --- the contract with 0008 --------------------------------------------------
 assert.equal(SCHEDULED_JOB_HEALTH_FUNCTION, 'get_scheduled_job_health')
-assert.deepEqual([...EXPECTED_SWEEP_JOBS].sort(), ['offer_expire_sweep', 'sweep_expired_presence'])
+
+// --- the list, the reader and the schedule files name the same jobs ----------
+const read = (dir) =>
+  fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith('.sql'))
+    .sort()
+    .map((name) => fs.readFileSync(`${dir}/${name}`, 'utf8'))
+
+const scheduled = read('supabase/operations').flatMap((sql) =>
+  [...sql.replace(/--.*$/gm, '').matchAll(/cron\.schedule\(\s*'([^']+)',\s*'([^']+)'/g)].map(([, name, schedule]) => ({
+    name,
+    schedule,
+    onProduction: /^-- APPLIED: production$/m.test(sql),
+  }))
+)
+const names = (jobs) => jobs.map((job) => job.name).sort()
+
+assert.equal(scheduled.length, 14)
+assert.deepEqual(Object.keys(SWEEP_STALE_AFTER_MS).sort(), names(scheduled), 'every scheduled job needs a stale limit')
+assert.deepEqual(
+  [...EXPECTED_SWEEP_JOBS].sort(),
+  names(scheduled.filter((job) => job.onProduction)),
+  'EXPECTED_SWEEP_JOBS must be the jobs scheduled on production'
+)
+
+const reader = read('supabase/migrations')
+  .filter((sql) => sql.includes('function public.get_scheduled_job_health()'))
+  .findLast((sql) => /create or replace function public\.get_scheduled_job_health\(\)/.test(sql))
+const readerNames = [...reader.split('j.jobname in (')[1].split(')')[0].matchAll(/'([^']+)'/g)].map(([, name]) => name)
+assert.deepEqual(readerNames.sort(), names(scheduled), 'the reader must return every scheduled job')
+
+// Each limit allows at least two missed runs of its own job, except a daily one,
+// which allows one: three days of silence is too long to go unnoticed.
+const intervalMs = (cron) => {
+  const [minute, hour] = cron.split(' ')
+  if (hour !== '*') return 24 * 60 * 60_000
+  if (minute === '*') return 60_000
+  return minute.startsWith('*/') ? Number(minute.slice(2)) * 60_000 : 60 * 60_000
+}
+for (const { name, schedule } of scheduled) {
+  const runs = SWEEP_STALE_AFTER_MS[name] / intervalMs(schedule)
+  assert.ok(runs >= (intervalMs(schedule) >= 24 * 60 * 60_000 ? 2 : 3), `${name}: stale after only ${runs} intervals`)
+}
 
 // --- nothing scheduled: the state production was in until 2026-08-22 ---------
 for (const empty of [null, []]) {
@@ -81,15 +125,23 @@ assert.equal(garbled.jobs[0].state, 'never-run')
 assert.equal(garbled.lastRunAt, null)
 
 // --- the quiet failure: still scheduled, stopped running ---------------------
-const stale = summariseScheduledJobs([row({ last_run_at: ago(SWEEP_STALE_AFTER_MS + 60_000) })], { now: NOW })
+const stale = summariseScheduledJobs([row({ last_run_at: ago(SWEEP_STALE_AFTER_MS.offer_expire_sweep + 60_000) })], { now: NOW })
 assert.equal(stale.jobs[0].state, 'stale', 'a long-silent sweep must not read as healthy')
 assert.equal(stale.healthy, false)
 assert.match(stale.detail, /stale/)
 // Its timestamp is still reported — the monitor needs to see how long ago.
-assert.equal(stale.lastRunAt, ago(SWEEP_STALE_AFTER_MS + 60_000))
+assert.equal(stale.lastRunAt, ago(SWEEP_STALE_AFTER_MS.offer_expire_sweep + 60_000))
 
-const fresh = summariseScheduledJobs([row({ last_run_at: ago(SWEEP_STALE_AFTER_MS - 60_000) })], { now: NOW })
+const fresh = summariseScheduledJobs([row({ last_run_at: ago(SWEEP_STALE_AFTER_MS.offer_expire_sweep - 60_000) })], { now: NOW })
 assert.equal(fresh.jobs[0].state, 'ok', 'inside the window is not stale')
+
+// An hourly job is judged by its own limit, not the one-minute job's (#194).
+const hourly = (ms) =>
+  summariseScheduledJobs([row({ job_name: 'expire_stale_lostfound_items', last_run_at: ago(ms) })], { now: NOW }).jobs[0].state
+assert.equal(hourly(59 * 60_000), 'ok')
+assert.equal(hourly(4 * 60 * 60_000), 'stale')
+const unknown = summariseScheduledJobs([row({ job_name: 'not_in_the_table' })], { now: NOW })
+assert.equal(unknown.jobs[0].state, 'stale', 'a job with no limit is never called ok')
 
 // --- ran, but failed ---------------------------------------------------------
 const failing = summariseScheduledJobs([row({ last_status: 'failed' })], { now: NOW })

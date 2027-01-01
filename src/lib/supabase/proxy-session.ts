@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import type { CookieOptions } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { isSessionCookie } from '@/lib/domain/session-cookie'
 import { reportUnavailable } from '@/lib/observability'
 
 /**
@@ -15,9 +16,6 @@ import { reportUnavailable } from '@/lib/observability'
  * This decides nothing about who the visitor is. Every page and route still
  * makes its own `getUser()` check.
  */
-
-/** The session cookie, whole or in chunks; not the `-code-verifier` beside it. */
-const SESSION_COOKIE = /^sb-.+-auth-token(\.\d+)?$/
 
 /**
  * The longest a page waits for auth. Left alone, auth-js retries a failing
@@ -41,7 +39,7 @@ interface RefreshResult {
 export async function nextWithFreshSession(request: NextRequest): Promise<NextResponse> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  const sessionCookies = request.cookies.getAll().filter(({ name }) => SESSION_COOKIE.test(name))
+  const sessionCookies = request.cookies.getAll().filter(({ name }) => isSessionCookie(name))
 
   if (!url || !key || sessionCookies.length === 0) return NextResponse.next()
 

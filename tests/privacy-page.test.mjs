@@ -11,8 +11,8 @@ import { redactPii } from '../src/lib/domain/phone.ts'
 import { getLegacyRouteForPath } from '../src/lib/legacy-content.ts'
 import { classifyLegacyPath } from '../src/lib/legacy-redirects.ts'
 import {
-  PRIVACY_CONTACT_EMAIL,
   PRIVACY_EFFECTIVE_DATE,
+  PRIVACY_PUBLISHED,
   PRIVACY_SECTIONS,
   PRIVACY_SUMMARY,
 } from '../src/lib/privacy-policy.ts'
@@ -51,12 +51,14 @@ const notOnProduction = fs
 assert.equal(classifyLegacyPath('/privacy').kind, 'render', 'no redirect or 410 rule claims /privacy')
 assert.equal(getLegacyRouteForPath('/privacy/'), undefined, 'no archived page is shadowed by /privacy')
 const layout = read('src/app/layout.tsx')
-assert.match(layout, /href="\/privacy"/, 'the footer links to /privacy')
-assert.match(read('src/app/login/page.tsx'), /href="\/privacy"/, '/login links to /privacy')
-assert.ok(layout.includes(`mailto:${PRIVACY_CONTACT_EMAIL}`), 'the contact address is one the site already shows')
+assert.equal(PRIVACY_PUBLISHED, PRIVACY_EFFECTIVE_DATE !== null)
+assert.match(layout, /PRIVACY_PUBLISHED \? \[\{ label: 'Privacy', href: '\/privacy' \}\]/, 'the footer links to /privacy once it is published')
+assert.match(read('src/app/login/page.tsx'), /\{PRIVACY_PUBLISHED && \([\s\S]*?href="\/privacy"/, '/login links to /privacy once it is published')
 
 const page = read('src/app/privacy/page.tsx')
-assert.match(page, /PRIVACY_EFFECTIVE_DATE === null \?[\s\S]*?Draft\./, 'an unapproved page says it is a draft')
+assert.match(page, /!PRIVACY_PUBLISHED && process\.env\.VERCEL_ENV === 'production'\) notFound\(\)/, 'an unapproved page is not on the live site')
+assert.match(page, /\{!PRIVACY_PUBLISHED && \([\s\S]*?Draft\./, 'and says it is a draft on a preview')
+assert.match(page, /mailto:\$\{CONTACT_EMAIL\}/, 'the contact address is the one the site already shows')
 assert.ok(
   PRIVACY_EFFECTIVE_DATE === null || notOnProduction.length === 0,
   `the page cannot take effect before these reach production: ${notOnProduction.join(', ')}`
@@ -92,13 +94,17 @@ assert.match(read('src/components/TurnstileWidget.tsx'), /if \(TURNSTILE_SITE_KE
 assert.match(detail('who-sees', 'Any signed-in member'), /Open ride posts/)
 assert.match(migrations, /or state in \('OPEN', 'PARTIALLY_RESERVED'\)/, 'open posts are visible to every signed-in member')
 
-// --- no trackers, no device location ----------------------------------------------
+// --- visit counts, no trackers, no device location ----------------------------------------------
 const { dependencies } = JSON.parse(read('package.json'))
 assert.deepEqual(
   Object.keys(dependencies).filter((name) => /analytics|speed-insights|sentry|posthog|segment|mixpanel|gtag/i.test(name)),
   [],
-  '/privacy says there are no analytics trackers'
+  '/privacy names Vercel as the only service that counts visits'
 )
+assert.match(PRIVACY_SUMMARY[3], /We count visits without cookies/)
+assert.match(detail('collect', 'Visit counts'), /We leave out anything you typed into a search/)
+assert.match(read('src/components/VisitCounter.tsx'), /url:url\.origin\+url\.pathname/, 'the part of the address after ? is never sent')
+assert.match(detail('services', 'Vercel'), /counts visits for us/)
 const code = walk('src').filter((file) => /\.(ts|tsx|mjs)$/.test(file)).map((file) => [file, stripComments(read(file))])
 assert.deepEqual(
   code.filter(([, text]) => /navigator\.geolocation|googletagmanager|google-analytics/.test(text)).map(([file]) => file),

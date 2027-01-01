@@ -13,7 +13,7 @@
  *
  * COLOURS ARE THE §10 TOKENS, AND THE CONTRAST IS TESTED
  * ---------------------------------------------------------------------------
- * Ground `#FAFAF8`, ink `#17202A`, accent highway-green `#2E7D46`.
+ * Ground `#FAFAF8`, ink `#17202A`, accent highway-green `#0B5A3C`.
  * `tests/legacy-redirects.test.mjs` computes the WCAG 2.1 contrast ratio of
  * every foreground/background pair used below and asserts AA — because this
  * document is outside the design system, so nothing else would catch it drifting.
@@ -24,7 +24,7 @@ export const GONE_TOKENS = {
   ink: '#17202A',
   /** Muted body text. Darkened from a mid grey until it cleared AA on `ground`. */
   inkMuted: '#4A5560',
-  accent: '#2E7D46',
+  accent: '#0B5A3C',
   accentInk: '#FFFFFF',
   rule: '#DCDCD4',
 } as const
@@ -95,7 +95,7 @@ export function renderGonePage(requestedPath?: string) {
 <main>
   <p class="brand">Sluglines</p>
   <h1>This page is gone for good</h1>
-  <p>${subject} was part of the old Sluglines forum and is not coming back. Nothing you are looking for is hiding behind a login &mdash; the two things that carried on are below.</p>
+  <p>${subject} was part of the old Sluglines site and is not coming back. Nothing you are looking for is hiding behind a login &mdash; the two things that carried on are below.</p>
   <div class="actions">
     <a class="primary" href="/spots">Slug pickup locations</a>
     <a class="secondary" href="/lostfound">Lost &amp; Found board</a>

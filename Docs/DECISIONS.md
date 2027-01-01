@@ -7253,3 +7253,652 @@ The owner applied `0026`–`0035` to production in order, one file at a time, wi
 The anonymous-execute gap in D-79 and the rider-cancels-the-ride defect in D-83 are closed on production, and members who have used the site can have their accounts deleted. `0036` is not applied anywhere. Neither `2026-12-26` schedule file is part of this apply.
 
 **Status:** DONE for the apply. The issues these migrations serve close when someone sees each one working on the deployed site.
+
+---
+
+## D-122 — 29 of the 43 undescribed archived images now have `alt`; the other 14 are third-party. Issue #210
+
+**Date:** 2026-12-27
+**Scope:** `src/lib/legacy-render.ts` (`DESCRIBED_IMAGES`), `tests/legacy-image-alt.test.mjs`.
+
+### Decision
+
+Issue #210 counted 43 images with no `alt` on 34 served archived pages. 29 now have one, each written from looking at the picture. The other 14 are left without, not guessed at. `alt=""` was rejected for them: it claims a picture is decorative, and these are lead photographs, maps and logos.
+
+Four more images, which the archive marked `alt=""`, also get text, because each is the only content of a link.
+
+### Evidence
+
+- 19 were read from the old site's WordPress uploads in the research archive that `Docs/asset-register.md` names.
+- `/images/flyer-map.png`, used on two pages, was read there as `2019/05/flyer_map.png` and checked against the live file.
+- 8, on 4 pages, are under the old site's `/images/`, and the four `alt=""` pictures are in its uploads. They were read from the live `sluglines.com`.
+
+Nothing was copied into this repo.
+
+### Consequence
+
+The 14 are hot-linked from news sites and other third parties, one per page. `BLOCKED` in the test lists them exactly, so it fails if another image loses its `alt`, or if one of these gains one and stays listed. Ten of them are the only content of a link, which still has no name.
+
+**Status:** DONE for the 29. PENDING for the 14, until someone who can see them writes a line each in `DESCRIBED_IMAGES`.
+
+---
+
+## D-123 — `0036` is applied to the preview branch, and both retention migrations are rehearsed there. Issue #144
+
+**Date:** 2026-12-27
+**Scope:** preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`); the header of `0036`; `supabase/migrations/README.md`.
+
+### Decision
+
+The owner authorised applying `0036` to preview. The header now says `APPLIED: preview`; no statement changes.
+
+### Evidence
+
+- **`0033`, before `0036` was applied:** rows a minute past each limit were deleted and rows a minute inside it were kept, for offers, incidents, lost-and-found items and AI messages. A four-year-old confirmed offer was kept, and a direct delete of recent ride history was refused.
+- **`0036`, after it was applied:** the same held for audit records and cancelled recurring rides. A five-year-old active recurring ride was kept. Deleting a recent audit record and updating any audit record were refused.
+- Neither `anon` nor `authenticated` can run any of the six sweeps.
+- Each rehearsal ran in one transaction on made-up rows and rolled back; none were left. The three function bodies on preview match the file.
+
+Preview has no `pg_cron`, so the schedule file has not run there. Production was not contacted.
+
+**Status:** DONE for preview. #144 stays open until production.
+
+---
+
+## D-124 — A waiting rider who already has a seat leaves the queue. Issue #196
+
+**Date:** 2026-12-27
+**Scope:** `supabase/migrations/0037_waitlist_skip_seated_riders.sql`, `tests/waitlist-eta-noshow-schema.test.mjs`.
+
+### Decision
+
+Before promoting anyone, `promote_from_waitlist` cancels the waitlist entries of riders who already hold a live seat on that offer. The sweep records a failed offer in `audit_events`, at most once an hour per offer.
+
+### Rejected
+
+- **Skipping the entry but keeping it active:** the rider would keep a place in a queue they no longer need, and be seated again ahead of others if they gave the seat up.
+- **Cancelling the entry inside `offer_reserve_seat`:** it has no defect of its own, and entries already stuck would stay stuck.
+
+### Evidence
+
+The issue's three steps were run on a throwaway Postgres 16 with every migration applied. At `0036` two sweeps promoted nobody and both entries stayed active. With `0037` the seated rider's entry was cancelled and the next rider got the seat. A forced failure was recorded once across two sweeps.
+
+**Status:** PENDING. Closes when `0037` is applied to preview and production.
+
+---
+
+## D-125 — `/api/health` reads every scheduled job, and run history is kept 14 days. Issues #194, #195
+
+**Date:** 2026-12-27
+**Scope:** `supabase/migrations/0038_scheduled_job_health_all_jobs.sql`, `supabase/operations/2026-12-27-schedule-job-history-purge.sql`, `src/lib/domain/scheduled-jobs.ts`, `tests/scheduled-jobs.test.mjs`.
+
+### Decision
+
+- The reader names all fourteen jobs and returns each one's latest finished run, found through the primary key instead of by sorting the job's history.
+- Each job has its own stale limit.
+- A job counts as missing only once its schedule file says `APPLIED: production`. Until then it is reported if present. This keeps `scheduledJobs.healthy` true between this merge and the schedules being run.
+- A daily job deletes run history older than 14 days.
+
+### Evidence
+
+- On 2026-12-27 the production health endpoint reported a statement timeout reading the jobs on one request in four.
+- On a throwaway Postgres 16 with `pg_cron` and 260,000 history rows, the reader took 65 ms at `0008` and 1 ms at `0038`. All three schedule files ran, the reader returned fourteen jobs, and the purge left 14 days.
+
+Production's own table size is not known, because no session reads that database.
+
+### Consequence
+
+A daily job reads as `never-run`, and so unhealthy, from the moment it is scheduled until its first run, up to a day later. The 200/503 status does not depend on it.
+
+**Status:** PENDING. Closes when `0038` and the purge schedule are on production and `/api/health` shows the purge `succeeded`.
+
+---
+
+## D-126 — The site serves `/sitemap.xml` and `/robots.txt`. Issue #25
+
+**Date:** 2026-12-27
+**Scope:** `src/app/sitemap.ts`, `src/app/robots.ts`, `src/lib/sitemap-paths.ts`, `tests/sitemap.test.mjs`.
+
+### Decision
+
+- The sitemap lists the public pages, all fifty spot pages and the archived pages, as `https://sluglines.com` addresses. It is built from the data that serves them.
+- `robots.txt` allows everything except `/api/`, on every host.
+- Left out: pages that need sign-in, redirects, pages the crawl could not read, three second copies of a listed page, and four pages with no real content. All of them still open.
+
+### Rejected
+
+**Disallowing pages in `robots.txt` on the test hosts.** A crawler that may not fetch a page never sees its `X-Robots-Tag: noindex`, and can still list the address. The header stays the control.
+
+### Evidence
+
+Both addresses answered 404 on `sluglines.vercel.app` on 2026-12-27. On a local production build every listed page answered 200 with no redirect.
+
+**Status:** DONE in code. Submitting the sitemap to search engines waits for the domain move (#25).
+
+---
+
+## D-127 — `0037` and `0038` are applied to the preview branch. Issues #194, #195, #196
+
+**Date:** 2026-12-27
+**Scope:** preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`); the headers of `0037` and `0038`; `supabase/migrations/README.md`.
+
+### Decision
+
+The owner authorised applying both to preview after reviewing #224. The headers now say `APPLIED: preview`; no statement changes.
+
+### Evidence
+
+- **`0037`:** the same rolled-back rehearsal ran before and after. Before, two sweeps left both waiting riders in the queue and seated nobody. After, the rider who already had a seat was cancelled and the next one was seated.
+- **`0038`:** `anon` can call it, and it returns no rows, because preview has no `pg_cron`. Its behaviour with jobs was tested on a throwaway Postgres only (D-125).
+- The three function bodies on preview match the files, no client role can run the waitlist functions, and no rehearsal rows were left.
+
+Production was not contacted.
+
+**Status:** DONE for preview. The issues stay open until production.
+
+---
+
+## D-128 — The old site's own pictures are served from this repo at their old addresses. Issues #25, #39
+
+**Date:** 2026-12-28
+**Scope:** `public/wp-content/uploads/`, `public/images/`, `tests/legacy-images-local.test.mjs`, `Docs/asset-register.md`. No page, archive entry or redirect changes.
+
+### Decision
+
+The owner reviewed the pictures one by one on a private page that showed what was known about each, and on 2026-12-28 wrote: "all pictures are mine". 111 files go into `public/` at the path the archived pages already name on `sluglines.com`. When the domain moves here the addresses resolve to these files, so nothing on a page is edited.
+
+This rests on the owner's statement. It replaces D-58's hold for the pictures listed here, including maps drawn on Google imagery and graphics with agency logos. The register records which those are.
+
+### Evidence
+
+- **Source:** the old site's own export of 2023-03-04. Three are the full-size versions, linked from a page, of a reviewed picture. Five were in the export under another name and matched by eye.
+- **Privacy:** the register bars photographs with commuters or readable plates "without remediation". In 19 files, number plates and the faces of people who had not posed are blurred out. Three pictures keep a face: a selfie in `Signs-Changed-at-the-Old-Hechingers-Lot.png`, a presenter at a public meeting, and an Express Lanes worker posing.
+- **Size:** photographs wider than 1600 px are reduced to that. No file holds camera or location data.
+
+### Not included
+
+- `2019/10/Springfield-Metrobus.png`. The file itself records "WMATA photo by Larry Levine" as its creator, found after the review, so the owner had not seen it.
+- Two maps credited to Fairfax County that a page links to but does not show. The owner has not reviewed them.
+- 15 pictures under `/images/` that are not in the export.
+
+These 18 stay on their pages and break when the domain moves. `MISSING` in the test lists them exactly.
+
+**Status:** DONE in code. PENDING: the owner's decision on the 18, and a check on `sluglines.com` after the domain move (#25).
+
+---
+
+## D-129 — The Metrobus photo is removed from its page. Issues #25, #39
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/legacy-render.ts` (`REMOVED_IMAGES`), `tests/legacy-images-local.test.mjs`.
+
+### Decision
+
+D-128 held back `2019/10/Springfield-Metrobus.png` because the file records "WMATA photo by Larry Levine" as its creator. The owner has decided to remove it. `/slugging-as-an-alternative-mode-of-transportation-during-the-metrobus-strike` no longer shows it; the article is unchanged.
+
+The archive is not edited. The picture is dropped when the page is rendered, like every other correction to an archived page. This is an owner-directed exception to the content-preservation rule, for this one picture.
+
+### Consequence
+
+17 of D-128's 18 gaps are left.
+
+**Status:** DONE in code. PENDING: a look at the live page after merge.
+
+---
+
+## D-130 — The last 17 pictures nothing can serve are cleared from the archived pages. Issues #25, #39
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/legacy-render.ts` (`REMOVED_IMAGES`, `REPLACED_LINKS`), `tests/legacy-images-local.test.mjs`, `tests/legacy-accessibility.test.mjs`, `tests/legacy-login-links.test.mjs`.
+
+### Decision
+
+The owner chose to clear the 17 gaps D-129 left, so that no page has a broken picture after the domain moves.
+
+- **15 pictures under `/images/` come off their pages:** three annotated views on the 2019 Metro shutdown pages, one on a 2018 article, and nine press thumbnails and two store badges on `/app` and `/mobile-app`. They are not in the old site's export. Each press headline keeps its own link, and the badges become text links with the words they showed.
+- **Two Fairfax County maps** were linked, not shown, on `/bobs-slug-line-and-parking-relocation-plan`. Those links now open the county's own presentation, which the page already links to and which covers both locations on slides 14 to 16.
+
+The archive is not edited. This extends D-129's owner-directed exception to the content-preservation rule to these pictures only.
+
+### Evidence
+
+The presentation was fetched on 2026-12-28 and names both temporary locations. `tests/legacy-images-local.test.mjs` no longer has a list of gaps: every old-site picture on a served archived page must now be in `public/`.
+
+### Consequence
+
+The live WordPress site still serves the 15 until the domain moves, so they can be copied from there before then if the owner changes their mind. Nine linked PDFs on the old site are a separate gap, still open on #25.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-131 — The old site's nine linked PDFs are served from this repo. Issues #25, #39
+
+**Date:** 2026-12-28
+**Scope:** `public/wp-content/uploads/**.pdf`, `public/a/wp-content/uploads/2016/08/Navy-Yard1.pdf`, `tests/legacy-images-local.test.mjs`, `Docs/asset-register.md`.
+
+### Decision
+
+The owner asked for the nine PDFs that pages link to, each checked for personal details first. Each is at its exact old address, so no page is edited and the links work once the domain points here.
+
+- **Five are Sluglines' own flyers:** I-66, I-66 Gainesville, Staffordboro, Tysons and Navy Yard. The Navy Yard one was matched by content: its heading is the label the spot page's link uses.
+- **Four came from others:** two Pentagon parking notices (VDOT, WHS and Express Lanes), a 395 Express Lanes fact sheet (Transurban) and the Mine Road and Staffordboro sign maps. `Docs/asset-register.md` lists them.
+
+### Changes made to the files
+
+- The fact sheet named a Transurban employee with a work email and direct phone number. That one line is removed; nothing else on the sheet is.
+- Author names in document properties and map annotations are removed from all nine.
+- Kept: the site's own `admin@` addresses and the WHS office phone number, which are public contacts.
+
+### Evidence
+
+Every page was read as text and looked at as an image. The PDFs contain no attachments or scripts. `tests/legacy-images-local.test.mjs` now requires every old-site PDF a page links to, except two found in neither the export nor the owner's folders: `/docs/Metro-Summer-Shutdown-Slugging-Options.pdf` and `/a/wp-content/uploads/2018/01/I-66-Sluglines.pdf`.
+
+### Consequence
+
+Those two links, on three archived pages, are already dead and stay so until a later change drops them.
+
+**Status:** DONE in code. PENDING: the links open here only after the domain moves (#25).
+
+---
+
+## D-132 — Links to the two old PDFs found nowhere are dropped, and their words stay. Issue #25
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/legacy-render.ts` (`DEAD_LINKS`), `tests/legacy-images-local.test.mjs`.
+
+### Decision
+
+The owner chose to clear the two dead links D-131 left. On `/metro-shutdown-2019`, `/metroshutdown-2019` and the 2018 I-66 tolls article, the linked words are now plain text. The archive is not edited.
+
+### Evidence
+
+`Metro-Summer-Shutdown-Slugging-Options.pdf` and `I-66-Sluglines.pdf` are in neither the old site's export nor the owner's folders. The surviving I-66 flyer was not substituted: it lists seven afternoon locations where the article says five. The test now requires every old-site PDF a page links to, with no exceptions.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-133 — sluglines.com moves before phone sign-in works. Issues #25, #52
+
+**Date:** 2026-12-28
+**Scope:** `Docs/runbooks/dns-cutover.md`, `src/app/lostfound/page.tsx`.
+
+### Decision
+
+The owner chose to prepare the domain move now, with sign-in and ride posting off at first. `/login` already says sign-in is unavailable.
+
+`/lostfound` no longer says the old board "stays readable during the changeover". Once the domain moves, the old forum has no public address.
+
+### Evidence
+
+- `scripts/verify-legacy-routes.mjs` passed 165 of 165 on `sluglines.vercel.app` on 2026-12-28, and Vercel recorded no runtime errors in the 7 days before.
+- The old forum's newest topic, on Lost & Found, was five months old that day.
+- `sluglines.com` has no MX record, so mail to `admin@` falls back to the web server's address and would stop at the move. The runbook proposes an MX record to `mail.sluglines.com`; that it delivers is untested.
+
+**Status:** DONE for the page text and runbook. PENDING, owner-performed: the domain in Vercel, the mail record and test, the TTL, and the move itself.
+
+---
+
+## D-134 — The site's contact address is sluglinesdotcom@gmail.com until admin@ has a mailbox. Issue #25
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/contact.ts`, `src/app/layout.tsx`, `src/lib/legacy-render.ts`, `Docs/runbooks/dns-cutover.md`, and the tests for them.
+
+### Decision
+
+The owner asked to use this Gmail address for now, because `admin@sluglines.com` still has to be configured. The footer and the archived About Us page show it. The archive is not edited; the address changes as the page is rendered.
+
+Mail no longer blocks the domain move, so the MX record proposed in D-133 is dropped from the runbook.
+
+### Consequence
+
+Four of the old flyers (D-131) and some archived pictures still show an `admin@` address, as a record of their time. The privacy page draft in PR #208 also names `admin@sluglines.com` and must use the address in `src/lib/contact.ts` before it is published.
+
+**Status:** DONE in code. PENDING, owner-performed: a mailbox for `admin@sluglines.com`.
+
+---
+
+## D-135 — Pickup pages show their transit info, links, both line lists and dated directions. Issue #77
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/domain/public-location.ts`, `src/lib/domain/spot-line-guide.ts`, `src/lib/domain/locations.ts` (`isShownExternalLinkUrl`), `src/components/{SpotLines,SpotDetailLayout,SpotPhoto}.tsx`, `tests/public-directory-ui.test.mjs`. No migration and no directory data change.
+
+### Decision
+
+A comparison of the live old and new sites on 2026-12-28 found gaps in the pickup pages. The owner chose to fix the text first.
+
+- **Transit info and external links** show on every spot that has them. Both read paths take them from the committed directory, as `image` and `provenance` already are. This closes the `TODO(#77)` without changing `get_public_location`.
+- **Lines out and lines back** have separate headings. The page had one "Known destinations" list that preferred `linesTo`, the return lines.
+- **Where each line stands** at the Pentagon, Rosslyn and L'Enfant Plaza, and the **directions** for Franconia-Springfield, Van Dorn St, Landmark Mall and Springfield Town Center, come from the old pages. They sit in their own module because `0009` and `0013` are generated from `locations.ts` and compared byte for byte. Each shows the old page's date, which is the condition D-58 set for dated notices.
+- **One link is not rendered:** `horner-rd`'s "Park And Ride Lots" points at a bare IP address, so its owner is unknown. It stays in the data.
+- The empty picture box no longer says the old site published no diagram. On 20 pages it did.
+
+### Evidence
+
+On `sluglines.vercel.app` that day, 8 of 40 spots showed transit info and 6 of 35 showed external links: only the inactive ones, which the database function does not return. About 15 pages listed the return lines as destinations.
+
+### Consequence
+
+The old facts are still unconfirmed, and the page says so. Many of the links are ten or more years old and were not checked. The 20 missing pictures are not part of this change.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-136 — Seven more pickup pages show their old pictures. Issues #18, #26
+
+**Date:** 2026-12-28
+**Scope:** `public/spots/`, `src/lib/domain/{locations,public-location}.ts`, `src/components/{SpotPhoto,SpotDetailLayout}.tsx`, `tests/spot-photos.test.mjs`, `Docs/asset-register.md`.
+
+### Decision
+
+The owner chose to bring back the missing pickup pictures, with dates on the old maps and without the Google aerials. Eight files go on seven pages:
+
+- **Photographs:** Franconia-Springfield, Landmark Mall, Van Dorn St.
+- **Maps:** Springfield Town Center, Route 3 - Gordon Rd, Route 610 - Staffordboro Blvd, and two for the Pentagon.
+
+Each prints what it is and how old. D-58 held the maps back because an undated media slot would make them read as current; a caption answers that. Every picture links to its full-size file.
+
+### Correction
+
+The asset register and D-58 called the three `/images/` files Google aerials. They are photographs taken at the spot. The live files were opened to check. The register now says so.
+
+### Not included
+
+- **12 Google aerials**, for the reason D-58 gave.
+- **The Frontier Garage route picture:** a Google Maps screenshot with Google's credit. Its seven steps are on the page as text (D-135).
+- **The State Department flyer:** it announces a "new" line that never formed, and gives an address that has no mailbox yet.
+
+### Consequence
+
+15 of 50 spots have a picture. 13 of the 28 old pages that had one still have none here. #26 stays open for real photographs.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-137 — Old error pages, the RSS feed and two article maps. Issue #25
+
+**Date:** 2026-12-28
+**Scope:** `src/lib/{legacy-content,legacy-redirects,legacy-render,legacy-feed,gone-page}.ts`, `src/data/home-archive.json`, `src/app/feed/route.ts`, `src/app/layout.tsx`, `tests/{legacy-redirects,legacy-posts,legacy-login-links,home-archive}.test.mjs`.
+
+### Decision
+
+The owner chose the small fixes from the old-site comparison.
+
+- **Three addresses showed visitors a migration error**, because the old site answered 500 for them. `/lost-and-found` now goes to `/lostfound` and `/maps` to `/spots`. `/form` answers 410: nothing records what it was. The 410 page now says "the old Sluglines site", since it no longer covers only the forum.
+- **`/feed` serves RSS again:** the ten newest posts, with WordPress's own ids so a reader does not show them twice. Dates are the day each post came out. The old `/feed/` address still works, through Next's slash redirect.
+- **Two articles link to their Google map** where the old page embedded it: the 2021 Rosslyn move and the 2019 Christmas tree closures.
+
+### Rejected
+
+**Embedding the maps.** That needs an iframe exception in the sanitizer and in the CSP, and loads Google for every reader.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-138 — Visitors can search the archived articles
+
+**Date:** 2026-12-29
+**Scope:** `src/app/search/`, `src/components/{ArticleSearch,ArticleSearchBox,PostIndexPage,LegacyContentPage}.tsx`, `src/lib/{article-index,article-search,legacy-feed,legacy-posts,sitemap-paths}.ts`, `src/app/layout.tsx`, `tests/article-search.test.mjs`, `tests/e2e/article-search.spec.ts`.
+
+### Decision
+
+The owner chose to replace the old site's article search. `/search` searches the title and full text of all 93 articles. `/blog`, `/news`, every article and the footer lead to it.
+
+- **It also lists every article.** `/blog` and `/news` show 30 each, which left 33 with no link from either.
+- **It searches in the browser.** The page is built once, and the text is a separate file fetched on the first search. The 6.4 MB archive reaches neither the server functions nor the browser.
+- **Readers' comments are not searched**, so their names are not made easier to find.
+
+### Rejected
+
+**Searching on the server.** It would load the archive on a cold start, which issue #144 removed.
+
+**Status:** DONE in code. PENDING: a look at the live page after merge.
+
+---
+
+## D-139 — Old articles show no plugin code and no tab-title endings
+
+**Date:** 2026-12-29
+**Scope:** `src/lib/{legacy-content,legacy-render,legacy-posts,legacy-feed,article-index}.ts`, `src/components/{LegacyContentPage,PostIndexPage}.tsx`, `src/data/home-archive.json`, `scripts/home-archive.mjs`, `tests/{legacy-posts,legacy-login-links,home-archive,public-surface-tokens}.test.mjs`.
+
+### Decision
+
+The owner chose to clean up the old articles. The archive file is unchanged; the corrections are made when a page is built, as in D-129.
+
+- **Five news posts printed code** for a WordPress plugin that fetched another site's article. The code is now a link to that article, whose address was in the code. Two of them also had the code as their description.
+- **Headlines ended in "| Sluglines" or "- Sluglines"**, because the archive stores the browser-tab title. The ending is removed on the page, the home page and the lists. Four headlines cut short with dots now show in full. The browser tab keeps the site's name.
+- **Cards on `/blog` and `/news`** now open with the article's own words. They repeated the title, breadcrumb and date first.
+- **The "Leave a Reply" form is gone** from all 136 pages that ended with it, with the "Reply" link beside each comment. Its fields never worked here, so only the labels showed. Readers' comments stay.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-140 — Pickup pages get street maps, line positions and the old page's lost details. Issues #18, #26
+
+**Date:** 2026-12-29
+**Scope:** `src/lib/domain/{spot-maps,spot-old-page,spot-line-guide}.ts`, `src/components/{SpotMap,SpotLines,SpotQuickFacts,SpotDetailLayout,TextWithLinks}.tsx`, `public/spots/maps/`, `scripts/spot-maps/`, `tests/spot-maps.test.mjs`.
+
+### Decision
+
+The owner reported graphics and information still missing on the pickup pages. All 42 old pages were opened in a browser beside the new ones.
+
+- **A street map on 47 of 50 spots**, drawn from open map data (Overture Maps Foundation, OpenStreetMap contributors, credited under each map). They take the place of the Google aerials, which D-58 and D-136 keep out. They are SVG files of 5 to 37 KB, so no map service is called.
+- **Where each line stands.** At five lots the old page gave lines their own map points. The points are numbered on the map and in the list, with a directions link each. Rosslyn and the Pentagon number their pickup areas.
+- **Links again:** line names open that spot's page, and transit names, addresses and web addresses in the text are links.
+- **Old notes and dates:** every migrated page shows the date the old page was last updated.
+
+### Correction
+
+The directory places Montclair Northgate 2 km from the point on its old page. The old picture agrees with the old page, so the map and "Open in Maps" now use that point. The `locations` row is unchanged and still holds the wrong one.
+
+### No map
+
+- **Route 630:** its old point is now a highway ramp. The page says the interchange was rebuilt.
+- **Landmark Mall and Van Dorn St:** no exact point was published (D-31). Both keep their photographs.
+
+Springfield Town Center and the State Department are placed from the address and corner the old site named, and say so.
+
+### Not included
+
+- **Readers' comments** (90 on these pages): some give phone numbers and full names, and a few are spam. PENDING: the owner's choice.
+- **The State Department flyer**, for the reasons D-136 gave.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-141 — A new look for the site, built from the old one's graphics
+
+**Date:** 2026-12-29
+**Scope:** `src/app/{layout,page,globals.css,slugging-rules}`, `src/components/{Navbar,SiteLogo,SiteHero,SpotDirectorySection,CorridorStatusStrip,SluggingSteps,EtiquetteBand,RecentPostsSection,SpotDetailLayout,SpotLines,SpotQuickFacts,SpotSearch}.tsx`, `src/lib/{site-content,etiquette}.ts`, `tailwind.config.ts`, `public/images/{design/,sluglines-logo.svg}`. Changes §10's typefaces and accent.
+
+### Decision
+
+The owner called the new site messy, squeezed and badly set, with the old graphics missing. Two mockups followed. The owner chose the logo and the rider and driver split on the second, then chose "Build all three pages" (2026-12-29).
+
+- **Logo:** the www.sluglines.com wordmark, redrawn as an SVG from the etiquette sign. Its "slug" is white, so the header and footer are black.
+- **Type:** Overpass for headings and Source Sans 3 for text replace Syne, Outfit and JetBrains Mono. Every text size goes up one step.
+- **Colour:** the accent becomes road-sign green `#0B5A3C` on every page. Yellow `#F7D417` marks the main action. Line lists take the old home page's red for morning and blue for afternoon.
+- **Rules page:** the etiquette sign, its seven pictures, and one card each for riders and drivers. Rules the rewrite had dropped are back, such as calls under two minutes.
+- **Home page:** a photograph of a real line with a search, all active spots, the old page's three round photographs, and the rules. The live corridor counts stay, below the spots (§8 M1).
+- **Pickup pages:** the D-140 map leads. A description over 320 characters moves to its own section.
+- **Menu:** Pickup spots, How it works, Rules, News, Ride board and Sign in. The other pages are in the footer and the phone menu.
+
+### Corrections made on the way
+
+- The Photos picture on the sign had its bar the wrong way round. The page and its download use a corrected sign; the archived file is unchanged.
+- The home page listed one I-66 afternoon spot where the old one listed seven. Five more are shown, linking to their own pages. Navy Yard is left out because its page marks those lines inactive.
+
+### Rejected
+
+**Keeping the wordmark on a white header.** The white letters disappear.
+
+**Status:** DONE in code. The owner confirmed on 2026-12-29 that the two photographs with recognizable people (`driver-calling-destination.jpg`, `carpool-ride.jpg`) may be used. PENDING: a look at the live pages after merge.
+
+---
+
+## D-142 — The remaining pages get the new look: About slugging, About us, Blog, News, App, Lost and found
+
+**Date:** 2026-12-30
+**Scope:** `src/app/{about-slugging,about-us,app,lostfound}/page.tsx`, `src/app/{blog,news}/`, `src/app/[...legacyPath]/page.tsx`, `src/components/{PostIndexPage,PageParts}.tsx`, `src/lib/{legacy-posts,legacy-pictures,legacy-redirects}.ts`, `public/images/design/`. Follows D-141.
+
+### Decision
+
+The owner asked for mockups of the remaining pages, then chose "Build all five pages" (2026-12-30).
+
+- **About slugging, About us and App** are now written pages with photographs, and no longer print the archived text. The owner saw the new wording in the mockups. `legacy-site-content.json` is unchanged, and the pages keep their archived titles and addresses.
+- **App** says the apps have retired and where each of their jobs is done now. Its search description no longer offers a download. `/mobile-app`, the archived copy, keeps the old text and now carries the note `/app` had.
+- **Blog** shows each article's own picture, which the list never did. An article without one gets a road sign with its month. Each year has its own page, such as `/blog/2018`, built once. The rule that sends `/blog/<article>` to the article skips four-digit years.
+- **News** shares the blog's layout, so it changes too.
+- **Lost and found** says what to do today: the Facebook page and the line's own group. It still says that nobody can post on this site yet (M5).
+
+### Corrections made on the way
+
+- Lists printed the day an article was last edited. They now print and sort by the day it came out, on the home page too.
+
+### Rejected
+
+- **Loading older articles with a button.** It needs a script and leaves those articles without an address.
+- **Shorter headlines on the cards**, as drawn in the mockup. A card says the article's real headline.
+
+**Status:** DONE in code. PENDING: a look at the live pages after merge.
+
+---
+
+## D-143 — The signed-in pages get the new look, a Dashboard button and Sign out
+
+**Date:** 2026-12-30
+**Scope:** `src/app/{login,verify,onboarding,board,dashboard}/`, their forms in `src/components/`, `src/components/{SplitPage,FormParts,Navbar}`, `src/lib/domain/{board,corridor,session-cookie}.ts`. Follows D-141 and D-142.
+
+### Decision
+
+The owner saw mockups of these pages and chose "Build them, with Sign out" (2026-12-30).
+
+- **Sign in, Enter code and First sign-in** share one page: the form on white, a photograph beside it on a wide screen, a yellow strip in its place on a phone.
+- **Ride board** has one card for each direction, in the old site's morning red and afternoon blue. The member's own seats and rides are in a yellow card at the top. The post form is buttons, with the exact times behind "Change the times".
+- **Dashboard** opens on the member's check-in. Only lines with somebody on them are in the table; the others are a list by name. With no counts there is no table.
+- **Sign out** is at the foot of the dashboard. It ends the session in this browser only, and it removes the session cookies even when Supabase cannot be reached. It does not end a check-in.
+- **The header's "Sign in" becomes "Dashboard"** once a session cookie is in the browser. The browser reads the cookie's name, so the public pages stay static and ship no Supabase client. The name grants nothing: every page still asks Supabase who the visitor is.
+
+### Corrections made on the way
+
+- "Leaving in 20 min" counted from when the page was opened. It now counts from the press.
+- A retry of "Post my ride" sends the same attempt again. It used to send the old key with whatever the form said by then.
+- First sign-in offered the placeholder `member-1a2b3c4d` as the name. Keeping it brought the member back to that page at every sign-in, so the field now starts empty.
+- The board told a poster to "confirm the ride from the reservation". No page has a control for that, so the sentence is gone. The control itself is still missing.
+
+### Rejected
+
+- **Asking Supabase for the header's label.** It would make every public page dynamic or put a 62 kB client on it (D-46).
+- **Signing out of every device.** Someone leaving a borrowed computer would lose their own phone's session too.
+- **A colour each for riders and drivers in the dashboard table.** Red and blue now mean morning and afternoon.
+
+**Status:** DONE in code. The signed-in pages were seen in a browser against a local stand-in for Supabase, never a real account. PENDING: a signed-in look at the live pages after merge, which needs phone sign-in working (#52).
+
+---
+
+## D-144 — A driver can confirm a full ride on the board
+
+**Date:** 2026-12-31
+**Scope:** `src/app/board/`, `src/components/BoardActionButton.tsx`, `src/lib/corridor-board.ts`, `src/lib/domain/board.ts`. Closes the gap D-143 recorded. No migration.
+
+### Decision
+
+The owner chose "Merge, then add driver confirm" (2026-12-31).
+
+- **"Confirm ride"** is on the poster's own ride once every seat is taken. It calls `offer_confirm`, the same function as `/api/offers/confirm`, which confirms every seat on the ride at once.
+- **A full ride stays on the board for its own people.** The board read only OPEN and PARTIALLY_RESERVED rides, so a ride disappeared for its poster and its riders at the moment it could be confirmed. They now keep it until two hours after pickup ends. Nobody else sees it: row-level security already withholds it, and the board filters it too.
+- **Each side reads where the ride stands:** how many seats are taken, whether it is waiting to be confirmed, and that it is confirmed.
+- "Offer next waiting rider" is hidden on a full ride, and "Withdraw confirmed seat" once the ride is under way. The database refuses both.
+
+### Left as it is
+
+- **A part-full ride cannot be confirmed.** `offer_transition_edges` reaches CONFIRMED only from RESERVED. A driver with three seats and one rider has no confirm button, and the page says why. Allowing it needs a new migration, and is the owner's choice. PENDING.
+- No page moves a ride on from CONFIRMED to picked up and completed. Only `/api/offers/advance` does. The two-hour limit keeps such rides from staying on the board.
+
+### Rejected
+
+- **Showing the button on every ride.** On a part-full one it could only fail.
+- **Confirming automatically when the last seat goes.** Then "confirmed" would say nothing the seat count does not.
+
+**Status:** DONE in code. The whole flow (post, two riders reserve, confirm, withdraw, cancel) was run in a browser against a local Postgres holding every migration in this repo, with row-level security on. PENDING: a signed-in look at the live page, which needs phone sign-in working (#52).
+
+---
+
+## D-147 — The guide is made ready to launch before the ride board
+
+**Date:** 2027-01-01
+**Scope:** `src/app/{layout,page}.tsx`, `src/app/{board,terms,spots/[slug]}/page.tsx`, `src/components/{SignInUnavailable,SpotCheckInCard,SpotDetailLayout,VisitCounter}.tsx`, `src/lib/{share-picture,terms,legacy-content}.ts`, `src/lib/domain/locations.ts`, `public/images/share.jpg`. D-145 and D-146 are in PR 244. Changes §8 M10.
+
+### Decision
+
+A product review found that the pickup guide can be marketed now and the ride board cannot. The owner chose "Guide launch fixes" (2027-01-01).
+
+- **No page promises live matching.** The layout's description, which most pages shared, now describes the guide.
+- **A shared link shows a picture**, `share.jpg`: the site's own slug line photograph, logo and "Find your slug line". A pickup page is shared under its own name.
+- **While phone sign-in is off, `/login`, `/board` and the check-in card say "coming soon".** They read Supabase's setting, so they change by themselves when sign-in opens.
+- **Seven crime reports about the Horner Rd lots, from 2012 to 2016, are not shown.** They stay in the data.
+- **Vercel Web Analytics counts page views**, on the live site only. It sets no cookies. The part of an address after `?` is removed first, because it can hold a search. This departs from "no third-party analytics" in §8 M10; Vercel already hosts the site and sees every request. It uses Vercel's plain script tags: the `@vercel/analytics` package put `/spots/Horner-Rd` 681 bytes over its 176 KB JavaScript budget.
+- **`/terms` holds draft terms of use.** The live site answers 404 and links nowhere until `TERMS_EFFECTIVE_DATE` is set.
+
+### Corrections made on the way
+
+- Pages without their own Open Graph data gave the home page as their address, so sharing one could share the home page.
+
+### Rejected
+
+- **Our own `product_events` table for this.** It is meant for the ride board's funnel, is not built, and needs a migration.
+- **Hiding "Sign in" in the header.** The header is static and cannot read the setting; the page it leads to says "coming soon".
+
+**Status:** DONE in code. PENDING: the owner turns on Web Analytics for the Vercel project, before this merges, or the script answers 404. PENDING: the owner approves the terms, after legal advice if wanted.
+
+---
+
+## D-148 — Nine pickup pages are corrected from current sources
+
+**Date:** 2027-01-01
+**Scope:** `src/lib/domain/{spot-updates,public-location}.ts`, `src/components/{SpotUpdates,SpotLines,SpotQuickFacts,SpotDetailLayout}.tsx`. No migration.
+
+### Decision
+
+The ten busiest spots were compared with published sources (2027-01-01). The owner chose "Fix the pages now".
+
+- **Each corrected page opens with "Latest we could find"**: what changed, a link to the source, and the source's date where it gives one.
+- **Bob's (Springfield)** told people the lot was closed and to go elsewhere. Fairfax County opened a garage with three slug lines at 7039 Old Keene Mill Rd in September 2024. The page's text, parking, lines and buses are replaced. Its map pin was already on the garage. Springfield Town Center points there too.
+- **Route 17** has 1,034 spaces, not 1,865, and its line stands behind the bus shelter.
+- **Horner Rd and Staffordboro** say where to wait. **The Pentagon and 15th St** warn that a line may have moved.
+- **Mine Rd and Rolling Valley** say that no source confirms a line. They stay active, because no source says the line stopped.
+- **The corrections are a layer over the record, not an edit of it.** `0009` and `0013` are generated from `locations.ts` byte for byte, and the live page reads a database row, so an edit there would break the first and not reach the second.
+- **All spots stay `needs-review`.** Nobody visited them.
+
+### Rejected
+
+- **Pages for the two I-66 lines, Monument Drive and University Boulevard.** Their paid challenge ended on November 20, 2026, and nothing found since says they run.
+
+**Status:** DONE in code. PENDING: a local rider confirms the Pentagon, 15th St, Mine Rd, Rolling Valley and the hours of the Springfield lines.
+
+---
+
+## D-149 — The privacy page is brought up to date, and stays off the live site until it is approved
+
+**Date:** 2027-01-01
+**Scope:** `src/app/{privacy/page,login/page,layout}.tsx`, `src/lib/{privacy-policy,assistant-consent}.ts`. No migration.
+
+### Decision
+
+The page drafted for issue #144 predates the redesign and D-147. The owner chose "Get the privacy page ready".
+
+- **The live site has no such page yet.** As with `/terms` (D-147), it answers 404 there, and the footer and `/login` link to it only once `PRIVACY_EFFECTIVE_DATE` is set.
+- **Visit counting is described.** The draft said the site has no analytics, which D-147 made untrue.
+- **Questions go to `CONTACT_EMAIL`** (D-134), not `admin@sluglines.com`.
+- **The archive's pictures from other sites** still load from Google, Facebook, Gravatar and news sites. The page names the news sites too.
+- **The AI consent text** is ready for the first screen that calls `/api/agent`. No screen does.
+
+The owner approved the earlier wording on 2026-12-26. These changes need a new approval.
+
+**Status:** DONE in code. PENDING: the owner approves the wording; migration `0036` and the deletion schedules (#109, #144) run on production, because the page promises deletion dates. `tests/privacy-page.test.mjs` refuses a date before `0036` is there.

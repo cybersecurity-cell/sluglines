@@ -32,8 +32,8 @@ export default function LiveUpdated({ renderedLabel, intervalMs = 30_000 }: { re
   }, [router, intervalMs])
 
   return (
-    <p className="text-xs text-slate-500" aria-live="polite">
-      Updated {renderedLabel} · refreshes every {Math.round(intervalMs / 1000)}s while open
+    <p className="text-base text-slate-600">
+      Updated {renderedLabel}. Refreshes every {Math.round(intervalMs / 1000)} seconds.
     </p>
   )
 }

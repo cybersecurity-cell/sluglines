@@ -25,12 +25,12 @@ import AxeBuilder from '@axe-core/playwright'
 // looking, and the default 404 fell through to the same shell before
 // `app/not-found.tsx` existed.
 //
-// `/app` joined with issue #141, which gave its images and links names. Its
+// The archived app page joined with issue #141, which gave its images and links names. Its
 // pictures still come from the old host, so the test does not fetch them: axe
 // reads the markup, and `networkidle` must not depend on another server.
 const LEGACY_IMAGES = 'https://sluglines.com/**'
 
-const ROUTES = ['/', '/spots', '/spots/Horner-Rd', '/how-it-works', '/privacy', '/login', '/board', '/app', '/this-page-does-not-exist']
+const ROUTES = ['/', '/spots', '/spots/Horner-Rd', '/spots/Bobs-Old-Keene-Mill-Rd', '/spots/Landmark-Mall', '/slugging-rules-and-etiquette', '/how-it-works', '/search', '/blog', '/login', '/board', '/dashboard', '/app', '/about-slugging', '/about-us', '/lostfound', '/terms', '/privacy', '/news/2013', '/mobile-app', '/this-page-does-not-exist']
 
 for (const route of ROUTES) {
   test(`${route} has no WCAG A/AA violations`, async ({ page }) => {
@@ -52,7 +52,7 @@ for (const route of ROUTES) {
   })
 }
 
-for (const route of ['/app', '/about-us']) {
+for (const route of ['/app', '/about-us', '/mobile-app']) {
   test(`${route} has exactly one H1`, async ({ page }) => {
     await page.goto(route, { waitUntil: 'domcontentloaded' })
     await expect(page.locator('h1')).toHaveCount(1)
