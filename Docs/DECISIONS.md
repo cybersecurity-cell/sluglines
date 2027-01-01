@@ -7843,7 +7843,7 @@ A product review found that the pickup guide can be marketed now and the ride bo
 - **A shared link shows a picture**, `share.jpg`: the site's own slug line photograph, logo and "Find your slug line". A pickup page is shared under its own name.
 - **While phone sign-in is off, `/login`, `/board` and the check-in card say "coming soon".** They read Supabase's setting, so they change by themselves when sign-in opens.
 - **Seven crime reports about the Horner Rd lots, from 2012 to 2016, are not shown.** They stay in the data.
-- **Vercel Web Analytics counts page views**, on the live site only. It sets no cookies. The part of an address after `?` is removed first, because it can hold a search. This departs from "no third-party analytics" in §8 M10; Vercel already hosts the site and sees every request.
+- **Vercel Web Analytics counts page views**, on the live site only. It sets no cookies. The part of an address after `?` is removed first, because it can hold a search. This departs from "no third-party analytics" in §8 M10; Vercel already hosts the site and sees every request. It uses Vercel's plain script tags: the `@vercel/analytics` package put `/spots/Horner-Rd` 681 bytes over its 176 KB JavaScript budget.
 - **`/terms` holds draft terms of use.** The live site answers 404 and links nowhere until `TERMS_EFFECTIVE_DATE` is set.
 
 ### Corrections made on the way
