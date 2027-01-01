@@ -706,6 +706,66 @@ try {
   assert.equal(nsAfter[0].state, 'CANCELLED')
 
   // ---------------------------------------------------------------------------
+  // D-145 — offer_confirm accepts a part-full offer (0039), and that closes it.
+  // Against 0031 the confirm below is refused 55000 and this section fails there.
+  // ---------------------------------------------------------------------------
+  console.log('\nD-145 — a poster confirms before every seat is taken')
+
+  const pfOfferId = await expectOk(
+    'poster offer_create (three seats) for the part-full fixture',
+    poster.rpc('offer_create', {
+      p_poster_role: 'driver',
+      p_origin_location_id: originLocation.id,
+      p_destination_location_id: destinationLocation.id,
+      p_window_start: windowStart,
+      p_window_end: windowEnd,
+      p_seats_total: 3,
+      p_idempotency_key: key('pf-create'),
+    }),
+    (d) => `offer ${d}`
+  )
+  let pfRev = await expectOk(
+    'poster offer_publish the fixture',
+    poster.rpc('offer_publish', { p_offer_id: pfOfferId, p_expected_revision: 1, p_idempotency_key: key('pf-publish') }),
+    (d) => `revision ${d}`
+  )
+  const pfEmpty = await expectRefused(
+    'poster CANNOT confirm an offer nobody has reserved',
+    poster.rpc('offer_confirm', { p_offer_id: pfOfferId, p_expected_revision: pfRev, p_idempotency_key: key('pf-empty') })
+  )
+  assert.equal(pfEmpty.code, TRANSITION_ERRCODES.ILLEGAL_STATE)
+  pfRev = await expectOk(
+    'rider offer_reserve_seat takes one of the three seats',
+    rider.rpc('offer_reserve_seat', { p_offer_id: pfOfferId, p_expected_revision: pfRev, p_idempotency_key: key('pf-reserve'), p_seats: 1 }),
+    (d) => `revision ${d}`
+  )
+  await expectRefused(
+    'the rider cannot confirm it (poster only)',
+    rider.rpc('offer_confirm', { p_offer_id: pfOfferId, p_expected_revision: pfRev, p_idempotency_key: key('pf-rider-confirm') })
+  )
+  pfRev = await expectOk(
+    'poster offer_confirm (PARTIALLY_RESERVED -> CONFIRMED)',
+    poster.rpc('offer_confirm', { p_offer_id: pfOfferId, p_expected_revision: pfRev, p_idempotency_key: key('pf-confirm') }),
+    (d) => `revision ${d}`
+  )
+  const pfReservation = await expectOk(
+    'the rider reads their seat as confirmed',
+    rider.from('reservations').select('state').eq('offer_id', pfOfferId),
+    (d) => `state=${d[0]?.state}`
+  )
+  assert.deepEqual(pfReservation, [{ state: 'CONFIRMED' }])
+  const pfClosed = await expectRefused(
+    'another member CANNOT take a seat left over on it',
+    outsider.rpc('offer_reserve_seat', { p_offer_id: pfOfferId, p_expected_revision: pfRev, p_idempotency_key: key('pf-late'), p_seats: 1 })
+  )
+  assert.equal(pfClosed.code, TRANSITION_ERRCODES.ILLEGAL_STATE)
+  await expectOk(
+    'poster offer_cancel clears the fixture',
+    poster.rpc('offer_cancel', { p_offer_id: pfOfferId, p_expected_revision: pfRev, p_idempotency_key: key('pf-cancel') }),
+    (d) => `revision ${d}`
+  )
+
+  // ---------------------------------------------------------------------------
   // Issue #139 — create_recurring_offer (0030) refuses a timezone Postgres does
   // not know. Against 0020 the 'garbage' template is ACCEPTED and this section
   // fails there, naming why. The sweep's per-template isolation is asserted in

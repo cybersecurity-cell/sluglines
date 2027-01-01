@@ -190,7 +190,7 @@ Current state:
 
 | Target | Status |
 |---|---|
-| Preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`) | **`0001`–`0038` applied** — `0001`–`0003` on 2026-08-14 (D-28, D-30); `0004`–`0008` on 2026-08-22; `0011`–`0025` on 2026-09-02; `0009`, `0010`, and `0026`–`0030` on 2026-09-06 (recovered rehearsal record, D-100); `0031` on 2026-09-16 (D-99, D-100); `0032`–`0035` on 2026-12-26 (D-120); `0036` on 2026-12-27 (D-123); `0037` and `0038` on 2026-12-27 (D-127). |
+| Preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`) | **`0001`–`0039` applied** — `0001`–`0003` on 2026-08-14 (D-28, D-30); `0004`–`0008` on 2026-08-22; `0011`–`0025` on 2026-09-02; `0009`, `0010`, and `0026`–`0030` on 2026-09-06 (recovered rehearsal record, D-100); `0031` on 2026-09-16 (D-99, D-100); `0032`–`0035` on 2026-12-26 (D-120); `0036` on 2026-12-27 (D-123); `0037` and `0038` on 2026-12-27 (D-127); `0039` on 2027-01-01 (D-146). |
 | **Production `bwpguotjzczmieeepczf`** | **`0001`–`0035` applied** — `0001`–`0007` on 2026-08-22 under the owner's authorisation of 2026-08-21 (D-41); `0008` on 2026-08-22 (D-46); `0009`–`0010` on 2026-08-23 (D-61); `0011`–`0025` on 2026-09-03 (D-77); `0026`–`0035` on 2026-12-26 (D-121). `tests/live-public-surface.test.mjs` verifies the anonymous surface against it |
 
 `tests/sql-migration-harness.test.mjs` no longer refuses `APPLIED: production` — that tripwire was

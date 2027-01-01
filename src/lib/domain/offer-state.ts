@@ -44,7 +44,9 @@ export type OfferState = (typeof OFFER_STATES)[number]
 export const OFFER_TRANSITIONS: Readonly<Record<OfferState, readonly OfferState[]>> = {
   DRAFT: ['OPEN'],
   OPEN: ['PARTIALLY_RESERVED', 'CANCELLED', 'EXPIRED'],
-  PARTIALLY_RESERVED: ['RESERVED', 'RELEASED', 'CANCELLED', 'EXPIRED'],
+  // A poster may confirm before every seat is taken (0039, D-145). That closes
+  // the seats left over: a CONFIRMED offer takes no new reservation.
+  PARTIALLY_RESERVED: ['RESERVED', 'CONFIRMED', 'RELEASED', 'CANCELLED', 'EXPIRED'],
   RESERVED: ['CONFIRMED', 'RELEASED', 'CANCELLED'],
   // A rider's own confirmed-seat withdrawal goes through RELEASED, then the
   // remaining-seat recompute. It is legal only before the poster marks the

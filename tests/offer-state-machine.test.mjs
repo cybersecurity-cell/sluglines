@@ -51,6 +51,8 @@ const SPEC_EDGES = [
   ['OPEN', 'PARTIALLY_RESERVED'],
   ['PARTIALLY_RESERVED', 'RESERVED'],
   ['RESERVED', 'CONFIRMED'],
+  // PARTIALLY_RESERVED -> CONFIRMED: a poster may confirm a part-full ride (D-145)
+  ['PARTIALLY_RESERVED', 'CONFIRMED'],
   // CONFIRMED -> ARRIVING -> PICKED_UP -> COMPLETED
   ['CONFIRMED', 'ARRIVING'],
   ['ARRIVING', 'PICKED_UP'],
@@ -181,7 +183,11 @@ assert.deepEqual(
   'a released seat returns to OPEN through RELEASED, as the diagram draws it'
 )
 assert.deepEqual(transitionPath('DRAFT', 'OPEN'), ['OPEN'], 'a single-edge path is the edge')
-assert.deepEqual(transitionPath('DRAFT', 'COMPLETED').length, 7, 'the longest happy path is seven hops')
+assert.deepEqual(
+  transitionPath('DRAFT', 'COMPLETED'),
+  ['OPEN', 'PARTIALLY_RESERVED', 'CONFIRMED', 'ARRIVING', 'PICKED_UP', 'COMPLETED'],
+  'the shortest happy path confirms a part-full ride (D-145); a full one also passes through RESERVED'
+)
 assert.equal(transitionPath('OPEN', 'OPEN'), null, 'a state is not a path to itself')
 assert.equal(transitionPath('CANCELLED', 'OPEN'), null, 'nothing leaves a terminal state')
 assert.equal(transitionPath('COMPLETED', 'DRAFT'), null, 'DRAFT has no inbound edge at all')
@@ -388,6 +394,7 @@ const M3_MIGRATIONS = [
   readMigration('0027_offer_cancel_poster_or_moderator.sql'),
   readMigration('0028_offer_create_bounds_and_indexes.sql'),
   readMigration('0031_confirmed_reservation_withdrawal.sql'),
+  readMigration('0039_confirm_part_full_offer.sql'),
 ]
 
 const migration = M3_MIGRATIONS.map((m) => m.sql).join('\n')

@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { parseTransitionInput, transitionFailure } from '@/lib/api/transition-http.ts'
 
 /**
- * The member-owned board controls: a poster confirms a full ride (D-144),
+ * The member-owned board controls: a poster confirms a ride (D-144, D-145),
  * cancels their own offer or
  * deliberately offers a newly open seat to the FIFO waitlist head; a rider
  * gives back an ACTIVE seat or withdraws their own CONFIRMED seat before the
@@ -17,8 +17,8 @@ import { parseTransitionInput, transitionFailure } from '@/lib/api/transition-ht
  *
  * WHICH WRITER, AND WHO IT REFUSES
  * ---------------------------------------------------------------------------
- * `offer_confirm(uuid, integer, text)` — the poster alone, and only once every
- * seat is taken (RESERVED). It moves every ACTIVE seat on the ride to CONFIRMED
+ * `offer_confirm(uuid, integer, text)` — the poster alone, once at
+ * least one seat is taken (0039). It closes any seats left over and moves every ACTIVE seat on the ride to CONFIRMED
  * in the same transaction.
  * `offer_cancel(uuid, integer, text)` — the poster (or a moderator, once
  * `0027` lands; a rider is refused 42501 by the function itself, never by

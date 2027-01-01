@@ -7827,3 +7827,54 @@ The owner chose "Merge, then add driver confirm" (2026-12-31).
 - **Confirming automatically when the last seat goes.** Then "confirmed" would say nothing the seat count does not.
 
 **Status:** DONE in code. The whole flow (post, two riders reserve, confirm, withdraw, cancel) was run in a browser against a local Postgres holding every migration in this repo, with row-level security on. PENDING: a signed-in look at the live page, which needs phone sign-in working (#52).
+
+---
+
+## D-145 — A driver can confirm before the car is full (`0039`)
+
+**Date:** 2026-12-31
+**Scope:** `supabase/migrations/0039_confirm_part_full_offer.sql`, `src/lib/domain/{offer-state,offer-transitions}.ts`, `src/app/board/`, `Docs/consolidated-architecture.md` §8 M3. Closes the PENDING item in D-144.
+
+### Decision
+
+The owner chose "Merge, then allow part-full cars" (2026-12-31).
+
+- **A poster may confirm once one seat is taken.** `0039` adds one edge, PARTIALLY_RESERVED to CONFIRMED. A ride nobody has reserved still cannot be confirmed.
+- **Confirming closes the ride.** A confirmed ride already took no new riders, so the empty seats go with it. The page says so beside the button. If a rider withdraws, the ride opens again as before (0031), and the poster can confirm again.
+- `offer_confirm` itself is unchanged.
+
+### Correction to D-144
+
+D-144 names `offer_transition_edges`. The function is `offer_transition_allowed`.
+
+### Order
+
+`0039` must be on a database before the page that shows the button is deployed against it. In the other order the button is refused. The migration alone changes nothing a visitor sees. No ordinal may claim a target before its predecessors (`supabase/migrations/README.md`), so on production `0036`, `0037` and `0038` come first.
+
+### Rejected
+
+- **Keeping a confirmed ride open to new riders.** They would join after the driver had settled who is coming, and "confirmed" would mean two things.
+- **Asking for at least two riders, as HOV-3 needs.** A driver may already have a passenger who is not on the board.
+
+**Status:** DONE in code. `0039` is applied to no shared database. PENDING: preview, then production, which only the owner runs, then the merge.
+
+---
+
+## D-146 — `0039` is applied to the preview branch
+
+**Date:** 2027-01-01
+**Scope:** preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`); the header of `0039`; `supabase/migrations/README.md`; `tests/live-rls.test.mjs`. Follows D-145.
+
+### Decision
+
+The owner chose "Yes, apply 0039 to preview" (2027-01-01). The header now says `APPLIED: preview`; no statement changes.
+
+### Evidence
+
+- The same rolled-back rehearsal ran before and after. Before, confirming with two of three seats taken was refused (55000) and a third rider could still join. After, it confirmed both riders, the third was refused (55000), a withdrawal reopened the ride, and the poster confirmed it again. Confirming with no riders was refused both times.
+- The function body on preview matches the file, no client role can run it, and no rehearsal rows were left.
+- `tests/live-rls.test.mjs` now covers this with real sessions.
+
+Production was not contacted.
+
+**Status:** DONE for preview. PENDING: production, after `0036` to `0038`, then the merge of #244.
