@@ -37,7 +37,7 @@ assert.equal(links.filter((link) => !isShownExternalLinkUrl(link.url)).length, 8
 assert.match(layout, /process\.env\.VERCEL_ENV === 'production' && <VisitCounter \/>/)
 const counter = read('src/components/VisitCounter.tsx')
 assert.match(counter, /url:url\.origin\+url\.pathname/, 'a search term never leaves with the page view')
-assert.doesNotMatch(counter, /^import|'use client'/m, 'counting adds nothing to the JavaScript bundle')
+assert.doesNotMatch(counter, /from '|'use client'/, 'counting adds nothing to the JavaScript bundle')
 
 // --- terms ------------------------------------------------------------------
 assert.equal(TERMS_PUBLISHED, TERMS_EFFECTIVE_DATE !== null)
