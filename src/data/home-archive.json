@@ -13,12 +13,28 @@
       "description": "Connecting drivers and riders for better commute",
       "url": "https://sluglines.com/",
       "siteName": "Sluglines",
-      "type": "website"
+      "type": "website",
+      "images": [
+        {
+          "url": "/images/share.jpg",
+          "width": 1200,
+          "height": 630,
+          "alt": "Riders waiting beside a yellow Slug Pickup sign. Sluglines: find your slug line."
+        }
+      ]
     },
     "twitter": {
-      "card": "summary",
+      "card": "summary_large_image",
       "title": "Sluglines - Connecting drivers and riders for better commute",
-      "description": "Connecting drivers and riders for better commute"
+      "description": "Connecting drivers and riders for better commute",
+      "images": [
+        {
+          "url": "/images/share.jpg",
+          "width": 1200,
+          "height": 630,
+          "alt": "Riders waiting beside a yellow Slug Pickup sign. Sluglines: find your slug line."
+        }
+      ]
     }
   },
   "recentPosts": [

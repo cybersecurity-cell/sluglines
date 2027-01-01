@@ -170,12 +170,30 @@ export function isSafeExternalLinkUrl(url: string): boolean {
 }
 
 /**
+ * Crime reports from 2012 to 2016 about the Horner Rd lots. They say nothing
+ * about the lots today, so they stay in the data, which `0013` is generated
+ * from, and are not rendered (D-147).
+ */
+const OLD_CRIME_REPORTS = [
+  'wjla.com/news/crime/',
+  'tire-thieves-targeting-horner-road-lot',
+  'wheel-thefts-reported',
+  'Commuters-Find-Cars-Stripped-ofTires',
+  'woodbridge-prince-william-county-commuter-lot-sex-assault',
+  'on-blocks-missing-wheels',
+]
+
+/**
  * Whether a legacy link is offered to a visitor. A bare IP address (one link, on
  * `horner-rd`) names no owner, so nobody can say who answers there now. It stays
  * in the data, which `0013` is generated from, and is not rendered.
  */
 export function isShownExternalLinkUrl(url: string): boolean {
-  return isSafeExternalLinkUrl(url) && !/^(\d+(\.\d+){3}|\[.*\])$/.test(new URL(url).hostname)
+  return (
+    isSafeExternalLinkUrl(url) &&
+    !/^(\d+(\.\d+){3}|\[.*\])$/.test(new URL(url).hostname) &&
+    !OLD_CRIME_REPORTS.some((part) => url.includes(part))
+  )
 }
 
 /**

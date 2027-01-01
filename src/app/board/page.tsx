@@ -7,6 +7,7 @@ import { YELLOW_BUTTON } from '@/components/PageParts'
 import PostSeatForm from '@/components/PostSeatForm'
 import ReserveSeatButton from '@/components/ReserveSeatButton'
 import { cancelOwnOffer, confirmOwnRide, promoteWaitlist, releaseOwnSeat, withdrawConfirmedSeat } from '@/app/board/actions'
+import { isPhoneAuthEnabled } from '@/lib/api/phone-auth-availability.ts'
 import { getCorridorBoardOffers } from '@/lib/corridor-board.ts'
 import { readViewerReservations } from '@/lib/board-reservations.ts'
 import { BOARD_TIME_ZONE, buildCorridorBoard, offerWindow } from '@/lib/domain/board.ts'
@@ -64,7 +65,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata = {
   title: 'Ride board - Sluglines',
-  description: "Post a ride or reserve a seat between Horner Rd and L'Enfant Plaza.",
+  description: "Where drivers and riders will find each other, starting with Horner Rd and L'Enfant Plaza.",
 }
 
 const DONE_COPY: Record<string, string> = {
@@ -277,6 +278,21 @@ export default async function BoardPage({ searchParams }: { searchParams?: Promi
   const [read, resolvedSearchParams] = await Promise.all([getCorridorBoardOffers(), searchParams])
 
   if (read.state === 'signed-out') {
+    // Nobody can sign in while phone sign-in is off, so the page does not ask (D-147).
+    if (!(await isPhoneAuthEnabled())) {
+      return (
+        <BoardShell
+          title="The ride board is coming soon"
+          text="Drivers will post open seats here and riders will reserve them, starting with Horner Rd and L'Enfant Plaza. Pickup spots are open to everyone now."
+          action={
+            <Link href="/spots" className={YELLOW_BUTTON}>
+              Find a pickup spot
+            </Link>
+          }
+        />
+      )
+    }
+
     return (
       <BoardShell
         title="Sign in to see the ride board"

@@ -16,6 +16,7 @@ The wedge principle: reading is free, acting needs an account, and the account m
 - **Sign out is for this browser**, from the foot of the dashboard, and forgets the session here even when Supabase cannot be reached (D-143). *Rejected:* ending every device's session.
 - **The header reads the session cookie's name** to say "Dashboard" in place of "Sign in", and decides nothing else from it (D-143). *Rejected:* a session check on every public page.
 - **Every code sent passes a Cloudflare Turnstile check, verified by Supabase Auth alone** (issue #120), on `/login` and on resend. No `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, no widget. A submit waits for a check in progress, so a normal member takes no extra step. *Rejected:* verifying the token in this app too (tokens are single-use, and it would put a secret here); `interaction-only` appearance (the box would appear mid-form and move the button); a React wrapper package.
+- **While phone sign-in is off, pages say "coming soon"** instead of asking for a sign-in nobody can do: `/login`, `/board` and the check-in card (D-147). They read Supabase's own setting, so they change back by themselves.
 
 ## Invariants
 

@@ -30,7 +30,7 @@ import AxeBuilder from '@axe-core/playwright'
 // reads the markup, and `networkidle` must not depend on another server.
 const LEGACY_IMAGES = 'https://sluglines.com/**'
 
-const ROUTES = ['/', '/spots', '/spots/Horner-Rd', '/spots/Landmark-Mall', '/slugging-rules-and-etiquette', '/how-it-works', '/search', '/blog', '/login', '/board', '/dashboard', '/app', '/about-slugging', '/about-us', '/lostfound', '/news/2013', '/mobile-app', '/this-page-does-not-exist']
+const ROUTES = ['/', '/spots', '/spots/Horner-Rd', '/spots/Landmark-Mall', '/slugging-rules-and-etiquette', '/how-it-works', '/search', '/blog', '/login', '/board', '/dashboard', '/app', '/about-slugging', '/about-us', '/lostfound', '/terms', '/news/2013', '/mobile-app', '/this-page-does-not-exist']
 
 for (const route of ROUTES) {
   test(`${route} has no WCAG A/AA violations`, async ({ page }) => {

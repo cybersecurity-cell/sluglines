@@ -159,3 +159,7 @@ More files in `public/images/design/`, resized from the old site's uploads. The 
 | `slug-line-map-2020.jpg` | Sluglines' own map, cropped to the lines. The page links to the full one |
 
 The blog and news lists also show the first picture of each article, from the file the article already uses.
+
+## Shared-link picture, 2027-01-01 (D-147)
+
+`public/images/share.jpg` is `slug-line-vienna.jpg` beside the site's logo and a headline. Faces and the plate are blurred, as in the source.

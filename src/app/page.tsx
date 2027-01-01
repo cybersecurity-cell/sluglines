@@ -27,6 +27,7 @@ export const metadata = {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
   },
+  twitter: { ...homeArchive.metadata.twitter, title: HOME_TITLE, description: HOME_DESCRIPTION },
 }
 
 /**

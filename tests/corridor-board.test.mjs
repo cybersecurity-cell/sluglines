@@ -423,8 +423,8 @@ assert.equal(/useState\(/.test(liveUpdated), false, 'no client state to hydrate;
 assert.match(boardPage, /bg-white text-\[#17202A\]/, '/board must paint its own §10 ground and ink')
 assert.equal(
   (boardPage.match(/<BoardShell\n/g) ?? []).length,
-  3,
-  'all three branches (signed-out, unavailable, board) must render inside the light shell'
+  4,
+  'all four branches (sign-in closed, signed-out, unavailable, board) must render inside the light shell'
 )
 assert.match(boardPage, /offerWindow\(offer\.windowStart, offer\.windowEnd\)/, 'every row is written by the pinned formatter above')
 assert.match(boardPage, /timeZone: BOARD_TIME_ZONE/, 'and "Updated" is formatted in the same zone, never the server\'s')
