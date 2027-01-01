@@ -7856,3 +7856,28 @@ A product review found that the pickup guide can be marketed now and the ride bo
 - **Hiding "Sign in" in the header.** The header is static and cannot read the setting; the page it leads to says "coming soon".
 
 **Status:** DONE in code. PENDING: the owner turns on Web Analytics for the Vercel project, before this merges, or the script answers 404. PENDING: the owner approves the terms, after legal advice if wanted.
+
+---
+
+## D-148 — Nine pickup pages are corrected from current sources
+
+**Date:** 2027-01-01
+**Scope:** `src/lib/domain/{spot-updates,public-location}.ts`, `src/components/{SpotUpdates,SpotLines,SpotQuickFacts,SpotDetailLayout}.tsx`. No migration.
+
+### Decision
+
+The ten busiest spots were compared with published sources (2027-01-01). The owner chose "Fix the pages now".
+
+- **Each corrected page opens with "Latest we could find"**: what changed, a link to the source, and the source's date where it gives one.
+- **Bob's (Springfield)** told people the lot was closed and to go elsewhere. Fairfax County opened a garage with three slug lines at 7039 Old Keene Mill Rd in September 2024. The page's text, parking, lines and buses are replaced. Its map pin was already on the garage. Springfield Town Center points there too.
+- **Route 17** has 1,034 spaces, not 1,865, and its line stands behind the bus shelter.
+- **Horner Rd and Staffordboro** say where to wait. **The Pentagon and 15th St** warn that a line may have moved.
+- **Mine Rd and Rolling Valley** say that no source confirms a line. They stay active, because no source says the line stopped.
+- **The corrections are a layer over the record, not an edit of it.** `0009` and `0013` are generated from `locations.ts` byte for byte, and the live page reads a database row, so an edit there would break the first and not reach the second.
+- **All spots stay `needs-review`.** Nobody visited them.
+
+### Rejected
+
+- **Pages for the two I-66 lines, Monument Drive and University Boulevard.** Their paid challenge ended on November 20, 2026, and nothing found since says they run.
+
+**Status:** DONE in code. PENDING: a local rider confirms the Pentagon, 15th St, Mine Rd, Rolling Valley and the hours of the Springfield lines.

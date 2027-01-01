@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 import TextWithLinks from '@/components/TextWithLinks'
 import type { GuidePlace, LineArea } from '@/lib/domain/spot-line-guide'
 import { spotLineGuide } from '@/lib/domain/spot-line-guide'
+import { spotUpdate } from '@/lib/domain/spot-updates'
 import { directionsUrl, pinForLine } from '@/lib/domain/spot-maps'
 import { lineSpotPath, oldPageUpdated } from '@/lib/domain/spot-old-page'
+import { formatIsoDate } from '@/lib/format-iso-date'
 import type { PublicLocation } from '@/lib/public-directory'
 
 /**
@@ -18,6 +20,7 @@ export default function SpotLines({ location }: { location: PublicLocation }) {
   const guide = spotLineGuide(location.slug)
   const areas = guide?.areas ?? []
   const updated = oldPageUpdated(location.slug)
+  const correction = spotUpdate(location.slug)
   if (!guide && location.linesFrom.length === 0 && location.linesTo.length === 0) return null
 
   // A morning spot sends riders out in the morning and takes them back in the
@@ -80,7 +83,7 @@ export default function SpotLines({ location }: { location: PublicLocation }) {
             </div>
           ))}
 
-          {guide?.notes && (
+          {guide?.notes && !correction?.hidesGuideNotes && (
             <ul className="mt-8 list-disc space-y-2 pl-5 text-slate-700">
               {guide.notes.map((note) => (
                 <li key={note}>
@@ -93,7 +96,8 @@ export default function SpotLines({ location }: { location: PublicLocation }) {
           {updated && (
             <p className="mt-6 text-sm text-slate-600">
               {location.isActive ? '' : 'This line is not believed to be running. '}
-              From the old Sluglines page, last updated {formatDate(updated)}. Follow posted signs where they differ.
+              {correction ? 'Apart from “Latest we could find” above, this is from' : 'From'} the old Sluglines page, last updated{' '}
+              {formatIsoDate(updated)}. Follow posted signs where they differ.
             </p>
           )}
         </div>
@@ -198,13 +202,4 @@ function Place({ place }: { place: GuidePlace }) {
       {place.address ? `, near ${place.address}` : null}
     </>
   )
-}
-
-function formatDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
 }

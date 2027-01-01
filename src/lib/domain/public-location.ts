@@ -16,6 +16,7 @@
 
 import type { SpotExternalLink, SpotImage, SpotLocation, SpotProvenance } from './locations.ts'
 import { findSpotLocation, spotImage } from './locations.ts'
+import { spotUpdate } from './spot-updates.ts'
 
 export type PublicLocationSource = 'database' | 'directory'
 
@@ -129,6 +130,7 @@ export function publicLocationFromRow(row: LocationRow): PublicLocation {
     ...imageFor(row.slug),
     provenance: provenanceFor(row.slug),
     source: 'database',
+    ...spotUpdate(row.slug)?.facts,
   }
 }
 
@@ -191,5 +193,6 @@ export function publicLocationFromDirectory(location: SpotLocation): PublicLocat
     ...(location.moreImages ? { moreImages: location.moreImages } : {}),
     provenance: location.provenance,
     source: 'directory',
+    ...spotUpdate(location.slug)?.facts,
   }
 }
