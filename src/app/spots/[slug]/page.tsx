@@ -1,3 +1,5 @@
+import { isPhoneAuthEnabled } from '@/lib/api/phone-auth-availability.ts'
+import { SHARE_PICTURE } from '@/lib/share-picture'
 import { notFound } from 'next/navigation'
 import SpotDetailLayout from '@/components/SpotDetailLayout'
 import type { CheckInOutcome, CheckOutOutcome } from '@/app/spots/actions'
@@ -42,10 +44,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { title: 'Location Not Found - Sluglines' }
   }
 
+  const title = `${location.name} - Sluglines`
+  const description = `${location.direction} slug line at ${location.name} in ${location.county}, headed toward ${location.destination}.`
+  const url = `https://sluglines.com/spots/${location.routeSlug}`
+
   return {
-    title: `${location.name} - Sluglines`,
-    description: `${location.direction} slug line at ${location.name} in ${location.county}, headed toward ${location.destination}.`,
-    alternates: { canonical: `https://sluglines.com/spots/${location.routeSlug}` },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: 'Sluglines', type: 'website', images: [SHARE_PICTURE] },
   }
 }
 
@@ -66,9 +73,10 @@ export default async function SpotPage({
   // One round trip for both public functions, shared by the page. The counts
   // are aggregates, so there is nothing here to scope to a session; the
   // viewer's own presence is the one per-session read, for the check-in card.
-  const [snapshot, presence, resolvedSearchParams] = await Promise.all([
+  const [snapshot, presence, signInOpen, resolvedSearchParams] = await Promise.all([
     getPublicSpotCounts(),
     getMemberPresence(),
+    isPhoneAuthEnabled(),
     searchParams,
   ])
 
@@ -78,6 +86,7 @@ export default async function SpotPage({
       counts={countsForSlug(snapshot, location.slug)}
       availability={snapshot.availability}
       presence={presence}
+      signInOpen={signInOpen}
       checkIn={checkInOutcome(resolvedSearchParams?.checkin)}
       checkOut={checkOutOutcome(resolvedSearchParams?.checkout)}
     />

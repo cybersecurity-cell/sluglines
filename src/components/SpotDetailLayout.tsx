@@ -27,6 +27,7 @@ interface SpotDetailLayoutProps {
    * fabricated "not checked in".
    */
   presence?: MemberPresence
+  signInOpen?: boolean
   checkIn?: CheckInOutcome
   checkOut?: CheckOutOutcome
 }
@@ -47,6 +48,7 @@ export default function SpotDetailLayout({
   counts,
   availability,
   presence = PRESENCE_NOT_READ,
+  signInOpen = true,
   checkIn,
   checkOut,
 }: SpotDetailLayoutProps) {
@@ -218,6 +220,7 @@ export default function SpotDetailLayout({
                 isActive: location.isActive,
               }}
               presence={presence}
+              signInOpen={signInOpen}
               checkIn={checkIn}
               checkOut={checkOut}
             />

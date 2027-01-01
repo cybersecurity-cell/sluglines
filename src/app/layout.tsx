@@ -3,8 +3,11 @@ import { Overpass, Source_Sans_3 } from 'next/font/google'
 import './globals.css'
 import Navbar from '@/components/Navbar'
 import SiteLogo from '@/components/SiteLogo'
+import VisitCounter from '@/components/VisitCounter'
 import Link from 'next/link'
 import { CONTACT_EMAIL } from '@/lib/contact'
+import { SHARE_PICTURE } from '@/lib/share-picture'
+import { TERMS_PUBLISHED } from '@/lib/terms'
 
 // Self-hosted through next/font rather than the `@import url(fonts.googleapis.com)`
 // that used to sit at the top of globals.css. That import is render-blocking and
@@ -48,6 +51,7 @@ const FOOTER_COLUMNS = [
       { label: 'About slugging', href: '/about-slugging' },
       { label: 'About us', href: '/about-us' },
       { label: 'The old app', href: '/app' },
+      ...(TERMS_PUBLISHED ? [{ label: 'Terms of use', href: '/terms' }] : []),
     ],
   },
 ]
@@ -63,17 +67,23 @@ const SOCIAL_LINKS = [
 const FOOTER_HEADING = 'h-display mb-3 text-lg text-white'
 const FOOTER_LINK = 'inline-block py-1.5 text-white underline-offset-4 hover:underline'
 
+const SITE_DESCRIPTION =
+  'Find your slug line: pickup spots on I-95, I-395 and I-66, with directions and the rules. Free, and no account needed.'
+
 export const metadata: Metadata = {
-  title: 'Sluglines - HOV-3 Carpool for Northern Virginia',
-  description: 'Real-time driver and rider matching for Northern Virginia HOV-3 commuters on I-95, I-395, and I-66.',
+  title: 'Sluglines - Slug lines in Northern Virginia',
+  description: SITE_DESCRIPTION,
   keywords: 'slug lines, slugging, HOV-3, carpool, Northern Virginia, commute, I-95, I-395, I-66, Pentagon',
   openGraph: {
-    title: 'Sluglines - HOV-3 Carpool for Northern Virginia',
-    description: 'Real-time driver and rider matching for Northern Virginia HOV-3 commuters.',
-    url: 'https://sluglines.com',
+    title: 'Sluglines - Slug lines in Northern Virginia',
+    description: SITE_DESCRIPTION,
+    // No `url`: every page that sets no Open Graph of its own would name the
+    // home page as its address, and a share of it would become a share of `/`.
     siteName: 'Sluglines',
     type: 'website',
+    images: [SHARE_PICTURE],
   },
+  twitter: { card: 'summary_large_image', images: [SHARE_PICTURE] },
   // Lets a feed reader find the feed from the site's address (D-137).
   alternates: { types: { 'application/rss+xml': 'https://sluglines.com/feed' } },
 }
@@ -145,6 +155,7 @@ export default function RootLayout({
             <p className="mt-10 text-xs">&copy; Sluglines {new Date().getFullYear()}</p>
           </div>
         </footer>
+        {process.env.VERCEL_ENV === 'production' && <VisitCounter />}
       </body>
     </html>
   )

@@ -16,6 +16,8 @@ interface SpotCheckInCardProps {
     isActive: boolean
   }
   presence: MemberPresence
+  /** False while phone sign-in is off: nobody can sign in, so the card does not ask. */
+  signInOpen: boolean
   checkIn?: CheckInOutcome
   checkOut?: CheckOutOutcome
 }
@@ -31,7 +33,7 @@ interface SpotCheckInCardProps {
  * `app/spots/actions.ts`. The states follow `CheckInStatusPanel`'s rule that
  * `signed-out` and `unavailable` never claim "you are not checked in".
  */
-export default function SpotCheckInCard({ spot, presence, checkIn, checkOut }: SpotCheckInCardProps) {
+export default function SpotCheckInCard({ spot, presence, signInOpen, checkIn, checkOut }: SpotCheckInCardProps) {
   const direction = toPresenceDirection(spot.direction)
   const checkedInHere = presence.state === 'checked-in' && presence.spotSlug === spot.slug
   const checkedInElsewhere = presence.state === 'checked-in' && presence.spotSlug !== spot.slug
@@ -71,6 +73,10 @@ export default function SpotCheckInCard({ spot, presence, checkIn, checkOut }: S
       {!spot.isActive ? (
         <p className="mt-3 text-sm leading-relaxed text-slate-700">
           This line is not believed to be running, so there is no check-in here.
+        </p>
+      ) : presence.state === 'signed-out' && !signInOpen ? (
+        <p className="mt-3 text-sm leading-relaxed text-slate-700">
+          Coming soon: check in here, so drivers can see how many riders are waiting. They will never see who you are.
         </p>
       ) : presence.state === 'signed-out' ? (
         <div className="mt-3">

@@ -56,6 +56,7 @@ const REDESIGNED = [
   'src/app/about-slugging/page.tsx',
   'src/app/about-us/page.tsx',
   'src/app/app/page.tsx',
+  'src/app/terms/page.tsx',
   'src/app/search/page.tsx',
   'src/components/ArticleSearch.tsx',
   'src/components/ArticleSearchBox.tsx',

@@ -1,4 +1,5 @@
 import inventory from '../data/legacy-site-content.json' with { type: 'json' }
+import { SHARE_PICTURE } from './share-picture.ts'
 
 export interface LegacyLink {
   text: string
@@ -200,11 +201,13 @@ export function buildLegacyMetadata(page: LegacyRoute) {
       url: `https://sluglines.com${page.path}`,
       siteName: 'Sluglines',
       type: page.kind === 'post' ? 'article' : 'website',
+      images: [SHARE_PICTURE],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title: page.seo.openGraph.title || title,
       description: page.seo.openGraph.description.replace(PLUGIN_CODE, '').trim() || description,
+      images: [SHARE_PICTURE],
     },
   }
 }

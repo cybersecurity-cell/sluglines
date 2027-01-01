@@ -7827,3 +7827,32 @@ The owner chose "Merge, then add driver confirm" (2026-12-31).
 - **Confirming automatically when the last seat goes.** Then "confirmed" would say nothing the seat count does not.
 
 **Status:** DONE in code. The whole flow (post, two riders reserve, confirm, withdraw, cancel) was run in a browser against a local Postgres holding every migration in this repo, with row-level security on. PENDING: a signed-in look at the live page, which needs phone sign-in working (#52).
+
+---
+
+## D-147 — The guide is made ready to launch before the ride board
+
+**Date:** 2027-01-01
+**Scope:** `src/app/{layout,page}.tsx`, `src/app/{board,terms,spots/[slug]}/page.tsx`, `src/components/{SignInUnavailable,SpotCheckInCard,SpotDetailLayout,VisitCounter}.tsx`, `src/lib/{share-picture,terms,legacy-content}.ts`, `src/lib/domain/locations.ts`, `public/images/share.jpg`. D-145 and D-146 are in PR 244. Changes §8 M10.
+
+### Decision
+
+A product review found that the pickup guide can be marketed now and the ride board cannot. The owner chose "Guide launch fixes" (2027-01-01).
+
+- **No page promises live matching.** The layout's description, which most pages shared, now describes the guide.
+- **A shared link shows a picture**, `share.jpg`: the site's own slug line photograph, logo and "Find your slug line". A pickup page is shared under its own name.
+- **While phone sign-in is off, `/login`, `/board` and the check-in card say "coming soon".** They read Supabase's setting, so they change by themselves when sign-in opens.
+- **Seven crime reports about the Horner Rd lots, from 2012 to 2016, are not shown.** They stay in the data.
+- **Vercel Web Analytics counts page views**, on the live site only. It sets no cookies. The part of an address after `?` is removed first, because it can hold a search. This departs from "no third-party analytics" in §8 M10; Vercel already hosts the site and sees every request.
+- **`/terms` holds draft terms of use.** The live site answers 404 and links nowhere until `TERMS_EFFECTIVE_DATE` is set.
+
+### Corrections made on the way
+
+- Pages without their own Open Graph data gave the home page as their address, so sharing one could share the home page.
+
+### Rejected
+
+- **Our own `product_events` table for this.** It is meant for the ride board's funnel, is not built, and needs a migration.
+- **Hiding "Sign in" in the header.** The header is static and cannot read the setting; the page it leads to says "coming soon".
+
+**Status:** DONE in code. PENDING: the owner turns on Web Analytics for the Vercel project, before this merges, or the script answers 404. PENDING: the owner approves the terms, after legal advice if wanted.
