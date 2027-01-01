@@ -7857,3 +7857,24 @@ D-144 names `offer_transition_edges`. The function is `offer_transition_allowed`
 - **Asking for at least two riders, as HOV-3 needs.** A driver may already have a passenger who is not on the board.
 
 **Status:** DONE in code. `0039` is applied to no shared database. PENDING: preview, then production, which only the owner runs, then the merge.
+
+---
+
+## D-146 — `0039` is applied to the preview branch
+
+**Date:** 2027-01-01
+**Scope:** preview branch `phase-3-4-staging` (`xqonrogwwytkmqfinszp`); the header of `0039`; `supabase/migrations/README.md`; `tests/live-rls.test.mjs`. Follows D-145.
+
+### Decision
+
+The owner chose "Yes, apply 0039 to preview" (2027-01-01). The header now says `APPLIED: preview`; no statement changes.
+
+### Evidence
+
+- The same rolled-back rehearsal ran before and after. Before, confirming with two of three seats taken was refused (55000) and a third rider could still join. After, it confirmed both riders, the third was refused (55000), a withdrawal reopened the ride, and the poster confirmed it again. Confirming with no riders was refused both times.
+- The function body on preview matches the file, no client role can run it, and no rehearsal rows were left.
+- `tests/live-rls.test.mjs` now covers this with real sessions.
+
+Production was not contacted.
+
+**Status:** DONE for preview. PENDING: production, after `0036` to `0038`, then the merge of #244.

@@ -1,7 +1,9 @@
 -- =============================================================================
 -- 0039_confirm_part_full_offer.sql
 --
--- APPLIED: no
+-- APPLIED: preview
+-- TARGET:  Preview branch phase-3-4-staging (project ref xqonrogwwytkmqfinszp), applied
+--          2027-01-01 (D-146). Not applied to production.
 --
 -- Decision D-145. A poster may confirm once at least one seat is taken. Until now
 -- CONFIRMED was reachable only from RESERVED, so a driver with three seats and
