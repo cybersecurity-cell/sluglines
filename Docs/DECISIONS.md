@@ -7902,3 +7902,19 @@ The page drafted for issue #144 predates the redesign and D-147. The owner chose
 The owner approved the earlier wording on 2026-12-26. These changes need a new approval.
 
 **Status:** DONE in code. PENDING: the owner approves the wording; migration `0036` and the deletion schedules (#109, #144) run on production, because the page promises deletion dates. `tests/privacy-page.test.mjs` refuses a date before `0036` is there.
+
+---
+
+## D-150 — The terms of use are approved and published
+
+**Date:** 2027-01-02
+**Scope:** `src/lib/terms.ts`. No migration.
+
+### Decision
+
+The owner read the full terms drafted in D-147 and chose "Approve and publish" on 2027-01-02. They take effect that day. The words are unchanged from the draft. `/terms` is on the live site, and the footer of every page links to it.
+
+- **The minimum age is 18 to sign in, check in, or post or reserve a ride.** The owner was asked to check this in particular. The site asks nobody's age.
+- **No lawyer has read them.** The owner was told so, and was offered the choice of waiting for one.
+
+**Status:** ADOPTED.

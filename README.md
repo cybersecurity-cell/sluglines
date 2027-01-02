@@ -45,7 +45,7 @@ Open work lives in [GitHub Issues](https://github.com/cybersecurity-cell/sluglin
 | `/blog`, `/news`, `/app`, `/[...legacyPath]` | The WordPress archive, at its original URLs or redirected | Public |
 | `/lostfound` | Where the legacy forum's Lost & Found URLs land. The schema and its functions are live; no board reads or writes them yet, and the page says so and points to Facebook | Public |
 | `/privacy` | What the site collects, who can see it and how long it is kept. A draft on previews; the live site answers 404 until `PRIVACY_EFFECTIVE_DATE` is set | Public |
-| `/terms` | Terms of use. A draft on previews; the live site answers 404 until `TERMS_EFFECTIVE_DATE` is set | Public |
+| `/terms` | Terms of use, in effect from `TERMS_EFFECTIVE_DATE` | Public |
 | `/login` → `/verify` → `/onboarding` | Phone-code sign-in, one step each: number, code, then display name and home spot. `?next=` is carried through all three, onboarding runs once, and the default landing is `/dashboard` | Signed-out |
 | `/dashboard` | The member's own screen: every active line with its counts, busiest first, plus their check-in, a one-tap checkout and Sign out | Signed-in; a signed-out visitor is redirected to `/login` |
 | `/board` | Coordination for the one pilot corridor: post a seat, reserve one, confirm a full ride, cancel an offer, release a seat | Signed-in; a signed-out visitor gets a sign-in prompt in place, not a redirect |

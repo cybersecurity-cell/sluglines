@@ -1,10 +1,10 @@
 /**
- * The words on `/terms` (D-147). `null` until the owner approves them: until
- * then the live site has no such page and nothing links to it, and a preview
- * shows it with a draft notice. Set the approval date, e.g. 'January 15, 2027',
- * to publish the page and its footer link.
+ * The words on `/terms`, which the owner approved on January 2, 2027 (D-150).
+ * The page tells readers that new words come with a new date, so change both
+ * together, with the owner's approval. `null` takes the page and its footer link
+ * off the live site, and a preview then shows it with a draft notice.
  */
-export const TERMS_EFFECTIVE_DATE: string | null = null
+export const TERMS_EFFECTIVE_DATE: string | null = 'January 2, 2027'
 
 export const TERMS_PUBLISHED = TERMS_EFFECTIVE_DATE !== null
 
